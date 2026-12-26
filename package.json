@@ -1,0 +1,165 @@
+{
+  "name": "tmdspec",
+  "version": "1.3.0",
+  "description": "TypeScript parser, AST, editor, and renderer for TMD (Todo Markdown) documents",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./crypto-blocks": {
+      "source": "./src/crypto-blocks.ts",
+      "types": "./dist/crypto-blocks.d.ts",
+      "import": "./dist/crypto-blocks.js",
+      "default": "./dist/crypto-blocks.js"
+    },
+    "./doc-ast": {
+      "source": "./src/doc-ast.ts",
+      "types": "./dist/doc-ast.d.ts",
+      "import": "./dist/doc-ast.js",
+      "default": "./dist/doc-ast.js"
+    },
+    "./document": {
+      "source": "./src/document.ts",
+      "types": "./dist/document.d.ts",
+      "import": "./dist/document.js",
+      "default": "./dist/document.js"
+    },
+    "./indent": {
+      "source": "./src/indent.ts",
+      "types": "./dist/indent.d.ts",
+      "import": "./dist/indent.js",
+      "default": "./dist/indent.js"
+    },
+    "./math-diagram": {
+      "source": "./src/math-diagram.ts",
+      "types": "./dist/math-diagram.d.ts",
+      "import": "./dist/math-diagram.js",
+      "default": "./dist/math-diagram.js"
+    },
+    "./outline-edit": {
+      "source": "./src/outline-edit.ts",
+      "types": "./dist/outline-edit.d.ts",
+      "import": "./dist/outline-edit.js",
+      "default": "./dist/outline-edit.js"
+    },
+    "./render": {
+      "source": "./src/render.ts",
+      "types": "./dist/render.d.ts",
+      "import": "./dist/render.js",
+      "default": "./dist/render.js"
+    },
+    "./schedule": {
+      "source": "./src/schedule.ts",
+      "types": "./dist/schedule.d.ts",
+      "import": "./dist/schedule.js",
+      "default": "./dist/schedule.js"
+    },
+    "./state-styles": {
+      "source": "./src/state-styles.ts",
+      "types": "./dist/state-styles.d.ts",
+      "import": "./dist/state-styles.js",
+      "default": "./dist/state-styles.js"
+    },
+    "./table": {
+      "source": "./src/table.ts",
+      "types": "./dist/table.d.ts",
+      "import": "./dist/table.js",
+      "default": "./dist/table.js"
+    },
+    "./task-ext": {
+      "source": "./src/task-ext.ts",
+      "types": "./dist/task-ext.d.ts",
+      "import": "./dist/task-ext.js",
+      "default": "./dist/task-ext.js"
+    },
+    "./task-syntax": {
+      "source": "./src/task-syntax.ts",
+      "types": "./dist/task-syntax.d.ts",
+      "import": "./dist/task-syntax.js",
+      "default": "./dist/task-syntax.js"
+    },
+    "./vpath": {
+      "source": "./src/vpath.ts",
+      "types": "./dist/vpath.d.ts",
+      "import": "./dist/vpath.js",
+      "default": "./dist/vpath.js"
+    },
+    "./syntax": {
+      "source": "./src/syntax.ts",
+      "types": "./dist/syntax.d.ts",
+      "import": "./dist/syntax.js",
+      "default": "./dist/syntax.js"
+    },
+    "./lint": {
+      "source": "./src/lint.ts",
+      "types": "./dist/lint.d.ts",
+      "import": "./dist/lint.js",
+      "default": "./dist/lint.js"
+    },
+    "./complete": {
+      "source": "./src/complete.ts",
+      "types": "./dist/complete.d.ts",
+      "import": "./dist/complete.js",
+      "default": "./dist/complete.js"
+    }
+  },
+  "sideEffects": false,
+  "files": [
+    "src",
+    "dist",
+    "doc",
+    "README.md",
+    "LICENSE",
+    "bin",
+    "editors",
+    "po"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/build.mjs --check",
+    "test": "node scripts/build.mjs && node --test tests/*.test.mjs",
+    "prepack": "node scripts/build.mjs",
+    "lint": "node scripts/build.mjs && node bin/tmdspec.mjs lint",
+    "prepare": "node scripts/build.mjs",
+    "prepublishOnly": "node scripts/build.mjs"
+  },
+  "devDependencies": {
+    "typescript": "~5.8.3"
+  },
+  "bin": {
+    "tmdspec": "./bin/tmdspec.mjs",
+    "tmdlint": "./bin/tmdspec.mjs"
+  },
+  "author": "Lenik <tmdspec@bodz.net>",
+  "homepage": "https://github.com/lenik/tmdspec",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lenik/tmdspec.git"
+  },
+  "bugs": {
+    "url": "https://github.com/lenik/tmdspec/issues"
+  },
+  "keywords": [
+    "tmd",
+    "markdown",
+    "todo",
+    "parser",
+    "linter",
+    "typescript"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}
