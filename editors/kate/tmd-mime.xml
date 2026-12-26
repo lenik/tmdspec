@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="text/x-tmd">
+    <comment>Todo Markdown</comment>
+    <sub-class-of type="text/markdown"/>
+    <glob pattern="*.tmd"/>
+    <glob pattern="*.TMD"/>
+    <glob pattern="*.Tmd"/>
+    <glob pattern="*.TMd"/>
+    <glob pattern="*.TmD"/>
+    <glob pattern="*.tMd"/>
+    <glob pattern="*.tMD"/>
+    <glob pattern="*.tmD"/>
+  </mime-type>
+</mime-info>

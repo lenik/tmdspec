@@ -1,0 +1,107 @@
+snippet task Open task
+- [ ] ${1:Task description}
+
+snippet done Done task
+- [x] ${1:Task description}
+
+snippet closed Closed task
+- [-] ${1:Task description}
+
+snippet cancelled Cancelled task
+- [/] ${1:Task description}
+
+snippet ntask Numbered task
+${1:1}. [ ] ${2:Task description}
+
+snippet fulltask Full task
+- [ ] ${1:Task description} @${2:alice} #${3:tag} [ priority:: ${4:1} ] [ due:: ${5:2026-12-31} ] ^${6:task-id}
+
+snippet private Private task
+- [ ] ${1:Private task} {.private}
+
+snippet subtasks Nested tasks
+- [ ] ${1:Parent task}
+  - [ ] ${2:Child task}
+  - [ ] ${3:Another child task}
+
+snippet attrs Attributes
+{.${1:highlight} #${2:css-id} color=${3:#0a66c2}}
+
+snippet priority Priority
+[ priority:: ${1:1} ]
+
+snippet due Due date
+[ due:: ${1:2026-12-31} ]
+
+snippet repeat Recurring task
+- [ ] ${1:Recurring task} [ repeat:: every ${2:weekdays} ]
+
+snippet directive Directive
+<!-- tmd: mode=${1:preview}; sidebar=${2:outline}; order=${3:default} -->
+
+snippet wiki Wiki link
+[[${1:file}#${2:fragment}|${3:label}]]
+
+snippet highlight Highlight
+==${1:highlighted text}==
+
+snippet image Image
+![${1:alt}](${2:img.png}){width=${3:640} height=${4:360}}
+
+snippet code Code block
+```${1:text}
+${2}
+```
+
+snippet tcode Tilde code block
+~~~${1:text}
+${2}
+~~~
+
+snippet mermaid Mermaid diagram
+```mermaid
+flowchart LR
+  ${1:A[Draft]} --> ${2:B[Publish]}
+```
+
+snippet sequence Sequence diagram
+```sequence
+${1:User} -> ${2:Editor}: ${3:Save document}
+```
+
+snippet flowchart Flowchart
+```flowchart
+${1:start}=>start: ${2:Start}
+${3:finish}=>end: ${4:Finish}
+${1:start}->${3:finish}
+```
+
+snippet chart Chart
+```chart
+type: ${1:bar}
+
+| ${2:Category} | ${3:Value} |
+| --- | ---: |
+| ${4:Open} | ${5:4} |
+```
+
+snippet math Display math
+$$
+${1:E = mc^2}
+$$
+
+snippet frontmatter Front matter
+---
+title: ${1:Title}
+---
+
+
+snippet comment Comment
+<!--
+${1:Comment}
+-->
+
+snippet table Table
+| ${1:Column} | ${2:Column} |
+| --- | --- |
+| ${3:Value} | ${4:Value} |

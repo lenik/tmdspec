@@ -1,0 +1,8 @@
+{
+  "servers": {
+    "tmd": {
+      "command": ["python3", "@INSTALL_DIR@/lsp/tmd-lsp.py"],
+      "highlightingModeRegex": "^TMD$"
+    }
+  }
+}

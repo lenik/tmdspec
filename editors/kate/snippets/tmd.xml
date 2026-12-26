@@ -1,0 +1,199 @@
+<?xml version='1.0' encoding='utf-8'?>
+<snippets>
+  <repository name="TMD" filetypes="TMD" authors="tmdspec" license="AGPL-3.0-or-later" namespace="tmd">
+    <item>
+      <match>task</match>
+      <fillin>- [ ] ${field1="Task description"}</fillin>
+    </item>
+    <item>
+      <match>done</match>
+      <fillin>- [x] ${field1="Task description"}</fillin>
+    </item>
+    <item>
+      <match>closed</match>
+      <fillin>- [-] ${field1="Task description"}</fillin>
+    </item>
+    <item>
+      <match>cancelled</match>
+      <fillin>- [/] ${field1="Task description"}</fillin>
+    </item>
+    <item>
+      <match>ntask</match>
+      <fillin>${field1="1"}. [ ] ${field2="Task description"}</fillin>
+    </item>
+    <item>
+      <match>fulltask</match>
+      <fillin>- [ ] ${field1="Task description"} @${field2="alice"} #${field3="tag"} [ priority:: ${field4="1"} ] [ due:: ${field5="2026-12-31"} ] ^${field6="task-id"}</fillin>
+    </item>
+    <item>
+      <match>private</match>
+      <fillin>- [ ] ${field1="Private task"} {.private}</fillin>
+    </item>
+    <item>
+      <match>subtasks</match>
+      <fillin>- [ ] ${field1="Parent task"}
+  - [ ] ${field2="Child task"}
+  - [ ] ${field3="Another child task"}</fillin>
+    </item>
+    <item>
+      <match>attrs</match>
+      <fillin>{.${field1="highlight"} #${field2="css-id"} color=${field3="#0a66c2"}}</fillin>
+    </item>
+    <item>
+      <match>priority</match>
+      <fillin>[ priority:: ${field1="1"} ]</fillin>
+    </item>
+    <item>
+      <match>due</match>
+      <fillin>[ due:: ${field1="2026-12-31"} ]</fillin>
+    </item>
+    <item>
+      <match>repeat</match>
+      <fillin>- [ ] ${field1="Recurring task"} [ repeat:: every ${field2="weekdays"} ]</fillin>
+    </item>
+    <item>
+      <match>directive</match>
+      <fillin>&lt;!-- tmd: mode=${field1="preview"}; sidebar=${field2="outline"}; order=${field3="default"} --&gt;</fillin>
+    </item>
+    <item>
+      <match>wiki</match>
+      <fillin>[[${field1="file"}#${field2="fragment"}|${field3="label"}]]</fillin>
+    </item>
+    <item>
+      <match>highlight</match>
+      <fillin>==${field1="highlighted text"}==</fillin>
+    </item>
+    <item>
+      <match>image</match>
+      <fillin>![${field1="alt"}](${field2="img.png"}){width=${field3="640"} height=${field4="360"}}</fillin>
+    </item>
+    <item>
+      <match>code</match>
+      <fillin>```${field1="text"}
+${field2=""}
+```</fillin>
+    </item>
+    <item>
+      <match>tcode</match>
+      <fillin>~~~${field1="text"}
+${field2=""}
+~~~</fillin>
+    </item>
+    <item>
+      <match>mermaid</match>
+      <fillin>```mermaid
+flowchart LR
+  ${field1="A[Draft]"} --&gt; ${field2="B[Publish]"}
+```</fillin>
+    </item>
+    <item>
+      <match>sequence</match>
+      <fillin>```sequence
+${field1="User"} -&gt; ${field2="Editor"}: ${field3="Save document"}
+```</fillin>
+    </item>
+    <item>
+      <match>flowchart</match>
+      <fillin>```flowchart
+${field1="start"}=&gt;start: ${field2="Start"}
+${field3="finish"}=&gt;end: ${field4="Finish"}
+${field1="start"}-&gt;${field3="finish"}
+```</fillin>
+    </item>
+    <item>
+      <match>chart</match>
+      <fillin>```chart
+type: ${field1="bar"}
+
+| ${field2="Category"} | ${field3="Value"} |
+| --- | ---: |
+| ${field4="Open"} | ${field5="4"} |
+```</fillin>
+    </item>
+    <item>
+      <match>math</match>
+      <fillin>$$
+${field1="E = mc^2"}
+$$</fillin>
+    </item>
+    <item>
+      <match>frontmatter</match>
+      <fillin>---
+title: ${field1="Title"}
+---
+</fillin>
+    </item>
+    <item>
+      <match>comment</match>
+      <fillin>&lt;!--
+${field1="Comment"}
+--&gt;</fillin>
+    </item>
+    <item>
+      <match>table</match>
+      <fillin>| ${field1="Column"} | ${field2="Column"} |
+| --- | --- |
+| ${field3="Value"} | ${field4="Value"} |</fillin>
+    </item>
+    <item>
+      <match>meta-priority</match>
+      <fillin>[ priority:: ${value="1"} ]</fillin>
+    </item>
+    <item>
+      <match>meta-tags</match>
+      <fillin>[ tags:: ${value=""} ]</fillin>
+    </item>
+    <item>
+      <match>meta-assignee</match>
+      <fillin>[ assignee:: ${value=""} ]</fillin>
+    </item>
+    <item>
+      <match>meta-fullname</match>
+      <fillin>[ fullname:: ${value=""} ]</fillin>
+    </item>
+    <item>
+      <match>meta-email</match>
+      <fillin>[ email:: ${value=""} ]</fillin>
+    </item>
+    <item>
+      <match>meta-est</match>
+      <fillin>[ est:: ${value=""} ]</fillin>
+    </item>
+    <item>
+      <match>meta-spent</match>
+      <fillin>[ spent:: ${value=""} ]</fillin>
+    </item>
+    <item>
+      <match>meta-created</match>
+      <fillin>[ created:: ${value=""} ]</fillin>
+    </item>
+    <item>
+      <match>meta-started</match>
+      <fillin>[ started:: ${value=""} ]</fillin>
+    </item>
+    <item>
+      <match>meta-scheduled</match>
+      <fillin>[ scheduled:: ${value=""} ]</fillin>
+    </item>
+    <item>
+      <match>meta-due</match>
+      <fillin>[ due:: ${value=""} ]</fillin>
+    </item>
+    <item>
+      <match>meta-completion</match>
+      <fillin>[ completion:: ${value=""} ]</fillin>
+    </item>
+    <item>
+      <match>meta-cancelled</match>
+      <fillin>[ cancelled:: ${value=""} ]</fillin>
+    </item>
+    <item>
+      <match>meta-repeat</match>
+      <fillin>[ repeat:: ${value=""} ]</fillin>
+    </item>
+    <item>
+      <match>meta-enc</match>
+      <fillin>[ enc:: ${value=""} ]</fillin>
+    </item>
+  </repository>
+</snippets>

@@ -1,0 +1,20 @@
+<idea-plugin>
+  <id>org.tmdspec.intellij</id>
+  <name>TMD (Todo Markdown)</name>
+  <version>1.0.0</version>
+  <vendor>tmdspec</vendor>
+  <description><![CDATA[Syntax highlighting, folding, completion, and linting for Todo Markdown documents.]]></description>
+  <idea-version since-build="243"/>
+  <depends>com.intellij.modules.lang</depends>
+  <extensions defaultExtensionNs="com.intellij">
+    <fileType name="TMD" language="TMD" implementationClass="tmdspec.intellij.TmdLanguage$FileType" fieldName="INSTANCE" extensions="tmd"/>
+    <lang.parserDefinition language="TMD" implementationClass="tmdspec.intellij.TmdLanguage$Definition"/>
+    <lang.syntaxHighlighter language="TMD" implementationClass="tmdspec.intellij.TmdLanguage$Highlighter"/>
+    <lang.foldingBuilder language="TMD" implementationClass="tmdspec.intellij.TmdEditing$Folding"/>
+    <lang.commenter language="TMD" implementationClass="tmdspec.intellij.TmdEditing$Comments"/>
+    <completion.contributor language="TMD" implementationClass="tmdspec.intellij.TmdEditing$Completion"/>
+    <externalAnnotator language="TMD" implementationClass="tmdspec.intellij.TmdLintAnnotator"/>
+    <colorSettingsPage implementation="tmdspec.intellij.TmdEditing$Colors"/>
+    <applicationConfigurable parentId="tools" instance="tmdspec.intellij.TmdLintAnnotator$Settings" id="tmdspec.intellij.settings" displayName="TMD"/>
+  </extensions>
+</idea-plugin>

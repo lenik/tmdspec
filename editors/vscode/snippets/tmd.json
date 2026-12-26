@@ -1,0 +1,214 @@
+{
+  "Open task": {
+    "prefix": "task",
+    "body": [
+      "- [ ] ${1:Task description}"
+    ],
+    "description": "Open task"
+  },
+  "Done task": {
+    "prefix": "done",
+    "body": [
+      "- [x] ${1:Task description}"
+    ],
+    "description": "Done task"
+  },
+  "Closed task": {
+    "prefix": "closed",
+    "body": [
+      "- [-] ${1:Task description}"
+    ],
+    "description": "Closed task"
+  },
+  "Cancelled task": {
+    "prefix": "cancelled",
+    "body": [
+      "- [/] ${1:Task description}"
+    ],
+    "description": "Cancelled task"
+  },
+  "Numbered task": {
+    "prefix": "ntask",
+    "body": [
+      "${1:1}. [ ] ${2:Task description}"
+    ],
+    "description": "Numbered task"
+  },
+  "Full task": {
+    "prefix": "fulltask",
+    "body": [
+      "- [ ] ${1:Task description} @${2:alice} #${3:tag} [ priority:: ${4|1,2,3,4,5|} ] [ due:: ${5:${CURRENT_YEAR}-${CURRENT_MONTH}-${CURRENT_DAY}} ] ^${6:task-id}"
+    ],
+    "description": "Full task"
+  },
+  "Private task": {
+    "prefix": "private",
+    "body": [
+      "- [ ] ${1:Private task} {.private}"
+    ],
+    "description": "Private task"
+  },
+  "Nested tasks": {
+    "prefix": "subtasks",
+    "body": [
+      "- [ ] ${1:Parent task}",
+      "  - [ ] ${2:Child task}",
+      "  - [ ] ${3:Another child task}"
+    ],
+    "description": "Nested tasks"
+  },
+  "Attributes": {
+    "prefix": "attrs",
+    "body": [
+      "{.${1:highlight} #${2:css-id} color=${3:#0a66c2}}"
+    ],
+    "description": "Attributes"
+  },
+  "Priority": {
+    "prefix": "priority",
+    "body": [
+      "[ priority:: ${1|1,2,3,4,5|} ]"
+    ],
+    "description": "Priority"
+  },
+  "Due date": {
+    "prefix": "due",
+    "body": [
+      "[ due:: ${1:${CURRENT_YEAR}-${CURRENT_MONTH}-${CURRENT_DAY}} ]"
+    ],
+    "description": "Due date"
+  },
+  "Recurring task": {
+    "prefix": "repeat",
+    "body": [
+      "- [ ] ${1:Recurring task} [ repeat:: every ${2:weekdays} ]"
+    ],
+    "description": "Recurring task"
+  },
+  "Directive": {
+    "prefix": "directive",
+    "body": [
+      "<!-- tmd: mode=${1|preview,split,source,kanban|}; sidebar=${2|outline,tree,folder,places,none|}; order=${3|default,due,priority,alpha,state|} -->"
+    ],
+    "description": "Directive"
+  },
+  "Wiki link": {
+    "prefix": "wiki",
+    "body": [
+      "[[${1:file}#${2:fragment}|${3:label}]]"
+    ],
+    "description": "Wiki link"
+  },
+  "Highlight": {
+    "prefix": "highlight",
+    "body": [
+      "==${1:highlighted text}=="
+    ],
+    "description": "Highlight"
+  },
+  "Image": {
+    "prefix": "image",
+    "body": [
+      "![${1:alt}](${2:img.png}){width=${3:640} height=${4:360}}"
+    ],
+    "description": "Image"
+  },
+  "Code block": {
+    "prefix": "code",
+    "body": [
+      "```${1:text}",
+      "${2}",
+      "```"
+    ],
+    "description": "Code block"
+  },
+  "Tilde code block": {
+    "prefix": "tcode",
+    "body": [
+      "~~~${1:text}",
+      "${2}",
+      "~~~"
+    ],
+    "description": "Tilde code block"
+  },
+  "Mermaid diagram": {
+    "prefix": "mermaid",
+    "body": [
+      "```mermaid",
+      "flowchart LR",
+      "  ${1:A[Draft]} --> ${2:B[Publish]}",
+      "```"
+    ],
+    "description": "Mermaid diagram"
+  },
+  "Sequence diagram": {
+    "prefix": "sequence",
+    "body": [
+      "```sequence",
+      "${1:User} -> ${2:Editor}: ${3:Save document}",
+      "```"
+    ],
+    "description": "Sequence diagram"
+  },
+  "Flowchart": {
+    "prefix": "flowchart",
+    "body": [
+      "```flowchart",
+      "${1:start}=>start: ${2:Start}",
+      "${3:finish}=>end: ${4:Finish}",
+      "${1:start}->${3:finish}",
+      "```"
+    ],
+    "description": "Flowchart"
+  },
+  "Chart": {
+    "prefix": "chart",
+    "body": [
+      "```chart",
+      "type: ${1|bar,line|}",
+      "",
+      "| ${2:Category} | ${3:Value} |",
+      "| --- | ---: |",
+      "| ${4:Open} | ${5:4} |",
+      "```"
+    ],
+    "description": "Chart"
+  },
+  "Display math": {
+    "prefix": "math",
+    "body": [
+      "$$",
+      "${1:E = mc^2}",
+      "$$"
+    ],
+    "description": "Display math"
+  },
+  "Front matter": {
+    "prefix": "frontmatter",
+    "body": [
+      "---",
+      "title: ${1:Title}",
+      "---",
+      ""
+    ],
+    "description": "Front matter"
+  },
+  "Comment": {
+    "prefix": "comment",
+    "body": [
+      "<!--",
+      "${1:Comment}",
+      "-->"
+    ],
+    "description": "Comment"
+  },
+  "Table": {
+    "prefix": "table",
+    "body": [
+      "| ${1:Column} | ${2:Column} |",
+      "| --- | --- |",
+      "| ${3:Value} | ${4:Value} |"
+    ],
+    "description": "Table"
+  }
+}

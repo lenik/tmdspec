@@ -1,0 +1,133 @@
+snippet task "Open task" b
+- [ ] ${1:Task description}
+endsnippet
+
+snippet done "Done task" b
+- [x] ${1:Task description}
+endsnippet
+
+snippet closed "Closed task" b
+- [-] ${1:Task description}
+endsnippet
+
+snippet cancelled "Cancelled task" b
+- [/] ${1:Task description}
+endsnippet
+
+snippet ntask "Numbered task" b
+${1:1}. [ ] ${2:Task description}
+endsnippet
+
+snippet fulltask "Full task" b
+- [ ] ${1:Task description} @${2:alice} #${3:tag} [ priority:: ${4:1} ] [ due:: ${5:2026-12-31} ] ^${6:task-id}
+endsnippet
+
+snippet private "Private task" b
+- [ ] ${1:Private task} {.private}
+endsnippet
+
+snippet subtasks "Nested tasks" b
+- [ ] ${1:Parent task}
+  - [ ] ${2:Child task}
+  - [ ] ${3:Another child task}
+endsnippet
+
+snippet attrs "Attributes" b
+{.${1:highlight} #${2:css-id} color=${3:#0a66c2}}
+endsnippet
+
+snippet priority "Priority" b
+[ priority:: ${1:1} ]
+endsnippet
+
+snippet due "Due date" b
+[ due:: ${1:2026-12-31} ]
+endsnippet
+
+snippet repeat "Recurring task" b
+- [ ] ${1:Recurring task} [ repeat:: every ${2:weekdays} ]
+endsnippet
+
+snippet directive "Directive" b
+<!-- tmd: mode=${1:preview}; sidebar=${2:outline}; order=${3:default} -->
+endsnippet
+
+snippet wiki "Wiki link" b
+[[${1:file}#${2:fragment}|${3:label}]]
+endsnippet
+
+snippet highlight "Highlight" b
+==${1:highlighted text}==
+endsnippet
+
+snippet image "Image" b
+![${1:alt}](${2:img.png}){width=${3:640} height=${4:360}}
+endsnippet
+
+snippet code "Code block" b
+```${1:text}
+${2}
+```
+endsnippet
+
+snippet tcode "Tilde code block" b
+~~~${1:text}
+${2}
+~~~
+endsnippet
+
+snippet mermaid "Mermaid diagram" b
+```mermaid
+flowchart LR
+  ${1:A[Draft]} --> ${2:B[Publish]}
+```
+endsnippet
+
+snippet sequence "Sequence diagram" b
+```sequence
+${1:User} -> ${2:Editor}: ${3:Save document}
+```
+endsnippet
+
+snippet flowchart "Flowchart" b
+```flowchart
+${1:start}=>start: ${2:Start}
+${3:finish}=>end: ${4:Finish}
+${1:start}->${3:finish}
+```
+endsnippet
+
+snippet chart "Chart" b
+```chart
+type: ${1:bar}
+
+| ${2:Category} | ${3:Value} |
+| --- | ---: |
+| ${4:Open} | ${5:4} |
+```
+endsnippet
+
+snippet math "Display math" b
+$$
+${1:E = mc^2}
+$$
+endsnippet
+
+snippet frontmatter "Front matter" b
+---
+title: ${1:Title}
+---
+
+endsnippet
+
+snippet comment "Comment" b
+<!--
+${1:Comment}
+-->
+endsnippet
+
+snippet table "Table" b
+| ${1:Column} | ${2:Column} |
+| --- | --- |
+| ${3:Value} | ${4:Value} |
+endsnippet

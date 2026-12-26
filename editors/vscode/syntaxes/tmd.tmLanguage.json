@@ -1,0 +1,1542 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "TMD",
+  "scopeName": "text.tmd",
+  "patterns": [
+    {
+      "include": "#frontmatter"
+    },
+    {
+      "include": "#fences"
+    },
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#math"
+    },
+    {
+      "include": "#headings"
+    },
+    {
+      "include": "#tasks"
+    },
+    {
+      "match": "^[ \\t]*(?:(?:\\*[ \\t]*){3,}|(?:-[ \\t]*){3,}|(?:_[ \\t]*){3,})$",
+      "name": "punctuation.separator.thematic.tmd"
+    },
+    {
+      "match": "^([ \\t]*(?:>[ \\t]*)*)((?:[-*+]|[0-9]+[.)]))(?=[ \\t]+)",
+      "name": "punctuation.definition.list.tmd"
+    },
+    {
+      "match": "^[ \\t]*(?:>[ \\t]*)+",
+      "name": "punctuation.definition.quote.tmd"
+    },
+    {
+      "include": "#escape"
+    },
+    {
+      "include": "#inlinecode"
+    },
+    {
+      "include": "#images"
+    },
+    {
+      "include": "#attributes"
+    },
+    {
+      "include": "#wiki"
+    },
+    {
+      "include": "#links"
+    },
+    {
+      "include": "#mathinline"
+    },
+    {
+      "include": "#urls"
+    },
+    {
+      "include": "#labels"
+    },
+    {
+      "include": "#formatting"
+    },
+    {
+      "match": "\\|",
+      "name": "punctuation.separator.table.tmd"
+    }
+  ],
+  "repository": {
+    "frontmatter": {
+      "name": "meta.embedded.block.frontmatter",
+      "begin": "\\A\\x{FEFF}?---[ \\t]*$",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.definition.frontmatter.tmd"
+        }
+      },
+      "end": "^(?:---|\\.\\.\\.)[ \\t]*$",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.frontmatter.tmd"
+        }
+      },
+      "patterns": [
+        {
+          "match": "^([A-Za-z_][\\w.-]*)(:)(.*)$",
+          "captures": {
+            "1": {
+              "name": "entity.name.tag.yaml.tmd"
+            },
+            "2": {
+              "name": "punctuation.separator.key-value.tmd"
+            },
+            "3": {
+              "name": "string.unquoted.frontmatter.tmd"
+            }
+          }
+        },
+        {
+          "match": "^\\s*#.*$",
+          "name": "comment.line.frontmatter.tmd"
+        }
+      ]
+    },
+    "fences": {
+      "patterns": [
+        {
+          "name": "markup.fenced_code.block.diagram.tmd",
+          "begin": "^[ \\t]*(?:>[ \\t]*)*(`{3,})([ \\t]*)((?i:mermaid|sequence|flowchart|chart))(?=[ \\t]|$).*$",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.markdown.fenced.tmd"
+            },
+            "2": {
+              "name": "entity.name.function.diagram.tmd"
+            },
+            "3": {
+              "name": "entity.name.type.diagram.tmd"
+            }
+          },
+          "end": "^[ \\t]*(?:>[ \\t]*)*\\1`*[ \\t]*$",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.markdown.fenced.tmd"
+            }
+          },
+          "patterns": [
+            {
+              "match": "^\\s*%%.*$",
+              "name": "comment.line.diagram.tmd"
+            },
+            {
+              "match": "\\b(?:flowchart|graph|sequenceDiagram|participant|actor|autonumber|subgraph|end|loop|alt|else|opt|par|Note|LR|RL|TD|TB)\\b",
+              "name": "keyword.control.diagram.tmd"
+            },
+            {
+              "match": "^\\s*(type)(\\s*:)(\\s*)(line|bar)\\b",
+              "captures": {
+                "1": {
+                  "name": "keyword.control.diagram.tmd"
+                },
+                "4": {
+                  "name": "constant.language.diagram.tmd"
+                }
+              }
+            },
+            {
+              "match": "(?:-\\.->|-->>|-->|==>|---|=>|->)",
+              "name": "keyword.operator.diagram.tmd"
+            },
+            {
+              "match": "\\|",
+              "name": "punctuation.separator.table.tmd"
+            }
+          ]
+        },
+        {
+          "name": "markup.fenced_code.block.diagram.tmd",
+          "begin": "^[ \\t]*(?:>[ \\t]*)*(~{3,})([ \\t]*)((?i:mermaid|sequence|flowchart|chart))(?=[ \\t]|$).*$",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.markdown.fenced.tmd"
+            },
+            "2": {
+              "name": "entity.name.function.diagram.tmd"
+            },
+            "3": {
+              "name": "entity.name.type.diagram.tmd"
+            }
+          },
+          "end": "^[ \\t]*(?:>[ \\t]*)*\\1~*[ \\t]*$",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.markdown.fenced.tmd"
+            }
+          },
+          "patterns": [
+            {
+              "match": "^\\s*%%.*$",
+              "name": "comment.line.diagram.tmd"
+            },
+            {
+              "match": "\\b(?:flowchart|graph|sequenceDiagram|participant|actor|autonumber|subgraph|end|loop|alt|else|opt|par|Note|LR|RL|TD|TB)\\b",
+              "name": "keyword.control.diagram.tmd"
+            },
+            {
+              "match": "^\\s*(type)(\\s*:)(\\s*)(line|bar)\\b",
+              "captures": {
+                "1": {
+                  "name": "keyword.control.diagram.tmd"
+                },
+                "4": {
+                  "name": "constant.language.diagram.tmd"
+                }
+              }
+            },
+            {
+              "match": "(?:-\\.->|-->>|-->|==>|---|=>|->)",
+              "name": "keyword.operator.diagram.tmd"
+            },
+            {
+              "match": "\\|",
+              "name": "punctuation.separator.table.tmd"
+            }
+          ]
+        },
+        {
+          "name": "markup.fenced_code.block.tmd",
+          "begin": "^[ \\t]*(?:>[ \\t]*)*(`{3,})(.*)$",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.markdown.fenced.tmd"
+            },
+            "2": {
+              "name": "entity.name.type.fenced.tmd"
+            }
+          },
+          "end": "^[ \\t]*(?:>[ \\t]*)*\\1`*[ \\t]*$",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.markdown.fenced.tmd"
+            }
+          },
+          "patterns": [
+            {
+              "match": ".+",
+              "name": "markup.raw.block.tmd"
+            }
+          ]
+        },
+        {
+          "name": "markup.fenced_code.block.tmd",
+          "begin": "^[ \\t]*(?:>[ \\t]*)*(~{3,})(.*)$",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.markdown.fenced.tmd"
+            },
+            "2": {
+              "name": "entity.name.type.fenced.tmd"
+            }
+          },
+          "end": "^[ \\t]*(?:>[ \\t]*)*\\1~*[ \\t]*$",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.markdown.fenced.tmd"
+            }
+          },
+          "patterns": [
+            {
+              "match": ".+",
+              "name": "markup.raw.block.tmd"
+            }
+          ]
+        }
+      ]
+    },
+    "math": {
+      "patterns": [
+        {
+          "name": "markup.math.block.tmd",
+          "begin": "^[ \\t]*(?:>[ \\t]*)*\\$\\$",
+          "end": "\\$\\$",
+          "patterns": [
+            {
+              "match": "\\\\[A-Za-z]+",
+              "name": "support.function.math.tmd"
+            },
+            {
+              "match": "\\b\\d+(?:\\.\\d+)?\\b",
+              "name": "constant.numeric.math.tmd"
+            }
+          ]
+        },
+        {
+          "match": "(?<![\\\\$])\\$(?=[^\\s$])(?:\\\\.|[^$\\\\\\n])*?(?<=[^\\s$])\\$(?!\\$)",
+          "name": "markup.math.inline.tmd"
+        }
+      ]
+    },
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.block.directive.tmd",
+          "begin": "<!--[ \\t]*tmd:",
+          "beginCaptures": {
+            "0": {
+              "name": "keyword.control.directive.tmd"
+            }
+          },
+          "end": "-->",
+          "endCaptures": {
+            "0": {
+              "name": "keyword.control.directive.tmd"
+            }
+          },
+          "patterns": [
+            {
+              "match": "(?<![\\w.-])(?:view|side_bar|side_bar_compact|outline_num|sidebar_numbering|task_order|task_group|show_group_header|task_numbering|task_numbering_restart|task_numbering_reversed|task_numbering_prefixed|indicator|style|stylesheet)(?:\\.[1-9])?(?=\\s*=)",
+              "name": "invalid.illegal.directive.tmd"
+            },
+            {
+              "match": "(?<![\\w.-])(mode)(\\s*=)",
+              "captures": {
+                "1": {
+                  "name": "entity.name.tag.directive.tmd"
+                },
+                "2": {
+                  "name": "keyword.operator.assignment.tmd"
+                }
+              }
+            },
+            {
+              "match": "(?<![\\w.-])(sidebar)(\\s*=)",
+              "captures": {
+                "1": {
+                  "name": "entity.name.tag.directive.tmd"
+                },
+                "2": {
+                  "name": "keyword.operator.assignment.tmd"
+                }
+              }
+            },
+            {
+              "match": "(?<![\\w.-])(sidebar_compact)(\\s*=)",
+              "captures": {
+                "1": {
+                  "name": "entity.name.tag.directive.tmd"
+                },
+                "2": {
+                  "name": "keyword.operator.assignment.tmd"
+                }
+              }
+            },
+            {
+              "match": "(?<![\\w.-])(outline_numbering)(\\s*=)",
+              "captures": {
+                "1": {
+                  "name": "entity.name.tag.directive.tmd"
+                },
+                "2": {
+                  "name": "keyword.operator.assignment.tmd"
+                }
+              }
+            },
+            {
+              "match": "(?<![\\w.-])(order(?:\\.[1-9])?)(\\s*=)",
+              "captures": {
+                "1": {
+                  "name": "entity.name.tag.directive.tmd"
+                },
+                "2": {
+                  "name": "keyword.operator.assignment.tmd"
+                }
+              }
+            },
+            {
+              "match": "(?<![\\w.-])(group(?:\\.[1-9])?)(\\s*=)",
+              "captures": {
+                "1": {
+                  "name": "entity.name.tag.directive.tmd"
+                },
+                "2": {
+                  "name": "keyword.operator.assignment.tmd"
+                }
+              }
+            },
+            {
+              "match": "(?<![\\w.-])(group_header)(\\s*=)",
+              "captures": {
+                "1": {
+                  "name": "entity.name.tag.directive.tmd"
+                },
+                "2": {
+                  "name": "keyword.operator.assignment.tmd"
+                }
+              }
+            },
+            {
+              "match": "(?<![\\w.-])(numbering(?:\\.[1-9])?)(\\s*=)",
+              "captures": {
+                "1": {
+                  "name": "entity.name.tag.directive.tmd"
+                },
+                "2": {
+                  "name": "keyword.operator.assignment.tmd"
+                }
+              }
+            },
+            {
+              "match": "(?<![\\w.-])(restart(?:\\.[1-9])?)(\\s*=)",
+              "captures": {
+                "1": {
+                  "name": "entity.name.tag.directive.tmd"
+                },
+                "2": {
+                  "name": "keyword.operator.assignment.tmd"
+                }
+              }
+            },
+            {
+              "match": "(?<![\\w.-])(reversed(?:\\.[1-9])?)(\\s*=)",
+              "captures": {
+                "1": {
+                  "name": "entity.name.tag.directive.tmd"
+                },
+                "2": {
+                  "name": "keyword.operator.assignment.tmd"
+                }
+              }
+            },
+            {
+              "match": "(?<![\\w.-])(prefixed)(\\s*=)",
+              "captures": {
+                "1": {
+                  "name": "entity.name.tag.directive.tmd"
+                },
+                "2": {
+                  "name": "keyword.operator.assignment.tmd"
+                }
+              }
+            },
+            {
+              "match": "(?<![\\w.-])(look)(\\s*=)",
+              "captures": {
+                "1": {
+                  "name": "entity.name.tag.directive.tmd"
+                },
+                "2": {
+                  "name": "keyword.operator.assignment.tmd"
+                }
+              }
+            },
+            {
+              "match": "(?<![\\w.-])(css)(\\s*=)",
+              "captures": {
+                "1": {
+                  "name": "entity.name.tag.directive.tmd"
+                },
+                "2": {
+                  "name": "keyword.operator.assignment.tmd"
+                }
+              }
+            },
+            {
+              "match": "(?<![\\w.-])[A-Za-z_][\\w.-]*(?=\\s*=)",
+              "name": "invalid.illegal.directive.tmd"
+            },
+            {
+              "match": "\"[^\"\\n]*\"|\\'[^\\'\\n]*\\'",
+              "name": "string.quoted.directive.tmd"
+            },
+            {
+              "match": "(?<==)[^\\s;,]+",
+              "name": "constant.language.directive.tmd"
+            },
+            {
+              "match": "[;,]",
+              "name": "punctuation.separator.directive.tmd"
+            }
+          ]
+        },
+        {
+          "name": "comment.block.directive.tmd",
+          "begin": "<!--[ \\t]*tmdcheck:",
+          "beginCaptures": {
+            "0": {
+              "name": "invalid.illegal.directive.tmd"
+            }
+          },
+          "end": "-->",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.comment.tmd"
+            }
+          },
+          "patterns": [
+            {
+              "match": "(?<![\\w.-])(?:view|side_bar|side_bar_compact|outline_num|sidebar_numbering|task_order|task_group|show_group_header|task_numbering|task_numbering_restart|task_numbering_reversed|task_numbering_prefixed|indicator|style|stylesheet)(?:\\.[1-9])?(?=\\s*=)",
+              "name": "invalid.illegal.directive.tmd"
+            },
+            {
+              "match": "(?<![\\w.-])(mode)(\\s*=)",
+              "captures": {
+                "1": {
+                  "name": "entity.name.tag.directive.tmd"
+                },
+                "2": {
+                  "name": "keyword.operator.assignment.tmd"
+                }
+              }
+            },
+            {
+              "match": "(?<![\\w.-])(sidebar)(\\s*=)",
+              "captures": {
+                "1": {
+                  "name": "entity.name.tag.directive.tmd"
+                },
+                "2": {
+                  "name": "keyword.operator.assignment.tmd"
+                }
+              }
+            },
+            {
+              "match": "(?<![\\w.-])(sidebar_compact)(\\s*=)",
+              "captures": {
+                "1": {
+                  "name": "entity.name.tag.directive.tmd"
+                },
+                "2": {
+                  "name": "keyword.operator.assignment.tmd"
+                }
+              }
+            },
+            {
+              "match": "(?<![\\w.-])(outline_numbering)(\\s*=)",
+              "captures": {
+                "1": {
+                  "name": "entity.name.tag.directive.tmd"
+                },
+                "2": {
+                  "name": "keyword.operator.assignment.tmd"
+                }
+              }
+            },
+            {
+              "match": "(?<![\\w.-])(order(?:\\.[1-9])?)(\\s*=)",
+              "captures": {
+                "1": {
+                  "name": "entity.name.tag.directive.tmd"
+                },
+                "2": {
+                  "name": "keyword.operator.assignment.tmd"
+                }
+              }
+            },
+            {
+              "match": "(?<![\\w.-])(group(?:\\.[1-9])?)(\\s*=)",
+              "captures": {
+                "1": {
+                  "name": "entity.name.tag.directive.tmd"
+                },
+                "2": {
+                  "name": "keyword.operator.assignment.tmd"
+                }
+              }
+            },
+            {
+              "match": "(?<![\\w.-])(group_header)(\\s*=)",
+              "captures": {
+                "1": {
+                  "name": "entity.name.tag.directive.tmd"
+                },
+                "2": {
+                  "name": "keyword.operator.assignment.tmd"
+                }
+              }
+            },
+            {
+              "match": "(?<![\\w.-])(numbering(?:\\.[1-9])?)(\\s*=)",
+              "captures": {
+                "1": {
+                  "name": "entity.name.tag.directive.tmd"
+                },
+                "2": {
+                  "name": "keyword.operator.assignment.tmd"
+                }
+              }
+            },
+            {
+              "match": "(?<![\\w.-])(restart(?:\\.[1-9])?)(\\s*=)",
+              "captures": {
+                "1": {
+                  "name": "entity.name.tag.directive.tmd"
+                },
+                "2": {
+                  "name": "keyword.operator.assignment.tmd"
+                }
+              }
+            },
+            {
+              "match": "(?<![\\w.-])(reversed(?:\\.[1-9])?)(\\s*=)",
+              "captures": {
+                "1": {
+                  "name": "entity.name.tag.directive.tmd"
+                },
+                "2": {
+                  "name": "keyword.operator.assignment.tmd"
+                }
+              }
+            },
+            {
+              "match": "(?<![\\w.-])(prefixed)(\\s*=)",
+              "captures": {
+                "1": {
+                  "name": "entity.name.tag.directive.tmd"
+                },
+                "2": {
+                  "name": "keyword.operator.assignment.tmd"
+                }
+              }
+            },
+            {
+              "match": "(?<![\\w.-])(look)(\\s*=)",
+              "captures": {
+                "1": {
+                  "name": "entity.name.tag.directive.tmd"
+                },
+                "2": {
+                  "name": "keyword.operator.assignment.tmd"
+                }
+              }
+            },
+            {
+              "match": "(?<![\\w.-])(css)(\\s*=)",
+              "captures": {
+                "1": {
+                  "name": "entity.name.tag.directive.tmd"
+                },
+                "2": {
+                  "name": "keyword.operator.assignment.tmd"
+                }
+              }
+            },
+            {
+              "match": "(?<![\\w.-])[A-Za-z_][\\w.-]*(?=\\s*=)",
+              "name": "invalid.illegal.directive.tmd"
+            },
+            {
+              "match": "\"[^\"\\n]*\"|\\'[^\\'\\n]*\\'",
+              "name": "string.quoted.directive.tmd"
+            },
+            {
+              "match": "(?<==)[^\\s;,]+",
+              "name": "constant.language.directive.tmd"
+            },
+            {
+              "match": "[;,]",
+              "name": "punctuation.separator.directive.tmd"
+            }
+          ]
+        },
+        {
+          "name": "comment.block.html.tmd",
+          "begin": "<!--",
+          "end": "-->"
+        }
+      ]
+    },
+    "attributes": {
+      "name": "meta.attributes.tmd",
+      "begin": "(?<=^|[ \\t}])\\{(?=[^{}\\n]*\\}(?:[ \\t]*\\{(?:[^{}\"\\']|\"[^\"\\n]*\"|\\'[^\\'\\n]*\\')*\\})*(?:[ \\t]*\\[[ \\t]*[A-Za-z_][A-Za-z0-9_-]*[ \\t]*::[^\\[\\]\\n]*\\])*(?:[ \\t]+\\^[A-Za-z0-9_-]+)?[ \\t]*$)",
+      "end": "\\}",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.section.attributes.begin.tmd"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.attributes.end.tmd"
+        }
+      },
+      "patterns": [
+        {
+          "match": "(?<![^\\s{])\\.private(?=[\\s}])",
+          "name": "entity.other.attribute-name.class.private.tmd"
+        },
+        {
+          "match": "(?<![^\\s{])(?:\\.hide|private|hide)(?=[\\s}])",
+          "name": "invalid.illegal.attribute.tmd"
+        },
+        {
+          "match": "(?<![^\\s{])\\.[A-Za-z_][A-Za-z0-9_-]*",
+          "name": "entity.other.attribute-name.class.tmd"
+        },
+        {
+          "match": "(?<![^\\s{])#[A-Za-z_][A-Za-z0-9_-]*",
+          "name": "entity.name.constant.css-id.tmd"
+        },
+        {
+          "match": "(?<![^\\s{])p(?==)",
+          "name": "invalid.illegal.attribute.tmd"
+        },
+        {
+          "match": "(?<![^\\s{])([A-Za-z_][A-Za-z0-9_-]*)(=)(\"[^\"\\n]*\"|\\'[^\\'\\n]*\\'|[^\\s\"\\'{}]+)",
+          "captures": {
+            "1": {
+              "name": "entity.other.attribute-name.tmd"
+            },
+            "2": {
+              "name": "keyword.operator.assignment.tmd"
+            },
+            "3": {
+              "name": "string.unquoted.attribute.tmd"
+            }
+          }
+        }
+      ]
+    },
+    "metadata": {
+      "patterns": [
+        {
+          "name": "meta.metadata.priority.tmd",
+          "begin": "(?<=[ \\t}\\]])\\[(?=[ \\t]*priority[ \\t]*::[^\\[\\]\\n]*\\](?:[ \\t]*\\[[ \\t]*[A-Za-z_][A-Za-z0-9_-]*[ \\t]*::[^\\[\\]\\n]*\\])*(?:[ \\t]+\\^[A-Za-z0-9_-]+)?[ \\t]*$)",
+          "end": "\\]",
+          "patterns": [
+            {
+              "match": "(?<=::)[ \\t]*[1-5](?=[ \\t]*\\])",
+              "name": "constant.numeric.priority.tmd"
+            },
+            {
+              "match": "(?<=::)[ \\t]*[^ \\t\\]][^\\]\\n]*",
+              "name": "invalid.illegal.priority.tmd"
+            },
+            {
+              "match": "(?<=[\\[ \\t])(?:priority|tags|assignee|fullname|email|est|spent|created|started|scheduled|due|completion|cancelled|repeat|enc)(?=[ \\t]*::)",
+              "name": "support.type.metadata.tmd"
+            },
+            {
+              "match": "(?<=[\\[ \\t])(?:p|tag|id|assignees|owner|at|full_name|full-name|mail|estimate|start|end|completed|canceled|recur|every|type)(?=[ \\t]*::)",
+              "name": "invalid.illegal.metadata.alias.tmd"
+            },
+            {
+              "match": "(?<=[\\[ \\t])[A-Za-z_][A-Za-z0-9_-]*(?=[ \\t]*::)",
+              "name": "invalid.illegal.metadata.tmd"
+            },
+            {
+              "match": "::",
+              "name": "punctuation.separator.metadata.tmd"
+            }
+          ]
+        },
+        {
+          "name": "meta.metadata.tmd",
+          "begin": "(?<=[ \\t}\\]])\\[(?=[ \\t]*[A-Za-z_][A-Za-z0-9_-]*[ \\t]*::[^\\[\\]\\n]*\\](?:[ \\t]*\\[[ \\t]*[A-Za-z_][A-Za-z0-9_-]*[ \\t]*::[^\\[\\]\\n]*\\])*(?:[ \\t]+\\^[A-Za-z0-9_-]+)?[ \\t]*$)",
+          "end": "\\]",
+          "patterns": [
+            {
+              "match": "(?<=[\\[ \\t])(?:priority|tags|assignee|fullname|email|est|spent|created|started|scheduled|due|completion|cancelled|repeat|enc)(?=[ \\t]*::)",
+              "name": "support.type.metadata.tmd"
+            },
+            {
+              "match": "(?<=[\\[ \\t])(?:p|tag|id|assignees|owner|at|full_name|full-name|mail|estimate|start|end|completed|canceled|recur|every|type)(?=[ \\t]*::)",
+              "name": "invalid.illegal.metadata.alias.tmd"
+            },
+            {
+              "match": "(?<=[\\[ \\t])[A-Za-z_][A-Za-z0-9_-]*(?=[ \\t]*::)",
+              "name": "invalid.illegal.metadata.tmd"
+            },
+            {
+              "match": "::",
+              "name": "punctuation.separator.metadata.tmd"
+            },
+            {
+              "match": "\\b[0-9]{4}-[0-9]{2}-[0-9]{2}(?:[ \\t]+[0-9]{1,2}:[0-9]{2})?\\b|\\b[0-9]{1,2}:[0-9]{2}\\b",
+              "name": "constant.other.date.tmd"
+            },
+            {
+              "match": "[^\\[\\]\\s][^\\[\\]]*",
+              "name": "string.unquoted.metadata.tmd"
+            }
+          ]
+        },
+        {
+          "match": "(?<=[ \\t])\\^[A-Za-z0-9_-]+(?=[ \\t]*$)",
+          "name": "entity.name.constant.task-id.tmd"
+        }
+      ]
+    },
+    "escape": {
+      "match": "\\\\[!-/:-@\\[-`{-~]",
+      "name": "constant.character.escape.tmd"
+    },
+    "inlinecode": {
+      "name": "markup.inline.raw.string.tmd",
+      "begin": "(?<!`)(`+)(?!`)",
+      "end": "(?<!`)\\1(?!`)|$"
+    },
+    "links": {
+      "patterns": [
+        {
+          "match": "(!?\\[(?:\\\\.|[^\\]\\\\\\n])*\\])(\\()((?:\\\\.|[^)\\\\\\n])*)(\\))",
+          "captures": {
+            "1": {
+              "name": "string.other.link.title.tmd"
+            },
+            "2": {
+              "name": "punctuation.definition.link.tmd"
+            },
+            "3": {
+              "name": "markup.underline.link.tmd"
+            },
+            "4": {
+              "name": "punctuation.definition.link.tmd"
+            }
+          }
+        }
+      ]
+    },
+    "images": {
+      "patterns": [
+        {
+          "begin": "(!\\[(?:\\\\.|[^\\]\\\\\\n])*\\])(\\()((?:\\\\.|[^)\\\\\\n])*)(\\))(?=\\{)",
+          "beginCaptures": {
+            "1": {
+              "name": "markup.underline.link.image.tmd"
+            },
+            "2": {
+              "name": "punctuation.definition.link.tmd"
+            },
+            "3": {
+              "name": "markup.underline.link.image.tmd"
+            },
+            "4": {
+              "name": "punctuation.definition.link.tmd"
+            }
+          },
+          "end": "(?=[^{])|$",
+          "patterns": [
+            {
+              "name": "meta.attributes.image.tmd",
+              "begin": "\\{",
+              "end": "\\}|$",
+              "beginCaptures": {
+                "0": {
+                  "name": "punctuation.section.attributes.tmd"
+                }
+              },
+              "endCaptures": {
+                "0": {
+                  "name": "punctuation.section.attributes.tmd"
+                }
+              },
+              "patterns": [
+                {
+                  "match": "(?<![^\\s{])\\.private(?=[\\s}])",
+                  "name": "entity.other.attribute-name.class.private.tmd"
+                },
+                {
+                  "match": "(?<![^\\s{])(?:\\.hide|private|hide)(?=[\\s}])",
+                  "name": "invalid.illegal.attribute.tmd"
+                },
+                {
+                  "match": "(?<![^\\s{])\\.[A-Za-z_][A-Za-z0-9_-]*",
+                  "name": "entity.other.attribute-name.class.tmd"
+                },
+                {
+                  "match": "(?<![^\\s{])#[A-Za-z_][A-Za-z0-9_-]*",
+                  "name": "entity.name.constant.css-id.tmd"
+                },
+                {
+                  "match": "(?<![^\\s{])p(?==)",
+                  "name": "invalid.illegal.attribute.tmd"
+                },
+                {
+                  "match": "(?<![^\\s{])([A-Za-z_][A-Za-z0-9_-]*)(=)(\"[^\"\\n]*\"|\\'[^\\'\\n]*\\'|[^\\s\"\\'{}]+)",
+                  "captures": {
+                    "1": {
+                      "name": "entity.other.attribute-name.tmd"
+                    },
+                    "2": {
+                      "name": "keyword.operator.assignment.tmd"
+                    },
+                    "3": {
+                      "name": "string.unquoted.attribute.tmd"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "match": "(!\\[(?:\\\\.|[^\\]\\\\\\n])*\\])(\\()((?:\\\\.|[^)\\\\\\n])*)(\\))",
+          "captures": {
+            "1": {
+              "name": "markup.underline.link.image.tmd"
+            },
+            "2": {
+              "name": "punctuation.definition.link.tmd"
+            },
+            "3": {
+              "name": "markup.underline.link.image.tmd"
+            },
+            "4": {
+              "name": "punctuation.definition.link.tmd"
+            }
+          }
+        }
+      ]
+    },
+    "inline": {
+      "patterns": [
+        {
+          "include": "#escape"
+        },
+        {
+          "include": "#inlinecode"
+        },
+        {
+          "include": "#images"
+        },
+        {
+          "include": "#wiki"
+        },
+        {
+          "include": "#links"
+        },
+        {
+          "include": "#mathinline"
+        },
+        {
+          "include": "#urls"
+        },
+        {
+          "include": "#labels"
+        },
+        {
+          "include": "#formatting"
+        }
+      ]
+    },
+    "wiki": {
+      "match": "(\\[\\[)([^\\[\\]|#\\n]*)(#[^\\[\\]|\\n]*)?(\\\\?\\|[^\\[\\]\\n]*)?(\\]\\])",
+      "name": "markup.underline.link.wiki.tmd",
+      "captures": {
+        "1": {
+          "name": "punctuation.definition.link.tmd"
+        },
+        "3": {
+          "name": "entity.name.constant.fragment.tmd"
+        },
+        "4": {
+          "name": "string.other.link.title.tmd"
+        },
+        "5": {
+          "name": "punctuation.definition.link.tmd"
+        }
+      }
+    },
+    "labels": {
+      "patterns": [
+        {
+          "match": "(?<![A-Za-z0-9_./\\-#])#[A-Za-z_][A-Za-z0-9_.-]*",
+          "name": "entity.name.tag.label.tmd"
+        },
+        {
+          "match": "(?<![A-Za-z0-9_./\\-@])@[A-Za-z0-9][A-Za-z0-9_.-]*",
+          "name": "entity.name.function.assignee.tmd"
+        }
+      ]
+    },
+    "urls": {
+      "patterns": [
+        {
+          "match": "<https?://[^>\\s]+>",
+          "name": "markup.underline.link.tmd"
+        },
+        {
+          "match": "https?://[^\\s<>()]+",
+          "name": "markup.underline.link.tmd"
+        },
+        {
+          "match": "[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+",
+          "name": "constant.other.email.tmd"
+        }
+      ]
+    },
+    "formatting": {
+      "patterns": [
+        {
+          "match": "==(?=\\S)(?:[^=\\n]|=(?!=))*?(?<=\\S)==",
+          "name": "markup.highlight.tmd"
+        },
+        {
+          "match": "\\*\\*\\*(?=\\S).*?(?<=\\S)\\*\\*\\*",
+          "name": "markup.bold.italic.tmd"
+        },
+        {
+          "match": "\\*\\*(?=\\S).*?(?<=\\S)\\*\\*",
+          "name": "markup.bold.tmd"
+        },
+        {
+          "match": "(?<!\\w)__(?=\\S).*?(?<=\\S)__(?!\\w)",
+          "name": "markup.bold.tmd"
+        },
+        {
+          "match": "~~(?=\\S).*?(?<=\\S)~~",
+          "name": "markup.strikethrough.tmd"
+        },
+        {
+          "match": "\\*(?=[^\\s*]).*?(?<=[^\\s*])\\*",
+          "name": "markup.italic.tmd"
+        },
+        {
+          "match": "(?<!\\w)_(?=[^\\s_]).*?(?<=[^\\s_])_(?!\\w)",
+          "name": "markup.italic.tmd"
+        },
+        {
+          "match": "~[^\\s~]+~",
+          "name": "markup.subscript.tmd"
+        },
+        {
+          "match": "\\^[^\\s^]+\\^",
+          "name": "markup.superscript.tmd"
+        },
+        {
+          "match": "</?(?:u|span|br|img|audio|video)\\b[^>\\n]*>",
+          "name": "entity.name.tag.html.tmd"
+        }
+      ]
+    },
+    "tasks": {
+      "patterns": [
+        {
+          "name": "meta.task.open.tmd",
+          "begin": "^([ \\t]*(?:>[ \\t]*)*)((?:[-*+]|[0-9]+[.)]))([ \\t]+)(\\[ \\])(?=[ \\t]|$)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.quote.tmd"
+            },
+            "2": {
+              "name": "punctuation.definition.list.tmd"
+            },
+            "4": {
+              "name": "constant.other.task.open.tmd"
+            }
+          },
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#escape"
+            },
+            {
+              "include": "#inlinecode"
+            },
+            {
+              "include": "#images"
+            },
+            {
+              "include": "#metadata"
+            },
+            {
+              "include": "#attributes"
+            },
+            {
+              "include": "#comments"
+            },
+            {
+              "include": "#wiki"
+            },
+            {
+              "include": "#links"
+            },
+            {
+              "include": "#mathinline"
+            },
+            {
+              "include": "#urls"
+            },
+            {
+              "include": "#labels"
+            },
+            {
+              "include": "#formatting"
+            }
+          ]
+        },
+        {
+          "name": "meta.task.done.tmd",
+          "begin": "^([ \\t]*(?:>[ \\t]*)*)((?:[-*+]|[0-9]+[.)]))([ \\t]+)(\\[x\\])(?=[ \\t]|$)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.quote.tmd"
+            },
+            "2": {
+              "name": "punctuation.definition.list.tmd"
+            },
+            "4": {
+              "name": "constant.other.task.done.tmd"
+            }
+          },
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#escape"
+            },
+            {
+              "include": "#inlinecode"
+            },
+            {
+              "include": "#images"
+            },
+            {
+              "include": "#metadata"
+            },
+            {
+              "include": "#attributes"
+            },
+            {
+              "include": "#comments"
+            },
+            {
+              "include": "#wiki"
+            },
+            {
+              "include": "#links"
+            },
+            {
+              "include": "#mathinline"
+            },
+            {
+              "include": "#urls"
+            },
+            {
+              "include": "#labels"
+            },
+            {
+              "include": "#formatting"
+            }
+          ]
+        },
+        {
+          "name": "meta.task.closed.tmd",
+          "begin": "^([ \\t]*(?:>[ \\t]*)*)((?:[-*+]|[0-9]+[.)]))([ \\t]+)(\\[-\\])(?=[ \\t]|$)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.quote.tmd"
+            },
+            "2": {
+              "name": "punctuation.definition.list.tmd"
+            },
+            "4": {
+              "name": "constant.other.task.closed.tmd"
+            }
+          },
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#escape"
+            },
+            {
+              "include": "#inlinecode"
+            },
+            {
+              "include": "#images"
+            },
+            {
+              "include": "#metadata"
+            },
+            {
+              "include": "#attributes"
+            },
+            {
+              "include": "#comments"
+            },
+            {
+              "include": "#wiki"
+            },
+            {
+              "include": "#links"
+            },
+            {
+              "include": "#mathinline"
+            },
+            {
+              "include": "#urls"
+            },
+            {
+              "include": "#labels"
+            },
+            {
+              "include": "#formatting"
+            }
+          ]
+        },
+        {
+          "name": "meta.task.cancelled.tmd",
+          "begin": "^([ \\t]*(?:>[ \\t]*)*)((?:[-*+]|[0-9]+[.)]))([ \\t]+)(\\[/\\])(?=[ \\t]|$)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.quote.tmd"
+            },
+            "2": {
+              "name": "punctuation.definition.list.tmd"
+            },
+            "4": {
+              "name": "constant.other.task.cancelled.tmd"
+            }
+          },
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#escape"
+            },
+            {
+              "include": "#inlinecode"
+            },
+            {
+              "include": "#images"
+            },
+            {
+              "include": "#metadata"
+            },
+            {
+              "include": "#attributes"
+            },
+            {
+              "include": "#comments"
+            },
+            {
+              "include": "#wiki"
+            },
+            {
+              "include": "#links"
+            },
+            {
+              "include": "#mathinline"
+            },
+            {
+              "include": "#urls"
+            },
+            {
+              "include": "#labels"
+            },
+            {
+              "include": "#formatting"
+            }
+          ]
+        },
+        {
+          "name": "meta.task.invalid.tmd",
+          "begin": "^([ \\t]*(?:>[ \\t]*)*)((?:[-*+]|[0-9]+[.)]))([ \\t]+)(\\[[^\\]\\n]\\])(?=[ \\t]|$)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.quote.tmd"
+            },
+            "2": {
+              "name": "punctuation.definition.list.tmd"
+            },
+            "4": {
+              "name": "invalid.illegal.task-state.tmd"
+            }
+          },
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#escape"
+            },
+            {
+              "include": "#inlinecode"
+            },
+            {
+              "include": "#images"
+            },
+            {
+              "include": "#metadata"
+            },
+            {
+              "include": "#attributes"
+            },
+            {
+              "include": "#comments"
+            },
+            {
+              "include": "#wiki"
+            },
+            {
+              "include": "#links"
+            },
+            {
+              "include": "#mathinline"
+            },
+            {
+              "include": "#urls"
+            },
+            {
+              "include": "#labels"
+            },
+            {
+              "include": "#formatting"
+            }
+          ]
+        }
+      ]
+    },
+    "mathinline": {
+      "match": "(?<![\\\\$])\\$(?=[^\\s$])(?:\\\\.|[^$\\\\\\n])*?(?<=[^\\s$])\\$(?!\\$)",
+      "name": "markup.math.inline.tmd"
+    },
+    "headings": {
+      "patterns": [
+        {
+          "name": "markup.heading.1.tmd",
+          "begin": "^[ \\t]*(?:>[ \\t]*)*#{1}(?=[ \\t]|$)",
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#escape"
+            },
+            {
+              "include": "#inlinecode"
+            },
+            {
+              "include": "#images"
+            },
+            {
+              "include": "#attributes"
+            },
+            {
+              "include": "#comments"
+            },
+            {
+              "include": "#wiki"
+            },
+            {
+              "include": "#links"
+            },
+            {
+              "include": "#mathinline"
+            },
+            {
+              "include": "#urls"
+            },
+            {
+              "include": "#labels"
+            },
+            {
+              "include": "#formatting"
+            }
+          ]
+        },
+        {
+          "name": "markup.heading.2.tmd",
+          "begin": "^[ \\t]*(?:>[ \\t]*)*#{2}(?=[ \\t]|$)",
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#escape"
+            },
+            {
+              "include": "#inlinecode"
+            },
+            {
+              "include": "#images"
+            },
+            {
+              "include": "#attributes"
+            },
+            {
+              "include": "#comments"
+            },
+            {
+              "include": "#wiki"
+            },
+            {
+              "include": "#links"
+            },
+            {
+              "include": "#mathinline"
+            },
+            {
+              "include": "#urls"
+            },
+            {
+              "include": "#labels"
+            },
+            {
+              "include": "#formatting"
+            }
+          ]
+        },
+        {
+          "name": "markup.heading.3.tmd",
+          "begin": "^[ \\t]*(?:>[ \\t]*)*#{3}(?=[ \\t]|$)",
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#escape"
+            },
+            {
+              "include": "#inlinecode"
+            },
+            {
+              "include": "#images"
+            },
+            {
+              "include": "#attributes"
+            },
+            {
+              "include": "#comments"
+            },
+            {
+              "include": "#wiki"
+            },
+            {
+              "include": "#links"
+            },
+            {
+              "include": "#mathinline"
+            },
+            {
+              "include": "#urls"
+            },
+            {
+              "include": "#labels"
+            },
+            {
+              "include": "#formatting"
+            }
+          ]
+        },
+        {
+          "name": "markup.heading.4.tmd",
+          "begin": "^[ \\t]*(?:>[ \\t]*)*#{4}(?=[ \\t]|$)",
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#escape"
+            },
+            {
+              "include": "#inlinecode"
+            },
+            {
+              "include": "#images"
+            },
+            {
+              "include": "#attributes"
+            },
+            {
+              "include": "#comments"
+            },
+            {
+              "include": "#wiki"
+            },
+            {
+              "include": "#links"
+            },
+            {
+              "include": "#mathinline"
+            },
+            {
+              "include": "#urls"
+            },
+            {
+              "include": "#labels"
+            },
+            {
+              "include": "#formatting"
+            }
+          ]
+        },
+        {
+          "name": "markup.heading.5.tmd",
+          "begin": "^[ \\t]*(?:>[ \\t]*)*#{5}(?=[ \\t]|$)",
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#escape"
+            },
+            {
+              "include": "#inlinecode"
+            },
+            {
+              "include": "#images"
+            },
+            {
+              "include": "#attributes"
+            },
+            {
+              "include": "#comments"
+            },
+            {
+              "include": "#wiki"
+            },
+            {
+              "include": "#links"
+            },
+            {
+              "include": "#mathinline"
+            },
+            {
+              "include": "#urls"
+            },
+            {
+              "include": "#labels"
+            },
+            {
+              "include": "#formatting"
+            }
+          ]
+        },
+        {
+          "name": "markup.heading.6.tmd",
+          "begin": "^[ \\t]*(?:>[ \\t]*)*#{6}(?=[ \\t]|$)",
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#escape"
+            },
+            {
+              "include": "#inlinecode"
+            },
+            {
+              "include": "#images"
+            },
+            {
+              "include": "#attributes"
+            },
+            {
+              "include": "#comments"
+            },
+            {
+              "include": "#wiki"
+            },
+            {
+              "include": "#links"
+            },
+            {
+              "include": "#mathinline"
+            },
+            {
+              "include": "#urls"
+            },
+            {
+              "include": "#labels"
+            },
+            {
+              "include": "#formatting"
+            }
+          ]
+        },
+        {
+          "match": "^ {0,3}(?:=+|-+)[ \\t]*$",
+          "name": "markup.heading.setext.tmd"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,150 @@
+{
+  "name": "tmd-language",
+  "displayName": "TMD (Todo Markdown)",
+  "description": "Syntax highlighting, folding, completion, snippets, and linting for Todo Markdown.",
+  "version": "1.3.0",
+  "publisher": "lenik",
+  "license": "AGPL-3.0-or-later",
+  "homepage": "https://github.com/lenik/tmdspec/tree/master/editors/vscode#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lenik/tmdspec.git",
+    "directory": "editors/vscode"
+  },
+  "bugs": {
+    "url": "https://github.com/lenik/tmdspec/issues"
+  },
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters"
+  ],
+  "type": "commonjs",
+  "main": "./extension.js",
+  "activationEvents": [
+    "onLanguage:tmd"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Linting and CLI completion are disabled in untrusted workspaces.",
+      "restrictedConfigurations": [
+        "tmd.cliPath",
+        "tmd.completion.useCli"
+      ]
+    },
+    "virtualWorkspaces": true
+  },
+  "scripts": {
+    "package": "node scripts/package.js",
+    "test": "node --test test/*.test.js"
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "tmd",
+        "aliases": [
+          "TMD",
+          "Todo Markdown",
+          "tmd"
+        ],
+        "extensions": [
+          ".tmd",
+          ".TMD"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "tmd",
+        "scopeName": "text.tmd",
+        "path": "./syntaxes/tmd.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "tmd",
+        "path": "./snippets/tmd.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "tmd.lint",
+        "title": "Lint Document",
+        "category": "TMD"
+      },
+      {
+        "command": "tmd.fixAll",
+        "title": "Apply All Suggested Fixes",
+        "category": "TMD"
+      },
+      {
+        "command": "tmd.toggleTask",
+        "title": "Toggle Task Completion",
+        "category": "TMD"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "tmd.toggleTask",
+          "when": "editorLangId == tmd",
+          "group": "1_modification"
+        },
+        {
+          "command": "tmd.lint",
+          "when": "editorLangId == tmd",
+          "group": "1_modification"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "TMD",
+      "properties": {
+        "tmd.cliPath": {
+          "type": "string",
+          "default": "tmdspec",
+          "description": "Path to the tmdspec or tmdlint executable, or to a JavaScript CLI file. Relative paths containing a directory are resolved against the workspace folder. The default falls back to tmdlint if tmdspec is not found."
+        },
+        "tmd.lint.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable TMD diagnostics."
+        },
+        "tmd.lint.delay": {
+          "type": "integer",
+          "default": 400,
+          "minimum": 0,
+          "maximum": 10000,
+          "description": "Delay in milliseconds before linting after an edit."
+        },
+        "tmd.timeout": {
+          "type": "integer",
+          "default": 10000,
+          "minimum": 100,
+          "description": "CLI timeout in milliseconds."
+        },
+        "tmd.completion.useCli": {
+          "type": "boolean",
+          "default": false,
+          "description": "Use tmdspec complete for suggestions, falling back to built-in completion if the CLI fails."
+        }
+      }
+    },
+    "configurationDefaults": {
+      "[tmd]": {
+        "editor.wordWrap": "on",
+        "editor.insertSpaces": true,
+        "editor.tabSize": 2,
+        "editor.quickSuggestions": {
+          "other": true,
+          "comments": true,
+          "strings": true
+        }
+      }
+    }
+  }
+}

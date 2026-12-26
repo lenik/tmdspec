@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.4"?>
+<plugin>
+  <extension point="org.eclipse.core.runtime.contentTypes">
+    <content-type id="org.tmdspec.eclipse.contentType" name="Todo Markdown"
+      base-type="org.eclipse.core.runtime.text" file-extensions="tmd"
+      default-charset="UTF-8" priority="normal"/>
+  </extension>
+  <extension point="org.eclipse.ui.editors">
+    <editor id="org.tmdspec.eclipse.editor" name="TMD Editor"
+      class="tmdspec.eclipse.TmdEditor"
+      contributorClass="org.eclipse.ui.editors.text.TextEditorActionContributor"
+      extensions="tmd" default="true">
+      <contentTypeBinding contentTypeId="org.tmdspec.eclipse.contentType"/>
+    </editor>
+  </extension>
+  <extension point="org.eclipse.ui.preferencePages">
+    <page id="org.tmdspec.eclipse.preferences" name="TMD"
+      class="tmdspec.eclipse.TmdPlugin$Preferences"
+      category="org.eclipse.ui.preferencePages.Editors"/>
+  </extension>
+</plugin>
