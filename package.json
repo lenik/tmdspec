@@ -127,6 +127,7 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
+    "package": "node scripts/build.mjs && npm pack --ignore-scripts",
     "check": "node scripts/build.mjs --check",
     "test": "node scripts/build.mjs && node --test tests/*.test.mjs",
     "prepack": "node scripts/build.mjs",

@@ -1,7 +1,8 @@
 // Build the standalone JavaScript package and its type declarations.
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -16,6 +17,40 @@ const candidates = [
   () => require("/usr/lib/node_modules/typescript"),
   () => require("/usr/local/lib/node_modules/typescript"),
 ];
+// Locate TypeScript installations provided by global package managers.
+const globalDirs = [
+  path.join(process.env.PNPM_HOME || path.join(os.homedir(), ".local", "share", "pnpm"), "global"),
+  path.join(os.homedir(), ".local", "share", "pnpm", "global"),
+];
+for (const dir of (process.env.PATH || "").split(path.delimiter)) {
+  if (!dir) continue;
+  const executable = path.join(dir, "tsc");
+  candidates.push(() => {
+    if (!existsSync(executable)) throw new Error("tsc not found");
+    const resolved = realpathSync(executable);
+    return require(path.resolve(path.dirname(resolved), ".."));
+  });
+  candidates.push(() => require(path.resolve(dir, "..", "lib", "node_modules", "typescript")));
+}
+for (const globalDir of new Set(globalDirs)) {
+  if (!existsSync(globalDir)) continue;
+  for (const version of readdirSync(globalDir)) {
+    const versionDir = path.join(globalDir, version);
+    candidates.push(() => require(path.join(versionDir, "node_modules", "typescript")));
+    try {
+      for (const entry of readdirSync(versionDir)) {
+        if (entry === "node_modules") continue;
+        const candidate = path.join(versionDir, entry, "node_modules", "typescript");
+        if (existsSync(path.join(candidate, "package.json"))) {
+          candidates.push(() => require(candidate));
+        }
+      }
+    } catch {
+      // Ignore entries that are not directories.
+    }
+  }
+}
+
 let firstError;
 for (const load of candidates) {
   try {

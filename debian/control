@@ -2,7 +2,7 @@ Source: tmdspec
 Section: utils
 Priority: optional
 Maintainer: Lenik <tmdspec@bodz.net>
-Build-Depends: debhelper-compat (= 13), meson, ninja-build, nodejs, npm, node-typescript, gettext, asciidoctor, pandoc, texinfo
+Build-Depends: debhelper-compat (= 13), meson, ninja-build, nodejs, npm, node-typescript | npm, gettext, asciidoctor, pandoc, texinfo
 Standards-Version: 4.6.0
 Homepage: https://github.com/lenik/tmdspec
 Rules-Requires-Root: no

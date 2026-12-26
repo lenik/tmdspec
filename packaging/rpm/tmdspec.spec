@@ -19,7 +19,7 @@ BuildRequires:  meson
 BuildRequires:  ninja-build
 BuildRequires:  nodejs
 BuildRequires:  npm
-BuildRequires:  node-typescript
+BuildRequires:  python3
 BuildRequires:  gettext
 BuildRequires:  asciidoctor
 BuildRequires:  pandoc
