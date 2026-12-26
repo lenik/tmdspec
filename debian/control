@@ -1,0 +1,18 @@
+Source: tmdspec
+Section: utils
+Priority: optional
+Maintainer: Lenik <tmdspec@bodz.net>
+Build-Depends: debhelper-compat (= 13), meson, ninja-build, nodejs, npm, node-typescript, gettext, asciidoctor, pandoc, texinfo
+Standards-Version: 4.6.0
+Homepage: https://github.com/lenik/tmdspec
+Rules-Requires-Root: no
+
+Package: tmdspec
+Architecture: all
+Depends:
+    nodejs,
+    ${misc:Depends}
+Description: parser, linter, and tools for TMD documents
+ TypeScript parser, AST, linter, and command-line tools for TMD (Todo Markdown) documents.
+ Includes syntax validation, automatic fixes, and editor support for
+ Visual Studio Code, Eclipse, IntelliJ IDEA, Vim, and Kate.

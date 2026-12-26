@@ -1,0 +1,70 @@
+# bn translations for tmdspec.
+# This file is distributed under the same license as the tmdspec package.
+msgid ""
+msgstr ""
+"Project-Id-Version: tmdspec 1.3.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 01:26+0800\n"
+"PO-Revision-Date: 2026-12-27 01:26+0800\n"
+"Last-Translator: Lenik <tmdspec@bodz.net>\n"
+"Language-Team: bn\n"
+"Language: bn\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: bin/tmdspec.mjs:10
+msgid "Usage:"
+msgstr "ব্যবহার:"
+
+#: bin/tmdspec.mjs:15
+msgid "Lint TMD documents. Directories are searched recursively for .tmd files."
+msgstr "TMD নথি পরীক্ষা করুন। .tmd ফাইলের জন্য ডিরেক্টরিগুলো পুনরাবৃত্তভাবে অনুসন্ধান করা হয়।"
+
+#: bin/tmdspec.mjs:16
+msgid "With no input, the current directory is searched."
+msgstr "কোনো ইনপুট না দিলে বর্তমান ডিরেক্টরিতে অনুসন্ধান করা হয়।"
+
+#: bin/tmdspec.mjs:18
+msgid "Options:"
+msgstr "বিকল্পসমূহ:"
+
+#: bin/tmdspec.mjs:19
+msgid "Output format (default: text)"
+msgstr "আউটপুটের বিন্যাস (ডিফল্ট: text)"
+
+#: bin/tmdspec.mjs:20
+msgid "Read the document from standard input"
+msgstr "স্ট্যান্ডার্ড ইনপুট থেকে নথি পড়ুন"
+
+#: bin/tmdspec.mjs:21
+msgid "Apply safe fixes; with stdin, write fixed text to stdout"
+msgstr "নিরাপদ সংশোধন প্রয়োগ করুন; স্ট্যান্ডার্ড ইনপুট ব্যবহার করলে সংশোধিত লেখা স্ট্যান্ডার্ড আউটপুটে লিখুন"
+
+#: bin/tmdspec.mjs:22
+msgid "Exit with status 1 when warnings are present"
+msgstr "সতর্কবার্তা থাকলে স্ট্যাটাস 1 দিয়ে প্রস্থান করুন"
+
+#: bin/tmdspec.mjs:23
+msgid "Show errors only"
+msgstr "শুধু ত্রুটি দেখান"
+
+#: bin/tmdspec.mjs:24
+msgid "Suppress comma-separated diagnostic codes"
+msgstr "কমা দিয়ে আলাদা করা ডায়াগনস্টিক কোডগুলো গোপন করুন"
+
+#: bin/tmdspec.mjs:25
+msgid "Completion line (1-based)"
+msgstr "স্বয়ংক্রিয় পূরণের লাইন (1 থেকে শুরু)"
+
+#: bin/tmdspec.mjs:26
+msgid "Completion column (1-based)"
+msgstr "স্বয়ংক্রিয় পূরণের কলাম (1 থেকে শুরু)"
+
+#: bin/tmdspec.mjs:27
+msgid "Show this help"
+msgstr "এই সহায়তা দেখান"
+
+#: bin/tmdspec.mjs:28
+msgid "Show the package version"
+msgstr "প্যাকেজের সংস্করণ দেখান"

@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# stub — align with debian/control and Meson install
+pkgname=tmdspec
+pkgver=0.0.0
+pkgrel=1
+pkgdesc="TypeScript parser, AST, linter, and command-line tools for TMD (Todo Markdown) documents."
+arch=('any')
+url="https://github.com/lenik/tmdspec"
+license=('AGPL-3.0-or-later')
+depends=('nodejs')
+makedepends=('meson' 'ninja' 'python' 'typescript' 'gettext' 'asciidoctor' 'pandoc' 'texinfo')
+source=()
+sha256sums=()
+
+pkgver() {
+  cd "$startdir/../.."
+  zfr version 2>/dev/null | sed 's/^v//' || head -n1 VERSION
+}
+
+build() {
+  cd "$startdir/../.."
+  meson setup build-arch --prefix=/usr --buildtype=plain
+  meson compile -C build-arch
+}
+
+package() {
+  cd "$startdir/../.."
+  DESTDIR="$pkgdir" meson install -C build-arch
+}

@@ -1,0 +1,119 @@
+= tmdspec(1)
+Lenik <tmdspec@bodz.net>
+v{project-version}, {project-year}
+:doctype: manpage
+:manmanual: Benutzerbefehle
+:mansource: tmdspec
+:man-linkstyle: blue R <>
+:nofooter:
+
+== Name
+
+tmdspec - TMD-Dokumente prüfen und Vervollständigungen bereitstellen
+
+== Übersicht
+
+[listing]
+....
+tmdspec lint [Optionen] [Datei-oder-Verzeichnis ...]
+tmdspec complete --stdin --line L --column C [--format json]
+tmdlint [Optionen] [Datei-oder-Verzeichnis ...]
+....
+
+== Beschreibung
+
+*tmdspec* prüft TMD-Dokumente (Todo Markdown) auf Fehler und Warnungen und stellt kontextabhängige Vervollständigungen bereit. Eingabedokumente müssen UTF-8-kodiert sein.
+
+Der Befehl *lint* wird standardmäßig verwendet, wenn kein Befehl angegeben ist, auch wenn nur Dateien oder Verzeichnisse angegeben werden. *tmdlint* ist ein gleichwertiger Befehl, der dieselben Prüfungsoptionen direkt entgegennimmt.
+
+Ausdrücklich angegebene Dateien werden unabhängig von ihrer Erweiterung geprüft. Verzeichnisse werden rekursiv nach Dateien mit der Erweiterung `.tmd` durchsucht (ohne Unterscheidung zwischen Groß- und Kleinschreibung), wobei versteckte Einträge und `node_modules`-Verzeichnisse übersprungen werden. Wenn keine Eingabe angegeben ist, wird das aktuelle Verzeichnis durchsucht.
+
+Der Befehl *complete* liest ein Dokument aus einer Datei oder von der Standardeingabe und schreibt ein Array von Vervollständigungselementen als JSON auf die Standardausgabe. Sowohl *--line* als auch *--column* sind erforderlich, und die Zeile muss im Dokument vorhanden sein.
+
+== Optionen
+
+*-f, --format* `<text|json>`::
+  Wählt das Ausgabeformat der Prüfung (Standard: `text`).
+  Die Textausgabe gibt eine Diagnose pro Zeile in der Form
+  `Datei:Zeile:Spalte: Schweregrad: Meldung [Code]` aus.
+  Die JSON-Ausgabe ist ein Objekt, das `files`, `errors` und `warnings` enthält.
+  Der Befehl *complete* gibt immer JSON aus.
+
+*--stdin*::
+  Liest das Dokument von der Standardeingabe. Ein einzelner Bindestrich (*-*) hat dieselbe Wirkung.
+  Zusätzlich kann höchstens ein Dateiname angegeben werden; er dient zur Kennzeichnung der Diagnosemeldungen.
+
+*--fix*::
+  Wendet sichere Korrekturen an und prüft anschließend das resultierende Dokument.
+  Dateien werden direkt überschrieben, wenn sich ihr Inhalt ändert.
+  Bei Standardeingabe wird das korrigierte Dokument auf die Standardausgabe geschrieben und Textdiagnosen werden auf die Standardfehlerausgabe geschrieben.
+  Die Kombination von *--fix*, Standardeingabe und JSON-Ausgabe ist ein Fehler.
+
+*--warnings-as-errors*::
+  Beendet das Programm mit Status 1, wenn Warnungen vorhanden sind.
+
+*--quiet*::
+  Zeigt nur Fehler an. Warnungen werden verworfen und beeinflussen den Exit-Status nicht.
+
+*--disable* `<codes>`::
+  Unterdrückt durch Kommas getrennte Diagnosecodes einschließlich der Korrekturen für diese Codes.
+  Diese Option kann wiederholt werden.
+
+*--line* `<number>`::
+  Legt die Zeile für die Vervollständigung fest, beginnend bei 1. Nur mit *complete* gültig.
+
+*--column* `<number>`::
+  Legt die Spalte für die Vervollständigung fest, beginnend bei 1. Nur mit *complete* gültig.
+
+*-h, --help*::
+  Gibt eine Zusammenfassung der Verwendung aus und beendet das Programm erfolgreich.
+
+*-v, --version*::
+  Gibt die Paketversion aus und beendet das Programm erfolgreich.
+
+*--*::
+  Beendet die Auswertung von Optionen. Alle verbleibenden Argumente werden als Eingabepfade behandelt.
+
+Lange Optionen mit einem Wert akzeptieren entweder `--option value` oder `--option=value`.
+
+== Beispiele
+
+[listing]
+....
+tmdspec lint .
+tmdspec lint --format json tasks.tmd docs/
+tmdspec lint --fix --warnings-as-errors tasks.tmd
+cat tasks.tmd | tmdspec lint --stdin
+tmdspec complete tasks.tmd --line 2 --column 5
+....
+
+== Exit-Status
+
+*0*::
+  Erfolgreich.
+
+*1*::
+  Bei der Prüfung wurden Fehler gefunden oder Warnungen wurden als Fehler behandelt.
+
+*2*::
+  Fehler bei der Verwendung oder Ein-/Ausgabefehler.
+
+== Umgebung
+
+*LANGUAGE*, *LC_ALL*, *LC_MESSAGES*, *LANG*::
+  Wählen die Sprache der übersetzten Hilfemeldungen aus.
+
+*TMDSPEC_LOCALEDIR*::
+  Verzeichnis, das zuerst nach Übersetzungskatalogen durchsucht wird.
+
+== Autor
+
+Geschrieben von {project-author} <{project-email}>.
+
+== Urheberrecht
+
+Copyright (C) {project-year}.
+Lizenz AGPL-3.0-or-later.
+Dies ist freie Software: Sie dürfen sie unter den Bedingungen der GNU Affero General Public License ändern und weitergeben.
+Es besteht KEINE GEWÄHRLEISTUNG, soweit gesetzlich zulässig.
+Den vollständigen Lizenztext finden Sie in der Datei LICENSE der Quelldistribution, einschließlich der ergänzenden Bedingungen, wonach dieses Projekt die Ausbeutung durch KI und die KI-Hegemonie ablehnt sowie gedankenlose Lizenzen nach MIT-Art und politisch naive Lizenzen nach BSD-Art zurückweist.

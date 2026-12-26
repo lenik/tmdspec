@@ -1,0 +1,132 @@
+= tmdspec(1)
+Lenik <tmdspec@bodz.net>
+v{project-version}, {project-year}
+:doctype: manpage
+:manmanual: User Commands
+:mansource: tmdspec
+:man-linkstyle: blue R <>
+:nofooter:
+
+== Name
+
+tmdspec - lint TMD documents and provide completions
+
+== Synopsis
+
+[listing]
+....
+tmdspec lint [options] [file-or-directory ...]
+tmdspec complete --stdin --line L --column C [--format json]
+tmdlint [options] [file-or-directory ...]
+....
+
+== Description
+
+*tmdspec* checks TMD (Todo Markdown) documents for errors and warnings and
+provides context-sensitive completions. Input documents must be encoded in UTF-8.
+
+The *lint* command is the default when no command is given, including when only
+files or directories are specified. *tmdlint* is an equivalent command that
+accepts the same lint options directly.
+
+Explicitly named files are checked regardless of their extension. Directories
+are searched recursively for files with the `.tmd` extension (case-insensitive),
+skipping hidden entries and `node_modules` directories. If no input is given,
+the current directory is searched.
+
+The *complete* command reads one document from a file or from standard input
+and writes an array of completion items to standard output as JSON. Both
+*--line* and *--column* are required, and the line must exist in the document.
+
+== Options
+
+*-f, --format* `<text|json>`::
+  Select the lint output format (default: `text`).
+  Text output prints one diagnostic per line in the form
+  `file:line:column: severity: message [code]`.
+  JSON output is an object containing `files`, `errors`, and `warnings`.
+  The *complete* command always outputs JSON.
+
+*--stdin*::
+  Read the document from standard input. A single dash (*-*) has the same effect.
+  At most one filename may also be given; it is used to label lint diagnostics.
+
+*--fix*::
+  Apply safe fixes and then lint the resulting document.
+  Files are rewritten in place when their content changes.
+  With standard input, the fixed document is written to standard output and
+  text diagnostics are written to standard error.
+  Combining *--fix*, standard input, and JSON output is an error.
+
+*--warnings-as-errors*::
+  Exit with status 1 when warnings are present.
+
+*--quiet*::
+  Show only errors. Warnings are discarded and do not affect the exit status.
+
+*--disable* `<codes>`::
+  Suppress diagnostic codes separated by commas, including fixes for those codes.
+  This option can be repeated.
+
+*--line* `<number>`::
+  Set the line for completion, starting at 1. Valid only with *complete*.
+
+*--column* `<number>`::
+  Set the column for completion, starting at 1. Valid only with *complete*.
+
+*-h, --help*::
+  Print a usage summary and exit successfully.
+
+*-v, --version*::
+  Print the package version and exit successfully.
+
+*--*::
+  End option parsing. All remaining arguments are treated as input paths.
+
+Long options that take a value accept either `--option value` or `--option=value`.
+
+== Examples
+
+[listing]
+....
+tmdspec lint .
+tmdspec lint --format json tasks.tmd docs/
+tmdspec lint --fix --warnings-as-errors tasks.tmd
+cat tasks.tmd | tmdspec lint --stdin
+tmdspec complete tasks.tmd --line 2 --column 5
+....
+
+== Exit status
+
+*0*::
+  Success.
+
+*1*::
+  Lint errors were found, or warnings were treated as errors.
+
+*2*::
+  Usage error or input/output error.
+
+== Environment
+
+*LANGUAGE*, *LC_ALL*, *LC_MESSAGES*, *LANG*::
+  Select the language of the translated help messages.
+
+*TMDSPEC_LOCALEDIR*::
+  Directory searched first for translation catalogs.
+
+== Author
+
+Written by {project-author} <{project-email}>.
+
+== Copyright
+
+Copyright (C) {project-year}.
+License AGPL-3.0-or-later.
+This is free software: you are free to change and redistribute it under the
+terms of the GNU Affero General Public License.
+There is NO WARRANTY, to the extent permitted by law.
+See the LICENSE file in the source distribution for the full license text,
+including supplemental terms stating this project opposes AI exploitation and
+AI hegemony, and rejects mindless MIT-style licensing and politically naive
+BSD-style licensing.

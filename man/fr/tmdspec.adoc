@@ -1,0 +1,119 @@
+= tmdspec(1)
+Lenik <tmdspec@bodz.net>
+v{project-version}, {project-year}
+:doctype: manpage
+:manmanual: Commandes utilisateur
+:mansource: tmdspec
+:man-linkstyle: blue R <>
+:nofooter:
+
+== Nom
+
+tmdspec - vérifier les documents TMD et fournir des complétions
+
+== Synopsis
+
+[listing]
+....
+tmdspec lint [options] [fichier-ou-répertoire ...]
+tmdspec complete --stdin --line L --column C [--format json]
+tmdlint [options] [fichier-ou-répertoire ...]
+....
+
+== Description
+
+*tmdspec* recherche les erreurs et les avertissements dans les documents TMD (Todo Markdown) et fournit des complétions adaptées au contexte. Les documents d'entrée doivent être encodés en UTF-8.
+
+La commande *lint* est utilisée par défaut lorsqu'aucune commande n'est indiquée, y compris lorsque seuls des fichiers ou des répertoires sont spécifiés. *tmdlint* est une commande équivalente qui accepte directement les mêmes options de vérification.
+
+Les fichiers explicitement nommés sont vérifiés quelle que soit leur extension. Les répertoires sont parcourus récursivement à la recherche de fichiers portant l'extension `.tmd` (sans distinction entre majuscules et minuscules), en ignorant les entrées cachées et les répertoires `node_modules`. Si aucune entrée n'est indiquée, le répertoire courant est parcouru.
+
+La commande *complete* lit un document depuis un fichier ou depuis l'entrée standard et écrit un tableau d'éléments de complétion au format JSON sur la sortie standard. *--line* et *--column* sont tous deux obligatoires, et la ligne doit exister dans le document.
+
+== Options
+
+*-f, --format* `<text|json>`::
+  Sélectionner le format de sortie de la vérification (par défaut : `text`).
+  La sortie texte affiche un diagnostic par ligne sous la forme
+  `fichier:ligne:colonne: gravité: message [code]`.
+  La sortie JSON est un objet contenant `files`, `errors` et `warnings`.
+  La commande *complete* produit toujours du JSON.
+
+*--stdin*::
+  Lire le document depuis l'entrée standard. Un simple tiret (*-*) a le même effet.
+  Un nom de fichier au maximum peut également être indiqué ; il sert à identifier les diagnostics de vérification.
+
+*--fix*::
+  Appliquer les corrections sûres, puis vérifier le document obtenu.
+  Les fichiers sont réécrits sur place lorsque leur contenu change.
+  Avec l'entrée standard, le document corrigé est écrit sur la sortie standard et les diagnostics texte sont écrits sur la sortie d'erreur.
+  La combinaison de *--fix*, de l'entrée standard et de la sortie JSON est une erreur.
+
+*--warnings-as-errors*::
+  Quitter avec le code 1 en présence d'avertissements.
+
+*--quiet*::
+  Afficher uniquement les erreurs. Les avertissements sont ignorés et n'affectent pas le code de sortie.
+
+*--disable* `<codes>`::
+  Masquer les codes de diagnostic séparés par des virgules, ainsi que les corrections associées à ces codes.
+  Cette option peut être répétée.
+
+*--line* `<number>`::
+  Définir la ligne de la complétion, à partir de 1. Valable uniquement avec *complete*.
+
+*--column* `<number>`::
+  Définir la colonne de la complétion, à partir de 1. Valable uniquement avec *complete*.
+
+*-h, --help*::
+  Afficher un résumé de l'utilisation et quitter avec succès.
+
+*-v, --version*::
+  Afficher la version du paquet et quitter avec succès.
+
+*--*::
+  Terminer l'analyse des options. Tous les arguments restants sont considérés comme des chemins d'entrée.
+
+Les options longues qui prennent une valeur acceptent `--option value` ou `--option=value`.
+
+== Exemples
+
+[listing]
+....
+tmdspec lint .
+tmdspec lint --format json tasks.tmd docs/
+tmdspec lint --fix --warnings-as-errors tasks.tmd
+cat tasks.tmd | tmdspec lint --stdin
+tmdspec complete tasks.tmd --line 2 --column 5
+....
+
+== Code de sortie
+
+*0*::
+  Succès.
+
+*1*::
+  Des erreurs de vérification ont été trouvées, ou des avertissements ont été traités comme des erreurs.
+
+*2*::
+  Erreur d'utilisation ou erreur d'entrée/sortie.
+
+== Environnement
+
+*LANGUAGE*, *LC_ALL*, *LC_MESSAGES*, *LANG*::
+  Sélectionner la langue des messages d'aide traduits.
+
+*TMDSPEC_LOCALEDIR*::
+  Répertoire consulté en premier pour trouver les catalogues de traduction.
+
+== Auteur
+
+Écrit par {project-author} <{project-email}>.
+
+== Droits d'auteur
+
+Copyright (C) {project-year}.
+Licence AGPL-3.0-or-later.
+Ceci est un logiciel libre : vous êtes libre de le modifier et de le redistribuer selon les termes de la licence publique générale GNU Affero.
+Il n'y a AUCUNE GARANTIE, dans les limites autorisées par la loi.
+Consultez le fichier LICENSE de la distribution source pour le texte complet de la licence, y compris les conditions supplémentaires indiquant que ce projet s'oppose à l'exploitation par l'IA et à l'hégémonie de l'IA, et rejette les licences irréfléchies de type MIT et les licences politiquement naïves de type BSD.

@@ -1,0 +1,119 @@
+= tmdspec(1)
+Lenik <tmdspec@bodz.net>
+v{project-version}, {project-year}
+:doctype: manpage
+:manmanual: Comandi utente
+:mansource: tmdspec
+:man-linkstyle: blue R <>
+:nofooter:
+
+== Nome
+
+tmdspec - controlla i documenti TMD e fornisce completamenti
+
+== Sintassi
+
+[listing]
+....
+tmdspec lint [opzioni] [file-o-directory ...]
+tmdspec complete --stdin --line L --column C [--format json]
+tmdlint [opzioni] [file-o-directory ...]
+....
+
+== Descrizione
+
+*tmdspec* controlla i documenti TMD (Todo Markdown) alla ricerca di errori e avvisi e fornisce completamenti sensibili al contesto. I documenti di input devono essere codificati in UTF-8.
+
+Il comando *lint* è quello predefinito quando non viene indicato alcun comando, anche quando sono specificati soltanto file o directory. *tmdlint* è un comando equivalente che accetta direttamente le stesse opzioni di controllo.
+
+I file indicati esplicitamente vengono controllati indipendentemente dalla loro estensione. Le directory vengono esplorate ricorsivamente alla ricerca di file con estensione `.tmd` (senza distinzione tra maiuscole e minuscole), ignorando gli elementi nascosti e le directory `node_modules`. Se non viene specificato alcun input, viene esplorata la directory corrente.
+
+Il comando *complete* legge un documento da un file o dall'input standard e scrive sull'output standard un array di elementi di completamento in formato JSON. Sono obbligatori sia *--line* sia *--column*, e la riga deve esistere nel documento.
+
+== Opzioni
+
+*-f, --format* `<text|json>`::
+  Seleziona il formato di output del controllo (predefinito: `text`).
+  L'output di testo stampa una diagnostica per riga nella forma
+  `file:riga:colonna: gravità: messaggio [codice]`.
+  L'output JSON è un oggetto contenente `files`, `errors` e `warnings`.
+  Il comando *complete* produce sempre JSON.
+
+*--stdin*::
+  Legge il documento dall'input standard. Un singolo trattino (*-*) ha lo stesso effetto.
+  È inoltre possibile indicare al massimo un nome di file, che viene usato per etichettare le diagnostiche del controllo.
+
+*--fix*::
+  Applica correzioni sicure e poi controlla il documento risultante.
+  I file vengono riscritti sul posto quando il loro contenuto cambia.
+  Con l'input standard, il documento corretto viene scritto sull'output standard e le diagnostiche di testo vengono scritte sull'errore standard.
+  La combinazione di *--fix*, input standard e output JSON costituisce un errore.
+
+*--warnings-as-errors*::
+  Termina con stato 1 in presenza di avvisi.
+
+*--quiet*::
+  Mostra solo gli errori. Gli avvisi vengono scartati e non influiscono sullo stato di uscita.
+
+*--disable* `<codes>`::
+  Sopprime i codici diagnostici separati da virgole, comprese le correzioni relative a tali codici.
+  Questa opzione può essere ripetuta.
+
+*--line* `<number>`::
+  Imposta la riga del completamento, a partire da 1. Valida solo con *complete*.
+
+*--column* `<number>`::
+  Imposta la colonna del completamento, a partire da 1. Valida solo con *complete*.
+
+*-h, --help*::
+  Stampa un riepilogo dell'uso e termina con successo.
+
+*-v, --version*::
+  Stampa la versione del pacchetto e termina con successo.
+
+*--*::
+  Termina l'analisi delle opzioni. Tutti gli argomenti rimanenti vengono considerati percorsi di input.
+
+Le opzioni lunghe che richiedono un valore accettano `--option value` oppure `--option=value`.
+
+== Esempi
+
+[listing]
+....
+tmdspec lint .
+tmdspec lint --format json tasks.tmd docs/
+tmdspec lint --fix --warnings-as-errors tasks.tmd
+cat tasks.tmd | tmdspec lint --stdin
+tmdspec complete tasks.tmd --line 2 --column 5
+....
+
+== Stato di uscita
+
+*0*::
+  Operazione riuscita.
+
+*1*::
+  Sono stati trovati errori durante il controllo, oppure gli avvisi sono stati trattati come errori.
+
+*2*::
+  Errore d'uso o errore di input/output.
+
+== Ambiente
+
+*LANGUAGE*, *LC_ALL*, *LC_MESSAGES*, *LANG*::
+  Selezionano la lingua dei messaggi di aiuto tradotti.
+
+*TMDSPEC_LOCALEDIR*::
+  Directory in cui vengono cercati per primi i cataloghi di traduzione.
+
+== Autore
+
+Scritto da {project-author} <{project-email}>.
+
+== Copyright
+
+Copyright (C) {project-year}.
+Licenza AGPL-3.0-or-later.
+Questo è software libero: sei libero di modificarlo e ridistribuirlo secondo i termini della GNU Affero General Public License.
+NON VI È ALCUNA GARANZIA, nella misura consentita dalla legge.
+Consulta il file LICENSE nella distribuzione dei sorgenti per il testo completo della licenza, comprese le condizioni aggiuntive che dichiarano che questo progetto si oppone allo sfruttamento tramite IA e all'egemonia dell'IA, e rifiuta le licenze sconsiderate in stile MIT e le licenze politicamente ingenue in stile BSD.

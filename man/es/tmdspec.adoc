@@ -1,0 +1,119 @@
+= tmdspec(1)
+Lenik <tmdspec@bodz.net>
+v{project-version}, {project-year}
+:doctype: manpage
+:manmanual: Órdenes de usuario
+:mansource: tmdspec
+:man-linkstyle: blue R <>
+:nofooter:
+
+== Nombre
+
+tmdspec - comprueba documentos TMD y proporciona autocompletado
+
+== Sinopsis
+
+[listing]
+....
+tmdspec lint [opciones] [fichero-o-directorio ...]
+tmdspec complete --stdin --line L --column C [--format json]
+tmdlint [opciones] [fichero-o-directorio ...]
+....
+
+== Descripción
+
+*tmdspec* busca errores y advertencias en documentos TMD (Todo Markdown) y proporciona sugerencias de autocompletado según el contexto. Los documentos de entrada deben estar codificados en UTF-8.
+
+La orden *lint* es la predeterminada cuando no se indica ninguna orden, incluso cuando solo se especifican ficheros o directorios. *tmdlint* es una orden equivalente que acepta directamente las mismas opciones de comprobación.
+
+Los ficheros indicados explícitamente se comprueban independientemente de su extensión. Los directorios se recorren de forma recursiva en busca de ficheros con la extensión `.tmd` (sin distinguir entre mayúsculas y minúsculas), omitiendo las entradas ocultas y los directorios `node_modules`. Si no se indica ninguna entrada, se examina el directorio actual.
+
+La orden *complete* lee un documento desde un fichero o desde la entrada estándar y escribe en la salida estándar una matriz de elementos de autocompletado en formato JSON. Tanto *--line* como *--column* son obligatorios, y la línea debe existir en el documento.
+
+== Opciones
+
+*-f, --format* `<text|json>`::
+  Selecciona el formato de salida de la comprobación (predeterminado: `text`).
+  La salida de texto muestra un diagnóstico por línea con el formato
+  `fichero:línea:columna: gravedad: mensaje [código]`.
+  La salida JSON es un objeto que contiene `files`, `errors` y `warnings`.
+  La orden *complete* siempre genera JSON.
+
+*--stdin*::
+  Lee el documento desde la entrada estándar. Un único guion (*-*) tiene el mismo efecto.
+  Además, se puede indicar como máximo un nombre de fichero, que se utiliza para identificar los diagnósticos.
+
+*--fix*::
+  Aplica correcciones seguras y después comprueba el documento resultante.
+  Los ficheros se sobrescriben en su ubicación original cuando cambia su contenido.
+  Con la entrada estándar, el documento corregido se escribe en la salida estándar y los diagnósticos de texto se escriben en la salida de error estándar.
+  Combinar *--fix*, la entrada estándar y la salida JSON produce un error.
+
+*--warnings-as-errors*::
+  Sale con el estado 1 cuando hay advertencias.
+
+*--quiet*::
+  Muestra solo los errores. Las advertencias se descartan y no afectan al estado de salida.
+
+*--disable* `<codes>`::
+  Suprime los códigos de diagnóstico separados por comas, incluidas las correcciones correspondientes a esos códigos.
+  Esta opción se puede repetir.
+
+*--line* `<number>`::
+  Establece la línea del autocompletado, a partir de 1. Solo es válida con *complete*.
+
+*--column* `<number>`::
+  Establece la columna del autocompletado, a partir de 1. Solo es válida con *complete*.
+
+*-h, --help*::
+  Muestra un resumen del uso y sale correctamente.
+
+*-v, --version*::
+  Muestra la versión del paquete y sale correctamente.
+
+*--*::
+  Finaliza el análisis de opciones. Todos los argumentos restantes se tratan como rutas de entrada.
+
+Las opciones largas que requieren un valor aceptan `--option value` o `--option=value`.
+
+== Ejemplos
+
+[listing]
+....
+tmdspec lint .
+tmdspec lint --format json tasks.tmd docs/
+tmdspec lint --fix --warnings-as-errors tasks.tmd
+cat tasks.tmd | tmdspec lint --stdin
+tmdspec complete tasks.tmd --line 2 --column 5
+....
+
+== Estado de salida
+
+*0*::
+  Éxito.
+
+*1*::
+  Se encontraron errores durante la comprobación o se trataron advertencias como errores.
+
+*2*::
+  Error de uso o error de entrada/salida.
+
+== Entorno
+
+*LANGUAGE*, *LC_ALL*, *LC_MESSAGES*, *LANG*::
+  Seleccionan el idioma de los mensajes de ayuda traducidos.
+
+*TMDSPEC_LOCALEDIR*::
+  Directorio en el que se buscan primero los catálogos de traducción.
+
+== Autor
+
+Escrito por {project-author} <{project-email}>.
+
+== Derechos de autor
+
+Copyright (C) {project-year}.
+Licencia AGPL-3.0-or-later.
+Esto es software libre: puede cambiarlo y redistribuirlo según los términos de la Licencia Pública General Affero de GNU.
+NO HAY NINGUNA GARANTÍA, en la medida permitida por la ley.
+Consulte el fichero LICENSE de la distribución del código fuente para ver el texto completo de la licencia, incluidas las condiciones adicionales que establecen que este proyecto se opone a la explotación mediante IA y a la hegemonía de la IA, y rechaza las licencias irreflexivas de tipo MIT y las licencias políticamente ingenuas de tipo BSD.

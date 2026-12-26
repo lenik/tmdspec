@@ -1,0 +1,70 @@
+# vi translations for tmdspec.
+# This file is distributed under the same license as the tmdspec package.
+msgid ""
+msgstr ""
+"Project-Id-Version: tmdspec 1.3.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 01:26+0800\n"
+"PO-Revision-Date: 2026-12-27 01:26+0800\n"
+"Last-Translator: Lenik <tmdspec@bodz.net>\n"
+"Language-Team: vi\n"
+"Language: vi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: bin/tmdspec.mjs:10
+msgid "Usage:"
+msgstr "Cách dùng:"
+
+#: bin/tmdspec.mjs:15
+msgid "Lint TMD documents. Directories are searched recursively for .tmd files."
+msgstr "Kiểm tra tài liệu TMD. Các thư mục được tìm kiếm đệ quy để tìm tệp .tmd."
+
+#: bin/tmdspec.mjs:16
+msgid "With no input, the current directory is searched."
+msgstr "Nếu không có đầu vào, thư mục hiện tại sẽ được tìm kiếm."
+
+#: bin/tmdspec.mjs:18
+msgid "Options:"
+msgstr "Tùy chọn:"
+
+#: bin/tmdspec.mjs:19
+msgid "Output format (default: text)"
+msgstr "Định dạng đầu ra (mặc định: text)"
+
+#: bin/tmdspec.mjs:20
+msgid "Read the document from standard input"
+msgstr "Đọc tài liệu từ đầu vào chuẩn"
+
+#: bin/tmdspec.mjs:21
+msgid "Apply safe fixes; with stdin, write fixed text to stdout"
+msgstr "Áp dụng các sửa lỗi an toàn; với đầu vào chuẩn, ghi văn bản đã sửa ra đầu ra chuẩn"
+
+#: bin/tmdspec.mjs:22
+msgid "Exit with status 1 when warnings are present"
+msgstr "Thoát với mã trạng thái 1 khi có cảnh báo"
+
+#: bin/tmdspec.mjs:23
+msgid "Show errors only"
+msgstr "Chỉ hiển thị lỗi"
+
+#: bin/tmdspec.mjs:24
+msgid "Suppress comma-separated diagnostic codes"
+msgstr "Ẩn các mã chẩn đoán được phân tách bằng dấu phẩy"
+
+#: bin/tmdspec.mjs:25
+msgid "Completion line (1-based)"
+msgstr "Dòng cần tự động hoàn thành (bắt đầu từ 1)"
+
+#: bin/tmdspec.mjs:26
+msgid "Completion column (1-based)"
+msgstr "Cột cần tự động hoàn thành (bắt đầu từ 1)"
+
+#: bin/tmdspec.mjs:27
+msgid "Show this help"
+msgstr "Hiển thị trợ giúp này"
+
+#: bin/tmdspec.mjs:28
+msgid "Show the package version"
+msgstr "Hiển thị phiên bản của gói"

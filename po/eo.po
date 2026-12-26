@@ -1,0 +1,70 @@
+# eo translations for tmdspec.
+# This file is distributed under the same license as the tmdspec package.
+msgid ""
+msgstr ""
+"Project-Id-Version: tmdspec 1.3.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 01:26+0800\n"
+"PO-Revision-Date: 2026-12-27 01:26+0800\n"
+"Last-Translator: Lenik <tmdspec@bodz.net>\n"
+"Language-Team: eo\n"
+"Language: eo\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: bin/tmdspec.mjs:10
+msgid "Usage:"
+msgstr "Uzado:"
+
+#: bin/tmdspec.mjs:15
+msgid "Lint TMD documents. Directories are searched recursively for .tmd files."
+msgstr "Kontrolu TMD-dokumentojn. Dosierujoj estas rekursie traserĉataj por trovi .tmd-dosierojn."
+
+#: bin/tmdspec.mjs:16
+msgid "With no input, the current directory is searched."
+msgstr "Se neniu enigo estas donita, la aktuala dosierujo estas traserĉata."
+
+#: bin/tmdspec.mjs:18
+msgid "Options:"
+msgstr "Agordoj:"
+
+#: bin/tmdspec.mjs:19
+msgid "Output format (default: text)"
+msgstr "Eliga formato (defaŭlte: text)"
+
+#: bin/tmdspec.mjs:20
+msgid "Read the document from standard input"
+msgstr "Legu la dokumenton el la ĉefenigo"
+
+#: bin/tmdspec.mjs:21
+msgid "Apply safe fixes; with stdin, write fixed text to stdout"
+msgstr "Apliku sekurajn korektojn; kun la ĉefenigo, skribu la korektitan tekston al la ĉefeligo"
+
+#: bin/tmdspec.mjs:22
+msgid "Exit with status 1 when warnings are present"
+msgstr "Eliru kun stato 1 kiam ĉeestas avertoj"
+
+#: bin/tmdspec.mjs:23
+msgid "Show errors only"
+msgstr "Montru nur erarojn"
+
+#: bin/tmdspec.mjs:24
+msgid "Suppress comma-separated diagnostic codes"
+msgstr "Subpremu diagnozajn kodojn apartigitajn per komoj"
+
+#: bin/tmdspec.mjs:25
+msgid "Completion line (1-based)"
+msgstr "Linio por kompletigo (komencante de 1)"
+
+#: bin/tmdspec.mjs:26
+msgid "Completion column (1-based)"
+msgstr "Kolumno por kompletigo (komencante de 1)"
+
+#: bin/tmdspec.mjs:27
+msgid "Show this help"
+msgstr "Montru ĉi tiun helpon"
+
+#: bin/tmdspec.mjs:28
+msgid "Show the package version"
+msgstr "Montru la version de la pakaĵo"
