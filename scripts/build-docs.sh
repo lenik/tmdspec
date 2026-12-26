@@ -33,6 +33,8 @@ asciidoctor -b html5 -a doctype=article -a 'doctitle=tmdspec' "${attrs[@]}" \
   printf '%s\n' '@settitle tmdspec'
   printf '%s\n' '@documentencoding UTF-8'
   printf '\n'
+  printf '%s\n' '@dircategory Development' '@direntry' '* tmdspec: (tmdspec). Parser and linter for TMD documents.' '@end direntry'
+  printf '\n'
   pandoc "$html" -f html -t texinfo --top-level-division=chapter
   printf '\n%s\n' '@bye'
 } >"$texi"

@@ -6,4 +6,4 @@ tmdspec (1.3.0) unstable; urgency=medium
   * Add editor support for Visual Studio Code, Eclipse, IntelliJ IDEA,
     Vim, and Kate.
 
- -- Lenik <pub.lenik@bodz.net>  Sun, 27 Dec 2026 01:23:19 +0800
+ -- Lenik (谢继雷) <lenik@bodz.net>  Sun, 27 Dec 2026 01:23:19 +0800

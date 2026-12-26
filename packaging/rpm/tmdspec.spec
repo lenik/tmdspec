@@ -26,6 +26,7 @@ BuildRequires:  pandoc
 BuildRequires:  texinfo
 
 Requires:       nodejs
+Requires:       python3
 
 %description
 TypeScript parser, AST, linter, and command-line tools for TMD (Todo Markdown) documents.

@@ -125,6 +125,7 @@ install_subdir(
     'editors',
     install_dir: pkgdatadir,
     exclude_directories: ['eclipse/build', 'intellij/build', 'intellij/.gradle'],
+    exclude_files: ['eclipse/.gitignore', 'intellij/.gitignore'],
 )
 
 # Man + info pages from AsciiDoctor (manpage backend + HTML→Texinfo→makeinfo).
