@@ -60,6 +60,32 @@ cat tasks.tmd | tmdspec lint --stdin
 
 Exit status is 0 for success, 1 for lint errors, and 2 for usage or input/output errors.
 
+## Rust SDK and file utility
+
+- [tmd-core](crates/tmd-core/README.md) is the Rust SDK for reading, querying, editing, and rendering TMD documents.
+- [mdquery](doc/mdquery.md) queries the abstract syntax trees of Markdown documents.
+- [tmdquery](crates/tmdquery/README.md) is a command-line utility for basic reading, searching, editing, conversion, export, and linting.
+
+```sh
+cargo build --release --workspace
+cargo test --workspace
+cargo install --path crates/mdquery
+cargo install --path crates/tmdquery
+```
+
+TMDCheck depends on these crates. Its `tmd` command adds statistics, trends, and printing commands.
+
+## Query playground
+
+```sh
+npm --prefix playground install --registry=https://registry.npmmirror.com
+npm --prefix playground run build
+cargo build --workspace
+npm run playground
+```
+
+Open `http://127.0.0.1:4173/` to edit demo documents and run mdquery and tmdquery queries in the browser. See the [playground guide](playground/README.md). The playground renders documents with [tmd-webview](packages/tmd-webview/README.md), an extensible renderer also used by TMDCheck.
+
 ## Editor support
 
 Each editor directory contains installation instructions:

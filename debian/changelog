@@ -1,3 +1,33 @@
+tmdspec (1.4.0) unstable; urgency=medium
+
+  * Add the Rust core, mdquery, and tmdquery for querying and editing
+    Markdown and TMD documents.
+  * Accept %tag as a command-line spelling of #tag.
+  * Add describe to estimate query costs.
+  * Add a web playground with demo documents, query templates, syntax
+    highlighting, and document diffs.
+  * Package the playground as tmd-playground with theme and language
+    switching.
+  * Add the extensible tmd-webview renderer and optional task numbering
+    in previews; write task trees as unnumbered TMD.
+  * Add functional field syntax, default source aliases, ranking, and
+    ellipsis reduction to mdquery and tmdquery.
+  * Build the playground with Vite, React, and TypeScript, and add
+    more basic and complex query examples.
+  * Support eleven playground interface languages, including Arabic.
+  * Simplify query functions with space-separated arguments, use order by,
+    and add text functions, grouping, distinct results, and pagination.
+  * Make list, numbers, and bullets select whole lists, and add item for
+    individual list items.
+  * Render headings in task trees as parent tasks with states derived
+    from their child tasks.
+  * Add resizable playground panels, compact document names, and a
+    default tmdquery language; align numbered tasks in previews.
+  * Show TMD results in the playground preview by default and allow
+    task toggling and context-menu editing synchronized with the source.
+
+ -- Lenik (谢继雷) <lenik@bodz.net>  Sun, 27 Dec 2026 20:50:22 +0800
+
 tmdspec (1.3.0) unstable; urgency=medium
 
   * Initial release of tmdspec.
