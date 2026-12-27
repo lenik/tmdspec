@@ -75,6 +75,10 @@ cargo install --path crates/tmdq
 
 TMDCheck 依赖这些 crate，其 `tmd` 命令增加了统计、趋势和打印功能。
 
+## 查询桌面应用
+
+在 `mdq` 或 `tmdq` 命令中添加 `--gui`，可在 [tmdquery 桌面应用](desktop/README.md)中显示结果。`mdquery` 启动该应用的简化版，只能以只读方式查询 Markdown。使用 `-I DIR` 添加搜索目录。
+
 ## 查询演练场
 
 ```sh

@@ -55,7 +55,7 @@ from <source> [<alias>] [ [left / right / full] join <source> [<alias>] [on <con
 | A directory path | Read all supported documents in that directory and its subdirectories. |
 | `#tag`, `%tag` | Find documents containing the tag, and search each tagged node and all of its descendants. Both spellings are equivalent. |
 
-The default search directories are the current project, the directories in `~/.config/tmdcheck/search.dirs` (or `$XDG_CONFIG_HOME/tmdcheck/search.dirs`), `TMDPATH`, and any `--path` directories. If none exists, the current directory is used.
+The default search directories are the current project, the directories in `~/.config/tmdcheck/search.dirs` (or `$XDG_CONFIG_HOME/tmdcheck/search.dirs`), `TMDPATH`, and any `-I` directories. If none exists, the current directory is used.
 
 `mdq` discovers `.md`, `.markdown`, and `.tmd` files in directories. Hidden files and directories are skipped unless `--hidden` is given. An explicitly named file is read regardless of its extension.
 
@@ -299,7 +299,8 @@ For a projected multiline value, continuation lines are indented so that they re
 | Option | Meaning |
 | --- | --- |
 | `-C DIR` | Use DIR as the project directory. |
-| `--path DIR` | Add a search directory. |
+| `-I DIR` | Add a search directory. Repeat the option to add several directories. The attached form `-IDIR` is also accepted. |
+| `--gui` | Open the [tmdquery desktop application](../desktop/README.md) and show the results there. |
 | `--hidden` | Include hidden files and directories. |
 | `--json` | Write the cost analysis of `describe` as JSON. |
 | `--help` | Show help. |

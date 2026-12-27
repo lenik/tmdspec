@@ -1,0 +1,15 @@
+{
+  "extends": "../playground/tsconfig.json",
+  "compilerOptions": {
+    "resolveJsonModule": true,
+    "baseUrl": ".",
+    "paths": {
+      "react": ["../playground/node_modules/@types/react"],
+      "react/*": ["../playground/node_modules/@types/react/*"],
+      "react-dom": ["../playground/node_modules/@types/react-dom"],
+      "react-dom/*": ["../playground/node_modules/@types/react-dom/*"],
+      "tmd-webview/browser": ["../packages/tmd-webview/src/index.ts"]
+    }
+  },
+  "include": ["src", "../playground/src/env.d.ts", "../playground/shared.d.ts"]
+}

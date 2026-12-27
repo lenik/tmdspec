@@ -741,7 +741,7 @@ fn combines_configured_environment_and_project_search_directories() {
         success(o, args)
     };
     let v: Value = serde_json::from_str(&run(
-        &["--path", extra.to_str().unwrap(), "paths", "--json"],
+        &["-I", extra.to_str().unwrap(), "paths", "--json"],
         &e.work,
     ))
     .unwrap();

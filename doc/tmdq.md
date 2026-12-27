@@ -201,7 +201,7 @@ tmdq undo
 
 ## 8. Options and errors
 
-`tmdq` accepts the options of `mdq` and the following:
+`tmdq` accepts the options of `mdq`, including `-I DIR` for additional search directories and `--gui` to show results in the [tmdquery desktop application](../desktop/README.md), and the following:
 
 | Option | Meaning |
 | --- | --- |

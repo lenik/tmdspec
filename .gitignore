@@ -143,3 +143,5 @@ editors/**/target/
 .gradle/
 
 !/Cargo.lock
+
+!/desktop/src-tauri/Cargo.lock

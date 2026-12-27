@@ -46,7 +46,8 @@ Functions:
 
 Options:
   -C DIR                       Use DIR as the project directory
-  --path DIR                   Add a search directory
+  -I DIR                       Add a search directory (repeatable)
+  --gui                        Show the results in the tmdquery desktop application
   --hidden                     Include hidden files and directories
   --json                       Write the cost analysis of describe as JSON
   --help                       Show help
@@ -60,6 +61,7 @@ fn main() {
     let mut args = Vec::new();
     let mut options = Options::default();
     let mut json_output = false;
+    let mut gui = false;
     let mut iter = std::env::args_os().skip(1);
     let fail = |code: i32, e: String| -> ! {
         eprintln!("mdq: {e}");
@@ -80,7 +82,8 @@ fn main() {
             }
             "--hidden" => options.hidden = true,
             "--json" => json_output = true,
-            "-C" | "--path" => {
+            "--gui" => gui = true,
+            "-C" | "-I" => {
                 let v = iter
                     .next()
                     .and_then(|v| v.into_string().ok())
@@ -88,9 +91,13 @@ fn main() {
                 if a == "-C" {
                     options.project = Some(v);
                 } else {
+                    if v.is_empty() {
+                        fail(2, "-I requires a directory".into());
+                    }
                     options.paths.push(v);
                 }
             }
+            _ if a.starts_with("-I") => options.paths.push(a[2..].to_string()),
             _ => args.push(a),
         }
     }
@@ -123,6 +130,16 @@ fn main() {
         .validate_conditions(&q)
         .unwrap_or_else(|e| fail(2, e));
     let loader = Loader::new(&options).unwrap_or_else(|e| fail(1, e));
+    if gui {
+        if json_output {
+            fail(2, "--gui cannot be combined with --json".into());
+        }
+        let mut forwarded: Vec<String> = std::env::args().skip(1).collect();
+        forwarded.retain(|a| a != "--gui");
+        mdq::gui::launch("mdq", &forwarded, false).unwrap_or_else(|e| fail(1, e));
+        return;
+    }
+    let _cache = mdq::locate::CacheGuard::new();
     let output = if describe {
         let plan = engine
             .describe(&q, |s| loader.load(s))

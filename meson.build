@@ -117,7 +117,11 @@ test(
 cargo = find_program('cargo', required: get_option('tmdq'), disabler: true)
 if get_option('tmdq')
     rust_executables = []
-    foreach crate : ['mdq', 'tmdq', 'mdlocate', 'tmdlocate']
+    query_binaries = ['mdq', 'tmdq', 'mdquery', 'mdlocate', 'tmdlocate']
+    if get_option('tmdquery').enabled()
+        query_binaries += ['tmdquery']
+    endif
+    foreach crate : query_binaries
         rust_executables += custom_target(
             crate,
             output: host_machine.system() == 'windows' ? crate + '.exe' : crate,
@@ -151,6 +155,16 @@ if get_option('tmdq')
         depends: rust_executables,
         timeout: 600,
     )
+endif
+
+if get_option('tmdquery').enabled() and not get_option('tmdq')
+    error('The tmdquery desktop application requires -Dtmdq=true')
+endif
+if get_option('tmdquery').enabled()
+    install_data('desktop/tmdquery.desktop', install_dir: datadir / 'applications')
+    install_data('desktop/src-tauri/icons/128x128.png',
+        install_dir: datadir / 'icons' / 'hicolor' / '128x128' / 'apps',
+        rename: 'tmdquery.png')
 endif
 
 install_data('Cargo.toml', install_dir: pkgdatadir)

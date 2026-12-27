@@ -78,7 +78,7 @@ tmdq undo
 
 ## 搜索路径与索引
 
-`tmdq` 会合并搜索当前项目目录、默认搜索目录、`TMDPATH` 中的目录以及通过 `--path DIR` 添加的目录。如果这些目录都不存在，则搜索当前目录。
+`tmdq` 会合并搜索当前项目目录、默认搜索目录、`TMDPATH` 中的目录以及通过 `-I DIR` 添加的目录。如果这些目录都不存在，则搜索当前目录。
 
 可在 **首选项 → 常规** 中设置默认搜索目录，也可以直接将这些目录写入 `~/.config/tmdcheck/search.dirs`（或 `$XDG_CONFIG_HOME/tmdcheck/search.dirs`），每行一个目录。路径可以以 `~/` 开头。空行和以 `#` 开头的行会被忽略。在 Linux 和 macOS 上，`TMDPATH` 是以冒号分隔的目录列表。项目目录通过 `.tmdcheck` 或 `.git` 识别；`-C DIR` 可明确指定项目目录。
 

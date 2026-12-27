@@ -34,10 +34,13 @@ def main():
     buildtype = sys.argv[5]
     crate = sys.argv[7] if len(sys.argv) > 7 else "tmdq"
     package = crate
-    if crate == "mdlocate":
+    if crate in ("mdquery", "mdlocate"):
         package = "mdq"
     elif crate == "tmdlocate":
         package = "tmdq"
+    elif crate == "tmdquery":
+        manifest = source / "desktop" / "src-tauri" / "Cargo.toml"
+        subprocess.run(["node", str(source / "desktop" / "build.mjs")], check=True, stdout=sys.stderr)
     command = [
         cargo, "build", "--locked", "--manifest-path", str(manifest),
         "--target-dir", str(target), "-p", package, "--bin", crate,

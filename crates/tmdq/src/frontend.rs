@@ -146,7 +146,8 @@ FIELD == VALUE, !=, <, <=, >, >=, contains, within 3d\n  \
 and, or, not, ( ... ); adjacent conditions are combined with and\n\
 \nOptions:\n  \
 -C DIR                         Use DIR as the project directory\n  \
---path DIR                     Add a search directory\n  \
+-I DIR                         Add a search directory (repeatable)\n  \
+--gui                          Show the results in the tmdquery desktop application\n  \
 --hidden                       Include hidden documents and directories\n  \
 --multiple                     Allow edits affecting multiple tasks\n  \
 --dry-run                      Show proposed edits without writing\n  \
@@ -245,9 +246,13 @@ pub fn action_help(action: &str) -> Result<String> {
 }
 
 fn global_option(name: &str) -> Option<(&'static str, bool)> {
+    if name == "--path" && crate::extension().is_some() {
+        return Some(("--search-path", true));
+    }
     Some(match name {
         "-C" => ("--project-dir", true),
-        "--path" => ("--search-path", true),
+        "-I" => ("--search-path", true),
+        "--gui" => ("--gui", false),
         "--hidden" => ("--hidden", false),
         "--multiple" => ("--multiple", false),
         "--dry-run" => ("--dry-run", false),
@@ -375,6 +380,9 @@ fn parse(argv: &[String]) -> Result<Parsed> {
                 }
                 String::new()
             };
+            if canonical == "--search-path" && value.is_empty() {
+                return Err("-I requires a directory".into());
+            }
             match canonical {
                 "--multiple" => a.multiple = true,
                 "--help" => a.help = true,
@@ -528,11 +536,40 @@ fn parse(argv: &[String]) -> Result<Parsed> {
     })
 }
 
+/// Expand attached search directories (`-Idir`) into separate arguments.
+fn expand_search_options(argv: &[String]) -> Vec<String> {
+    let mut out = Vec::with_capacity(argv.len());
+    let mut skip = false;
+    let mut literal = false;
+    for v in argv {
+        if literal {
+            out.push(v.clone());
+        } else if skip {
+            out.push(v.clone());
+            skip = false;
+        } else if v == "--" {
+            literal = true;
+            out.push(v.clone());
+        } else if v.starts_with("-I") && v.len() > 2 {
+            out.push("-I".into());
+            out.push(v[2..].into());
+        } else {
+            if matches!(global_option(v), Some((_, true))) {
+                skip = true;
+            }
+            out.push(v.clone());
+        }
+    }
+    out
+}
+
 pub fn run(argv: &[String]) -> i32 {
     if argv.is_empty() {
         eprint!("{}", help());
         return 2;
     }
+    let expanded = expand_search_options(argv);
+    let argv = expanded.as_slice();
     let mut input = argv.to_vec();
     let mut describe = false;
     let mut i = 0;
@@ -594,6 +631,59 @@ pub fn run(argv: &[String]) -> i32 {
             }
         }
         return 0;
+    }
+    // TMDCheck retains its own graphical editor and trend viewer.
+    let extension_gui = crate::extension().is_some()
+        && (parsed.args.command == "edit"
+            || crate::extension_command(&parsed.args.command).is_some());
+    if parsed.args.has("--gui") && !extension_gui {
+        let action = parsed.args.command.as_str();
+        if utility(action) {
+            crate::util::diagnostic(format!(
+                "{}: --gui is not supported by {action}",
+                crate::program()
+            ));
+            return 2;
+        }
+        if parsed.args.has("--json") {
+            crate::util::diagnostic(format!(
+                "{}: --gui cannot be combined with --json",
+                crate::program()
+            ));
+            return 2;
+        }
+        // Remove only the option itself; a directory or option value may also be "--gui".
+        let mut forwarded = Vec::new();
+        let mut literal = false;
+        let mut value = false;
+        for a in argv {
+            if literal {
+                forwarded.push(a.clone());
+                continue;
+            }
+            if value {
+                forwarded.push(a.clone());
+                value = false;
+                continue;
+            }
+            if a == "--" {
+                literal = true;
+            } else if a == "--gui" {
+                continue;
+            } else if matches!(global_option(a), Some((_, true)))
+                || matches!(action_option(action, a), Some((_, true)))
+            {
+                value = true;
+            }
+            forwarded.push(a.clone());
+        }
+        return match mdq::gui::launch("tmdq", &forwarded, false) {
+            Ok(()) => 0,
+            Err(e) => {
+                crate::util::diagnostic(format!("{}: {e}", crate::program()));
+                1
+            }
+        };
     }
     match execute(parsed) {
         Ok(c) => c,
@@ -1137,7 +1227,7 @@ fn completion(shell: &str) -> Result<String> {
     }
     let actions = names.join(" ");
     let words = "from into locate where group by having order limit offset distinct in between is starts ends search_dirs join left right full on and or not asc desc title state due priority deadline tags assignee open done closed cancelled private overdue";
-    let options = "-C --path --hidden --multiple --dry-run --index-db --no-index --json --quiet --help --version";
+    let options = "-C -I --gui --hidden --multiple --dry-run --index-db --no-index --json --quiet --help --version";
     let ident = p.replace('-', "_");
     match shell {
         "bash" => Ok(format!(

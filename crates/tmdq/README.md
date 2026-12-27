@@ -78,7 +78,7 @@ An editing command fails when more than one target matches. Use `--multiple` to 
 
 ## Search paths and index
 
-`tmdq` combines the current project directory, the default search directories, the directories in `TMDPATH`, and any directories added with `--path DIR`. If none of these is available, it searches the current directory.
+`tmdq` combines the current project directory, the default search directories, the directories in `TMDPATH`, and any directories added with `-I DIR`. If none of these is available, it searches the current directory.
 
 Set default search directories under **Preferences → General**, or write one directory per line to `~/.config/tmdcheck/search.dirs` (or `$XDG_CONFIG_HOME/tmdcheck/search.dirs`). Paths may begin with `~/`. Blank lines and lines beginning with `#` are ignored. `TMDPATH` is a list of directories separated by colons on Linux and macOS. A project is detected from `.tmdcheck` or `.git`; `-C DIR` selects a project directory explicitly.
 

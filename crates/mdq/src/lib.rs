@@ -8,6 +8,7 @@ pub mod cost;
 pub mod expr;
 pub mod files;
 pub mod fragment;
+pub mod gui;
 pub mod into;
 pub mod locate;
 pub mod preview;

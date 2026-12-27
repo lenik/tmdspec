@@ -13,9 +13,10 @@ interface Props {
   focus?: { line: number; revision: number } | null;
   highlight: (text: string) => string;
   onChange: (value: string) => void;
+  readOnly?: boolean;
 }
 
-export function Editor({ id, wrapId, className, label, value, revision = 0, focus, highlight, onChange }: Props) {
+export function Editor({ id, wrapId, className, label, value, revision = 0, focus, highlight, onChange, readOnly = false }: Props) {
   const input = useRef<HTMLTextAreaElement>(null);
   const pre = useRef<HTMLPreElement>(null);
   const html = useMemo(() => ({ __html: highlight(value) + "\n" }), [highlight, value]);
@@ -90,6 +91,7 @@ export function Editor({ id, wrapId, className, label, value, revision = 0, focu
         autoComplete="off"
         aria-label={label}
         value={value}
+        readOnly={readOnly}
         onChange={(e) => onChange(e.target.value)}
         onScroll={sync}
       />

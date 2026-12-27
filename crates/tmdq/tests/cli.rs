@@ -185,8 +185,8 @@ fn index_tracks_directory_and_file_changes() {
         .is_empty());
 
     let p1 = e.ok(&["paths", "--json"]);
-    let p2 = e.ok(&["--path", "./sub", "--path", ".", "paths", "--json"]);
-    let p3 = e.ok(&["--path", ".", "--path", "./sub", "paths", "--json"]);
+    let p2 = e.ok(&["-I", "./sub", "-I", ".", "paths", "--json"]);
+    let p3 = e.ok(&["-I", ".", "-I", "./sub", "paths", "--json"]);
     assert_ne!(p1, p2);
     assert_eq!(p2, p3);
 }

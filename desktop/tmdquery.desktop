@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=tmdquery
+Comment=Query and edit Markdown and TMD documents
+Exec=tmdquery
+Icon=tmdquery
+Terminal=false
+Categories=Office;Utility;TextEditor;

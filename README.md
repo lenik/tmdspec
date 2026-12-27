@@ -75,6 +75,10 @@ cargo install --path crates/tmdq
 
 TMDCheck depends on these crates. Its `tmd` command adds statistics, trends, and printing commands.
 
+## Query desktop application
+
+Add `--gui` to an `mdq` or `tmdq` command to show its results in the [tmdquery desktop application](desktop/README.md). `mdquery` launches a limited, read-only Markdown version of that application. Use `-I DIR` to add a search directory.
+
 ## Query playground
 
 ```sh
