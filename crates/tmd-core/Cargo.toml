@@ -1,0 +1,15 @@
+[package]
+name = "tmd-core"
+version = "1.4.0"
+description = "Independent SDK for reading, querying, editing, and rendering TMD documents"
+edition = "2021"
+license = "AGPL-3.0-or-later"
+rust-version = "1.85"
+readme = "README.md"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+regex = "1"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"

@@ -141,3 +141,5 @@ editors/**/target/
 
 *.vsix
 .gradle/
+
+!/Cargo.lock

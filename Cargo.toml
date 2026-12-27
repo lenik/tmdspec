@@ -1,0 +1,16 @@
+[workspace]
+members = ["crates/tmd-core"]
+resolver = "2"
+
+[profile.quick]
+inherits = "release"
+opt-level = 1
+lto = false
+incremental = true
+codegen-units = 256
+strip = false
+
+[profile.release]
+lto = "thin"
+opt-level = 3
+strip = true
