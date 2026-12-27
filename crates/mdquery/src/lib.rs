@@ -1,0 +1,11 @@
+// Copyright (C) 2026 Lenik <tmdcheck@bodz.net>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//! Markdown query language. `tmdquery` uses the same engine restricted to tasks.
+
+pub mod ast;
+pub mod cost;
+pub mod expr;
+pub mod files;
+pub mod preview;
+pub mod query;

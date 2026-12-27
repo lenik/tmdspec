@@ -1,0 +1,140 @@
+// Copyright (C) 2026 Lenik <tmdcheck@bodz.net>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+use mdquery::files::{Loader, Options};
+use mdquery::query::{self, Engine};
+use std::io::Write;
+
+const HELP: &str = "\
+Usage: mdquery <action> [from <source> ...] [where <condition> ...] [group by <field> ... [having <condition> ...]] [order by <field> ...] [limit <n>] [offset <n>]
+
+Actions:
+  echo                         Copy matching Markdown nodes
+  select \\*                   Copy matching Markdown nodes
+  select <field>, ...          Write selected fields as a Markdown list
+  select distinct <field>, ... Write distinct selected values
+  select ROWNUM, ...           Write selected fields as a numbered list
+  describe <action> ...        Estimate the cost of a query without executing it
+
+Sources:
+  search_dirs                  Default search directories
+  <path>                       A document or directory
+  %tag or '#tag'               Tagged nodes and their descendants
+  [left|right|full] join       Join another source; optional alias and on condition
+
+Predicates:
+  header, list, numbers, bullets, item, ordered, tasks, table, paragraph, quote,
+  code, italic, bold, underline, strike, link, image, rule
+
+Fields:
+  a (current node), type, text, len, count, innersrc, outersrc, level, header_level, index,
+  h1_index ... h6_index, file, line, url, parent, section
+
+Functions:
+  text b                       Apply a field to the node named by an alias
+  ellipsis 10 [separator]      Shorten text or a joined list
+  ellipsis 20 upper text       Combine functions
+  rank priority                Rank rows; also dense_rank
+  upper, lower, trim, first, last, reverse, words, concat, default
+  total, sum, min, max, collect   Aggregate grouped rows
+
+Options:
+  -C DIR                       Use DIR as the project directory
+  --path DIR                   Add a search directory
+  --hidden                     Include hidden files and directories
+  --json                       Write the cost analysis of describe as JSON
+  --help                       Show help
+  --version                    Show version
+
+Example:
+  mdquery select text from notes.md where header level == 2
+";
+
+fn main() {
+    let mut args = Vec::new();
+    let mut options = Options::default();
+    let mut json_output = false;
+    let mut iter = std::env::args_os().skip(1);
+    let fail = |code: i32, e: String| -> ! {
+        eprintln!("mdquery: {e}");
+        std::process::exit(code);
+    };
+    while let Some(a) = iter.next() {
+        let a = a
+            .into_string()
+            .unwrap_or_else(|_| fail(2, "arguments must be valid UTF-8".into()));
+        match a.as_str() {
+            "--help" | "-h" => {
+                print!("{HELP}");
+                return;
+            }
+            "--version" | "-V" => {
+                println!("mdquery {}", env!("CARGO_PKG_VERSION"));
+                return;
+            }
+            "--hidden" => options.hidden = true,
+            "--json" => json_output = true,
+            "-C" | "--path" => {
+                let v = iter
+                    .next()
+                    .and_then(|v| v.into_string().ok())
+                    .unwrap_or_else(|| fail(2, format!("{a} requires a value")));
+                if a == "-C" {
+                    options.project = Some(v);
+                } else {
+                    options.paths.push(v);
+                }
+            }
+            _ => args.push(a),
+        }
+    }
+    if args.is_empty() {
+        eprint!("{HELP}");
+        std::process::exit(2);
+    }
+    let describe = args[0] == "describe";
+    if describe {
+        args.remove(0);
+        if args.is_empty() {
+            fail(2, "describe requires an action: echo or select".into());
+        }
+    }
+    if !matches!(args[0].as_str(), "echo" | "select") {
+        fail(
+            2,
+            format!("unknown action: {} (use echo or select)", args[0]),
+        );
+    }
+    if json_output && !describe {
+        fail(2, "--json is supported only with describe".into());
+    }
+    let q = query::parse(&args, false).unwrap_or_else(|e| fail(2, e));
+    if !q.action_args.is_empty() {
+        fail(2, format!("unexpected argument: {}", q.action_args[0]));
+    }
+    let mut engine = Engine::new();
+    engine
+        .validate_conditions(&q)
+        .unwrap_or_else(|e| fail(2, e));
+    let loader = Loader::new(&options).unwrap_or_else(|e| fail(1, e));
+    let output = if describe {
+        let plan = engine
+            .describe(&q, |s| loader.load(s))
+            .unwrap_or_else(|e| fail(1, e));
+        if json_output {
+            serde_json::to_string_pretty(&plan).unwrap() + "\n"
+        } else {
+            mdquery::cost::render(&plan)
+        }
+    } else {
+        let rows = engine
+            .execute(&q, |s| loader.load(s))
+            .unwrap_or_else(|e| fail(1, e));
+        mdquery::preview::render(&engine, &q, &rows).unwrap_or_else(|e| fail(1, e))
+    };
+    if let Err(e) = std::io::stdout().write_all(output.as_bytes()) {
+        if e.kind() != std::io::ErrorKind::BrokenPipe {
+            fail(1, e.to_string());
+        }
+    }
+}
