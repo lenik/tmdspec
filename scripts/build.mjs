@@ -57,7 +57,9 @@ for (const load of candidates) {
     ts = load();
     break;
   } catch (error) {
-    firstError ??= error;
+    if (firstError === undefined || firstError === null) {
+      firstError = error;
+    }
   }
 }
 if (!ts) {
