@@ -118,7 +118,7 @@ cargo = find_program('cargo', required: get_option('tmdq'), disabler: true)
 if get_option('tmdq')
     rust_executables = []
     query_binaries = ['mdq', 'tmdq', 'mdquery', 'mdlocate', 'tmdlocate']
-    if get_option('tmdquery').enabled()
+    if get_option('tmdquery')
         query_binaries += ['tmdquery']
     endif
     foreach crate : query_binaries
@@ -157,10 +157,10 @@ if get_option('tmdq')
     )
 endif
 
-if get_option('tmdquery').enabled() and not get_option('tmdq')
+if get_option('tmdquery') and not get_option('tmdq')
     error('The tmdquery desktop application requires -Dtmdq=true')
 endif
-if get_option('tmdquery').enabled()
+if get_option('tmdquery')
     install_data('desktop/tmdquery.desktop', install_dir: datadir / 'applications')
     install_data('desktop/src-tauri/icons/128x128.png',
         install_dir: datadir / 'icons' / 'hicolor' / '128x128' / 'apps',

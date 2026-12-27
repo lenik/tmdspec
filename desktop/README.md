@@ -15,7 +15,7 @@ cargo build --release --manifest-path desktop/src-tauri/Cargo.toml
 
 Install `mdq`, `tmdq`, `mdquery`, and `tmdquery` into the same directory. The command-line launchers look for `tmdquery` beside themselves and then on `PATH`.
 
-Meson builds and installs the desktop application with `-Dtmdq=true -Dtmdquery=enabled`.
+Meson builds and installs the desktop application with `-Dtmdq=true -Dtmdquery=true`.
 
 ## Usage
 
