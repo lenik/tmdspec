@@ -1,0 +1,306 @@
+/* Shared TMD rendering styles. */
+:is(.tmd-webview, .preview-body) h1,
+:is(.tmd-webview, .preview-body) h2,
+:is(.tmd-webview, .preview-body) h3,
+:is(.tmd-webview, .preview-body) h4,
+:is(.tmd-webview, .preview-body) h5,
+:is(.tmd-webview, .preview-body) h6 {
+  line-height: 1.25;
+  color: var(--vibe-token-heading, var(--accent));
+}
+
+:is(.tmd-webview, .preview-body) a {
+  color: var(--accent);
+}
+
+:is(.tmd-webview, .preview-body) blockquote {
+  margin: 0.8em 0;
+  padding: 0.2em 0.9em;
+  color: var(--quote-fg);
+  background: var(--quote-bg);
+  border-left: 3px solid var(--accent);
+}
+
+:is(.tmd-webview, .preview-body) hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+:is(.tmd-webview, .preview-body) pre {
+  overflow: auto;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--vibe-prompt-bg, color-mix(in srgb, var(--text) 6%, var(--surface)));
+  color: var(--vibe-prompt-fg, var(--text));
+  border: 1px solid var(--line);
+}
+
+:is(.tmd-webview, .preview-body) code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+  line-height: inherit;
+  vertical-align: baseline;
+  color: var(--vibe-token-string, var(--text));
+}
+
+:is(.tmd-webview, .preview-body) ul,
+:is(.tmd-webview, .preview-body) ol {
+  padding-left: var(--task-indent);
+}
+
+:is(.tmd-webview, .preview-body) table {
+  border-collapse: collapse;
+  margin: 0.6em 0;
+}
+
+:is(.tmd-webview, .preview-body) th,
+:is(.tmd-webview, .preview-body) td {
+  border: 1px solid var(--line);
+  min-width: 2.5em;
+  height: 1.6em;
+  padding: 4px 8px;
+}
+
+:is(.tmd-webview, .preview-body) > ul:has(> li.task-item),
+:is(.tmd-webview, .preview-body) > ol:has(> li.task-item) {
+  padding-left: var(--task-indent);
+}
+
+:is(.tmd-webview, .preview-body) li.task-item {
+  list-style: none;
+  margin-left: 0;
+  cursor: pointer;
+}
+:is(.tmd-webview, .preview-body) li.task-item > p:first-of-type {
+  display: inline;
+  margin: 0;
+}
+
+:is(.tmd-webview, .preview-body) li.task-item > ul,
+:is(.tmd-webview, .preview-body) li.task-item > ol {
+  background: var(--surface, var(--panel));
+  border-radius: 4px;
+}
+
+:is(.tmd-webview, .preview-body) li.task-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 6px;
+  row-gap: 2px;
+  position: relative;
+  padding-left: 0;
+  margin-top: var(--task-spacing, 4px);
+  margin-bottom: var(--task-spacing, 4px);
+}
+
+:is(.tmd-webview, .preview-body) li.task-item > .task-check {
+  position: absolute;
+  left: auto;
+  right: calc(100% + 0.35em);
+  top: 0.25em;
+  margin-top: 0;
+  margin-right: 0;
+}
+
+:is(.tmd-webview, .preview-body) li.task-item > p:first-of-type {
+  order: 1;
+  flex: 1 1 220px;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+:is(.tmd-webview, .preview-body) li.task-item > p:not(:first-of-type),
+:is(.tmd-webview, .preview-body) li.task-item > pre,
+:is(.tmd-webview, .preview-body) li.task-item > blockquote,
+:is(.tmd-webview, .preview-body) li.task-item > table,
+:is(.tmd-webview, .preview-body) li.task-item > .tmd-math-block,
+:is(.tmd-webview, .preview-body) li.task-item > .tmd-diagram,
+:is(.tmd-webview, .preview-body) li.task-item > hr {
+  order: 10;
+  flex: 1 0 100%;
+  min-width: 0;
+  margin: 0.35em 0 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+:is(.tmd-webview, .preview-body) li.task-item > .task-time {
+  order: 3;
+  margin-left: auto;
+}
+
+:is(.tmd-webview, .preview-body) li.task-item > .task-lock {
+  order: 4;
+  margin: 0.2em 0 0 2px;
+}
+
+:is(.tmd-webview, .preview-body) li.task-item > .task-exts {
+  order: 2;
+  flex: 0 1 auto;
+  margin-left: 0;
+}
+
+:is(.tmd-webview, .preview-body) li.task-item > ul,
+:is(.tmd-webview, .preview-body) li.task-item > ol {
+  order: 11;
+  flex: 1 0 100%;
+  margin: 0;
+  margin-left: 0;
+  padding-left: var(--task-indent);
+}
+:is(.tmd-webview, .preview-body) li.task-item > ul > li.task-item:first-child,
+:is(.tmd-webview, .preview-body) li.task-item > ol > li.task-item:first-child { margin-top: 0; }
+
+:is(.tmd-webview, .preview-body) .task-lock {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0.25em 0 0 4px;
+  padding: 2px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+:is(.tmd-webview, .preview-body) .task-num {
+  display: inline-block;
+  flex: 0 0 auto;
+  min-width: var(--task-num-w, 2ch);
+  text-align: right;
+  direction: ltr;
+  white-space: nowrap;
+  margin-right: 4px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+:is(.tmd-webview, .preview-body) li.task-item:has(> .task-num) > p {
+  text-align: left;
+}
+
+:is(.tmd-webview, .preview-body) .task-lock svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:is(.tmd-webview, .preview-body) .task-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding: 0 4px 0 12px;
+  border-radius: 4px;
+  text-align: right;
+  white-space: nowrap;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+:is(.tmd-webview, .preview-body) .task-time-icon {
+  display: inline-flex;
+  align-items: center;
+  opacity: 0.78;
+}
+
+:is(.tmd-webview, .preview-body) .task-time-icon svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:is(.tmd-webview, .preview-body) li.sched-overdue .task-time {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+:is(.tmd-webview, .preview-body) li.sched-urgent .task-time,
+:is(.tmd-webview, .preview-body) li.sched-due_now .task-time,
+:is(.tmd-webview, .preview-body) li.sched-due_soon .task-time {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+:is(.tmd-webview, .preview-body) li.sched-current .task-time {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+:is(.tmd-webview, .preview-body) li.task-closed,
+:is(.tmd-webview, .preview-body) li.task-cancelled {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+:is(.tmd-webview, .preview-body) img,
+:is(.tmd-webview, .preview-body) video {
+  max-width: 100%;
+  height: auto;
+}
+
+:is(.tmd-webview, .preview-body) img.rounded {
+  border-radius: 10px;
+}
+
+:is(.tmd-webview, .preview-body) img.circle {
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+:is(.tmd-webview, .preview-body) img.shadow {
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--text) 18%, transparent);
+}
+
+:is(.tmd-webview, .preview-body) img.border {
+  border: 1px solid var(--line);
+}
+
+:is(.tmd-webview, .preview-body) img.center {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+:is(.tmd-webview, .preview-body) img.left {
+  display: block;
+  margin-left: 0;
+  margin-right: auto;
+}
+
+:is(.tmd-webview, .preview-body) img.right {
+  display: block;
+  margin-left: auto;
+  margin-right: 0;
+}
+
+:is(.tmd-webview, .preview-body) img[style*="float: left"],
+:is(.tmd-webview, .preview-body) img[style*="float:left"] {
+  margin: 0 1em 0.6em 0;
+}
+
+:is(.tmd-webview, .preview-body) img[style*="float: right"],
+:is(.tmd-webview, .preview-body) img[style*="float:right"] {
+  margin: 0 0 0.6em 1em;
+}
+
+:is(.tmd-webview, .preview-body) audio,
+:is(.tmd-webview, .preview-body) video {
+  display: block;
+  max-width: 100%;
+  margin: 0.6em 0;
+}

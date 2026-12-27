@@ -1,0 +1,42 @@
+/* Shared TMD rendering styles. */
+:is(.tmd-webview, .preview-body) .task-check {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.95em;
+  height: 0.95em;
+  margin: 0.3em 0.1em 0 0;
+  border: 1.5px solid var(--line);
+  border-radius: 3px;
+  background: var(--surface);
+  color: var(--accent);
+  cursor: pointer;
+}
+
+:is(.tmd-webview, .preview-body) .task-check svg {
+  width: 0.78em;
+  height: 0.78em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:is(.tmd-webview, .preview-body) .task-check.task-done {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+}
+
+:is(.tmd-webview, .preview-body) .task-check.task-closed {
+  border-color: var(--muted);
+  background: transparent;
+  color: var(--muted);
+}
+
+:is(.tmd-webview, .preview-body) .task-check.task-cancelled {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}

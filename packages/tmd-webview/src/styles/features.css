@@ -1,0 +1,263 @@
+/* Shared TMD rendering styles. */
+.task-exts {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+.task-ext {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.task-ext:hover {
+  border-color: var(--accent);
+}
+.task-ext-prio {
+  border: none;
+  background: transparent;
+  padding: 0 2px;
+  border-radius: 4px;
+}
+.task-ext-prio .prio-repeat {
+  letter-spacing: 0.16em;
+}
+.task-ext-prio.prio-1 {
+  color: var(--muted);
+}
+.task-ext-prio.prio-2 {
+  color: #2563eb;
+}
+.task-ext-prio.prio-3 {
+  color: #d97706;
+}
+.task-ext-prio.prio-4 {
+  color: #ea580c;
+}
+.task-ext-prio.prio-5 {
+  color: #dc2626;
+}
+.task-ext-est.running {
+  background: color-mix(in srgb, #16a34a 18%, var(--panel));
+  border-color: #16a34a;
+  color: #15803d;
+}
+.ext-timer-glyph {
+  font-size: 9px;
+}
+.task-ext-at {
+  background: color-mix(in srgb, var(--accent) 12%, var(--panel));
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  color: var(--accent);
+}
+.task-ext-tag {
+  color: var(--muted);
+}
+.task-time-recur {
+  display: inline-block;
+  margin-right: 4px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.task-enc-locked {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border: 1px dashed color-mix(in srgb, var(--accent) 60%, var(--line));
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--panel));
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+}
+.task-enc-locked:hover {
+  background: color-mix(in srgb, var(--accent) 18%, var(--panel));
+}
+.task-enc-unlocked {
+  font-size: 12px;
+  margin-right: 3px;
+}
+:is(.tmd-webview, .preview-body) a.wiki-link {
+  color: var(--accent);
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+  padding: 0 2px;
+  border-radius: 3px;
+}
+:is(.tmd-webview, .preview-body) mark {
+  background: color-mix(in srgb, #facc15 45%, transparent);
+  color: inherit;
+  padding: 0 2px;
+  border-radius: 2px;
+}
+.tmd-math {
+  font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", "Noto Serif", Georgia, serif;
+}
+.tmd-math-inline {
+  padding: 0 2px;
+}
+.tmd-math-block {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 12px 0;
+  padding: 8px 36px;
+  overflow-x: auto;
+  font-size: 1.08em;
+}
+.tmd-math-num {
+  position: absolute;
+  right: 6px;
+  font-size: 0.88em;
+  color: var(--muted);
+}
+.math-var {
+  font-style: italic;
+}
+.math-rm,
+.math-op {
+  font-style: normal;
+}
+.math-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 2px;
+  font-size: 0.9em;
+  line-height: 1.15;
+}
+.math-num {
+  padding: 0 3px 1px;
+  border-bottom: 1px solid currentColor;
+}
+.math-den {
+  padding: 1px 3px 0;
+}
+.math-sqrt {
+  display: inline-flex;
+  align-items: baseline;
+}
+.math-rad-body {
+  border-top: 1px solid currentColor;
+  padding: 0 2px;
+}
+.math-over {
+  text-decoration: overline;
+}
+.math-matrix {
+  display: inline-table;
+  vertical-align: middle;
+  border-collapse: collapse;
+  margin: 0 4px;
+}
+.math-matrix td {
+  border: 0;
+  padding: 1px 6px;
+  text-align: center;
+}
+.math-matrix.math-paren {
+  border-left: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+  border-radius: 6px;
+}
+.math-matrix.math-bracket {
+  border-left: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+}
+.math-matrix.math-cases {
+  border-left: 2px solid currentColor;
+  border-radius: 4px 0 0 4px;
+}
+.tmd-diagram {
+  margin: 12px 0;
+  padding: 10px;
+  overflow-x: auto;
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--panel) 55%, transparent);
+}
+.tmd-diagram-svg {
+  max-width: 100%;
+  height: auto;
+  color: var(--text);
+}
+:is(.tmd-webview, .preview-body) pre.code-numbered {
+  counter-reset: code-line;
+}
+:is(.tmd-webview, .preview-body) pre.code-numbered .code-line {
+  display: block;
+  counter-increment: code-line;
+  padding-left: 2.8em;
+  position: relative;
+}
+:is(.tmd-webview, .preview-body) pre.code-numbered .code-line::before {
+  content: counter(code-line);
+  position: absolute;
+  left: 0;
+  width: 2.2em;
+  text-align: right;
+  color: var(--muted);
+  opacity: 0.65;
+  user-select: none;
+}
+:is(.tmd-webview, .preview-body) pre.code-wrap code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+:is(.tmd-webview, .preview-body) .br-vis {
+  display: none;
+  color: var(--muted);
+  opacity: 0.5;
+  font-size: 0.8em;
+  margin-left: 2px;
+  user-select: none;
+}
+
+:is(.tmd-webview, .preview-body) img.border {
+  border: 1px solid var(--line, #cbd5e1);
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+:is(.tmd-webview, .preview-body) img.center {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+.prio-fill-wrap {
+  position: relative;
+  display: inline-block;
+  line-height: 1;
+  font-size: 1.05em;
+}
+.prio-fill-bg {
+  display: inline-block;
+  opacity: 0.24;
+  filter: grayscale(0.4);
+}
+.prio-fill-fg {
+  position: absolute;
+  inset: 0;
+  display: inline-block;
+  clip-path: inset(var(--prio-clip, 0%) 0 0 0);
+}
+.prio-repeat {
+  letter-spacing: -1px;
+  line-height: 1;
+}

@@ -1,0 +1,157 @@
+/* Defaults for standalone use of tmd-webview. */
+.tmd-webview:where(:not(.preview-body)) {
+  --tmd-webview-surface: #ffffff;
+  --tmd-webview-text: #1f2328;
+  --tmd-webview-muted: #656d76;
+  --tmd-webview-line: #d0d7de;
+  --tmd-webview-accent: #1f6feb;
+  --tmd-webview-danger: #cf222e;
+
+  --surface: var(--tmd-webview-surface);
+  --panel: var(--tmd-webview-surface);
+  --text: var(--tmd-webview-text);
+  --muted: var(--tmd-webview-muted);
+  --line: var(--tmd-webview-line);
+  --accent: var(--tmd-webview-accent);
+  --danger: var(--tmd-webview-danger);
+  --quote-bg: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  --quote-fg: var(--muted);
+  --task-indent: 2.2em;
+
+  box-sizing: border-box;
+  padding: 16px 22px;
+  line-height: 1.55;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--surface);
+  color: var(--text);
+  overflow-wrap: break-word;
+}
+
+@media (prefers-color-scheme: dark) {
+  .tmd-webview:where(:not(.preview-body)):not([data-theme="light"]) {
+    --tmd-webview-surface: #161b22;
+    --tmd-webview-text: #e6edf3;
+    --tmd-webview-muted: #9da7b3;
+    --tmd-webview-line: #3d444d;
+    --tmd-webview-accent: #58a6ff;
+    --tmd-webview-danger: #ff7b72;
+  }
+}
+
+.tmd-webview[data-theme="dark"]:where(:not(.preview-body)) {
+  --tmd-webview-surface: #161b22;
+  --tmd-webview-text: #e6edf3;
+  --tmd-webview-muted: #9da7b3;
+  --tmd-webview-line: #3d444d;
+  --tmd-webview-accent: #58a6ff;
+  --tmd-webview-danger: #ff7b72;
+}
+
+.tmd-webview[data-theme="light"]:where(:not(.preview-body)) {
+  --tmd-webview-surface: #ffffff;
+  --tmd-webview-text: #1f2328;
+  --tmd-webview-muted: #656d76;
+  --tmd-webview-line: #d0d7de;
+  --tmd-webview-accent: #1f6feb;
+  --tmd-webview-danger: #cf222e;
+}
+
+.tmd-webview:where(:not(.preview-body)) > :first-child {
+  margin-top: 0;
+}
+
+.tmd-webview:where(:not(.preview-body)) ul,
+.tmd-webview:where(:not(.preview-body)) ol {
+  padding-left: 1.8em;
+}
+
+.tmd-webview:where(:not(.preview-body)) ul:has(> li.task-item),
+.tmd-webview:where(:not(.preview-body)) ol:has(> li.task-item) {
+  padding-left: 1.8em;
+}
+
+.tmd-webview:where(:not(.preview-body)) ul:has(> li.task-item > .task-num),
+.tmd-webview:where(:not(.preview-body)) ol:has(> li.task-item > .task-num) {
+  padding-left: 1.2em;
+}
+
+.tmd-webview:where(:not(.preview-body)) li.task-item:has(> .task-num) > .task-check,
+.tmd-webview:where(:not(.preview-body)) li.task-item > .task-num {
+  position: static;
+  top: auto;
+  right: auto;
+  margin: 0;
+  align-self: baseline;
+}
+
+.tmd-webview:where(:not(.preview-body)) li.task-item:has(> .task-num) > .task-check {
+  align-self: flex-start;
+  margin-top: 0.3em;
+}
+
+.tmd-webview:where(:not(.preview-body)) li.task-item {
+  cursor: default;
+}
+
+.tmd-webview:where(:not(.preview-body)) li.task-done > p:first-of-type {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.tmd-webview:where(:not(.preview-body)) table {
+  max-width: 100%;
+  display: block;
+  overflow-x: auto;
+}
+
+.tmd-webview:where(:not(.preview-body)) th {
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+
+.tmd-webview:where(:not(.preview-body)) span.task-ext,
+.tmd-webview:where(:not(.preview-body)) .task-time {
+  cursor: default;
+}
+
+.tmd-webview .tmd-document-metadata {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 12px;
+  margin: 0 0 1em;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--text) 3%, var(--surface));
+  font-size: 0.9em;
+}
+
+.tmd-webview .tmd-document-metadata dt {
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.tmd-webview .tmd-document-metadata dd {
+  margin: 0;
+}
+
+.tmd-webview .tmd-heading-tag {
+  vertical-align: middle;
+}
+
+.tmd-webview .tmd-field-key {
+  color: var(--muted);
+}
+
+@media (max-width: 600px) {
+  .tmd-webview:where(:not(.preview-body)) {
+    padding: 12px;
+  }
+
+  .tmd-webview:where(:not(.preview-body)) li.task-item > p:first-of-type {
+    flex-basis: 8em;
+  }
+
+  .tmd-webview:where(:not(.preview-body)) .task-time {
+    padding-left: 0;
+  }
+}
