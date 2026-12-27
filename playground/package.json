@@ -1,0 +1,66 @@
+{
+  "name": "tmd-playground",
+  "version": "1.4.0",
+  "description": "Interactive web playground for mdquery and tmdquery",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "main": "./server.mjs",
+  "exports": {
+    ".": "./server.mjs",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "tmd-playground": "./server.mjs"
+  },
+  "files": [
+    "server.mjs",
+    "build.mjs",
+    "index.html",
+    "vite.config.mjs",
+    "tsconfig.json",
+    "src",
+    "dist",
+    "shared.js",
+    "shared.d.ts",
+    "demo",
+    "templates.json",
+    "test",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "vite",
+    "build": "node build.mjs",
+    "check": "node build.mjs --check --skip-webview",
+    "test": "node --test test/*.test.mjs",
+    "prepack": "node build.mjs"
+  },
+  "dependencies": {
+    "tmd-webview": "file:../packages/tmd-webview",
+    "vibe-themes": "1.1.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  },
+  "author": "Lenik <tmdspec@bodz.net>",
+  "homepage": "https://github.com/lenik/tmdspec",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lenik/tmdspec.git",
+    "directory": "playground"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.0",
+    "typescript": "~5.9.3",
+    "vite": "^6.0.0"
+  }
+}
