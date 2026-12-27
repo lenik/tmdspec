@@ -3,7 +3,7 @@
 
 import type { Locale } from "./i18n";
 
-export type Engine = "mdquery" | "tmdquery";
+export type Engine = "mdq" | "tmdq";
 export type View = "source" | "preview";
 
 export interface PlaygroundDocument {

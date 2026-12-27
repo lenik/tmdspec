@@ -151,7 +151,7 @@ export function App() {
       <header className="top">
         <div>
           <h1>{t("TMD query playground")}</h1>
-          <p>{t("Explore Markdown and TMD documents with mdquery and tmdquery.")}</p>
+          <p>{t("Explore Markdown and TMD documents with mdq and tmdq.")}</p>
         </div>
         <div className="buttons">
           <label className="inline locale">
@@ -237,8 +237,8 @@ export function App() {
             <div className="query-controls">
               <label>{t("Language")}
                 <select id="engine" dir="ltr" value={c.engine} onChange={(e) => c.setEngine(e.target.value as Engine)}>
-                  <option value="tmdquery">tmdquery</option>
-                  <option value="mdquery">mdquery</option>
+                  <option value="tmdq">tmdq</option>
+                  <option value="mdq">mdq</option>
                 </select>
               </label>
               <label className="grow">{t("Template")}

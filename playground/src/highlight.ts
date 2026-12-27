@@ -27,7 +27,7 @@ export function highlightQuery(text: string): string {
     else if (/^(==|!=|<=|>=|[<>(),*=])$/.test(s)) type = "operator";
     else if (/^\d/.test(s)) type = "number";
     else if (CLAUSES.has(s)) type = "keyword";
-    else if (ACTION_SET.has(s) || s === "mdquery" || s === "tmdquery") type = "action";
+    else if (ACTION_SET.has(s) || s === "mdq" || s === "tmdq") type = "action";
     else if (PREDICATES.has(s) || ["title", "text", "len", "ellipsis", "rank", "dense_rank", "level", "priority", "parent", "section", "upper", "lower", "trim", "first", "last", "reverse", "words", "concat", "default", "total", "sum", "min", "max", "collect"].includes(s)) type = "field";
     out += token(type, s);
   }

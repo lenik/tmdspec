@@ -1,8 +1,8 @@
 // Copyright (C) 2026 Lenik <tmdcheck@bodz.net>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use mdquery::ast;
-use mdquery::query::{self, Engine};
+use mdq::ast;
+use mdq::query::{self, Engine};
 
 const DOC: &str = "# Project #project
 

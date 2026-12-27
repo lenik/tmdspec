@@ -89,7 +89,7 @@ test("translations cover templates and static interface text", async () => {
       }
       if (ts.isJsxText(node)) {
         const value = node.text.trim();
-        if (value === "mdquery" || value === "tmdquery") return;
+        if (value === "mdq" || value === "tmdq") return;
         assert.ok(!/[A-Za-z]{2,}/.test(value), `${file}: untranslated interface text: ${value}`);
       }
       if (ts.isJsxAttribute(node) && ["aria-label", "title", "placeholder", "alt"].includes(node.name.getText(parsed)) &&
@@ -135,8 +135,8 @@ test("translations cover templates and static interface text", async () => {
     for (const syntax of ["%tag", "#tag", "'hello, '"]) assert.ok(hint.includes(syntax), `${id}: ${syntax}`);
     assert.equal(t("Include {name}", { name: "a.tmd" }), messages[id]["Include {name}"].replace("{name}", "a.tmd"));
     assert.equal(translateMessage("Duplicate document: a.tmd"), t("Duplicate document: {name}", { name: "a.tmd" }));
-    assert.equal(translateMessage("This query starts with mdquery; select mdquery or remove the command name."),
-      t("This query starts with {prefix}; select {prefix} or remove the command name.", { prefix: "mdquery" }));
+    assert.equal(translateMessage("This query starts with mdq; select mdq or remove the command name."),
+      t("This query starts with {prefix}; select {prefix} or remove the command name.", { prefix: "mdq" }));
     assert.equal(translateMessage("Unterminated single quote."), t("Unterminated single quote."));
     assert.equal(translateMessage("An engine-specific diagnostic"), "An engine-specific diagnostic");
   }
@@ -249,10 +249,10 @@ test("server provides theme, locale, and preview assets", async () => {
 test("every query template produces a result", async (context) => {
   const { evaluate, findBinary } = await import("../server.mjs");
   try {
-    findBinary("mdquery");
-    findBinary("tmdquery");
+    findBinary("mdq");
+    findBinary("tmdq");
   } catch {
-    context.skip("mdquery and tmdquery are not built");
+    context.skip("mdq and tmdq are not built");
     return;
   }
   const { documents, templates } = await loadDemo();

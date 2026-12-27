@@ -43,7 +43,7 @@ impl Env {
     }
 
     fn run(&self, args: &[&str]) -> Output {
-        Command::new(env!("CARGO_BIN_EXE_tmdquery"))
+        Command::new(env!("CARGO_BIN_EXE_tmdq"))
             .args(args)
             .current_dir(&self.work)
             .env("XDG_CACHE_HOME", self.base.join("cache"))
@@ -224,8 +224,8 @@ fn moves_copies_sorts_and_exports() {
 #[test]
 fn writes_tmd_projections_and_agenda() {
     let e = Env::new();
-    let today = mdquery::query::today();
-    let day = |n| mdquery::query::format_day(today + n);
+    let today = mdq::query::today();
+    let day = |n| mdq::query::format_day(today + n);
     fs::write(
         e.work.join("q.tmd"),
         format!(

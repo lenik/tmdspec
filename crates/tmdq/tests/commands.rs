@@ -59,7 +59,7 @@ impl Env {
     }
 
     fn cmd(&self, args: &[&str]) -> Command {
-        let mut c = Command::new(env!("CARGO_BIN_EXE_tmdquery"));
+        let mut c = Command::new(env!("CARGO_BIN_EXE_tmdq"));
         c.args(args)
             .current_dir(&self.work)
             .env("HOME", self.base.join("home"))
@@ -197,10 +197,10 @@ fn strings(v: &Value) -> Vec<String> {
 fn help_version_and_completion_cover_every_command() {
     let e = Env::new();
     let help = e.ok(&["--help"]);
-    assert!(help.contains("Usage: tmdquery"));
+    assert!(help.contains("Usage: tmdq"));
     assert_eq!(
         e.ok(&["--version"]).trim(),
-        format!("tmdquery {}", env!("CARGO_PKG_VERSION"))
+        format!("tmdq {}", env!("CARGO_PKG_VERSION"))
     );
     let commands = [
         "echo",
@@ -252,7 +252,7 @@ fn help_version_and_completion_cover_every_command() {
             "{c}"
         );
     }
-    assert!(bash.contains("complete -o filenames -F _tmdquery_query tmdquery"));
+    assert!(bash.contains("complete -o filenames -F _tmdq_query tmdq"));
     e.fail(&["completion", "unknown"]);
     e.fail(&["help", "unknown"]);
 }
@@ -281,7 +281,7 @@ fn standalone_cli_never_forwards_invocations_to_desktop() {
     }
     let empty = e.run(&[]);
     assert_eq!(empty.status.code(), Some(2));
-    assert!(String::from_utf8_lossy(&empty.stderr).contains("Usage: tmdquery"));
+    assert!(String::from_utf8_lossy(&empty.stderr).contains("Usage: tmdq"));
     let exported = e.ok(&["export", "from", "a.tmd"]);
     assert_eq!(tmd_core::parse(&exported).tasks.len(), 5);
     assert!(e
@@ -872,15 +872,15 @@ fn application_commands_are_unavailable() {
         e.fail(&["help", c]);
         assert!(!completion.contains(&format!("-a {c} ")), "{c}");
     }
-    assert!(help.contains("Usage: tmdquery"));
+    assert!(help.contains("Usage: tmdq"));
     assert!(e
         .ok(&["completion", "zsh"])
-        .starts_with("#compdef tmdquery\n"));
+        .starts_with("#compdef tmdq\n"));
     assert!(e
         .ok(&["completion", "zsh"])
-        .contains("compdef _tmdquery_query tmdquery"));
+        .contains("compdef _tmdq_query tmdq"));
     let error = e.fail(&["unknown"]);
-    assert!(String::from_utf8_lossy(&error.stderr).starts_with("tmdquery: "));
+    assert!(String::from_utf8_lossy(&error.stderr).starts_with("tmdq: "));
 }
 
 #[test]

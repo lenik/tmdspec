@@ -183,8 +183,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "mdquery"
-version = "1.4.0"
+name = "mdq"
+version = "1.5.0"
 dependencies = [
  "libc",
  "regex",
@@ -373,7 +373,7 @@ dependencies = [
 
 [[package]]
 name = "tmd-core"
-version = "1.4.0"
+version = "1.5.0"
 dependencies = [
  "libc",
  "regex",
@@ -381,11 +381,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "tmdquery"
-version = "1.4.0"
+name = "tmdq"
+version = "1.5.0"
 dependencies = [
  "libc",
- "mdquery",
+ "mdq",
  "regex",
  "rusqlite",
  "serde",

@@ -88,7 +88,7 @@ export function t(key: string, values: Record<string, string | number> = {}): st
 }
 
 const dynamicMessages: [RegExp, string, string[]][] = [
-  [/^This query starts with (mdquery|tmdquery); select \1 or remove the command name\.$/,
+  [/^This query starts with (mdq|tmdq); select \1 or remove the command name\.$/,
     "This query starts with {prefix}; select {prefix} or remove the command name.", ["prefix"]],
   [/^(.+) is not available in the playground\.$/s, "{name} is not available in the playground.", ["name"]],
   [/^Duplicate document: (.+)$/s, "Duplicate document: {name}", ["name"]],

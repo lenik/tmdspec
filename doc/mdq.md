@@ -1,21 +1,21 @@
-# mdquery Specification
+# mdq Specification
 
 **Status:** Draft.
 
-`mdquery` is a command-line query language for [Markdown](markdown.md). It traverses the abstract syntax tree (AST) of each selected document, tests every node against a condition, and writes the matching nodes as Markdown. [tmdquery](tmdquery.md) uses the same language for tasks in TMD documents.
+`mdq` is a command-line query language for [Markdown](markdown.md). It traverses the abstract syntax tree (AST) of each selected document, tests every node against a condition, and writes the matching nodes as Markdown. [tmdq](tmdq.md) uses the same language for tasks in TMD documents.
 
 ## 1. Command line
 
 ```text
-mdquery <action> [from <source> ...] [where <condition> ...] [group by <field> ... [having <condition> ...]] [order by <field> ...] [limit <n>] [offset <n>]
+mdq <action> [from <source> ...] [where <condition> ...] [group by <field> ... [having <condition> ...]] [order by <field> ...] [limit <n>] [offset <n>]
 ```
 
 Each part of a query is a separate command-line argument. The query as a whole is not enclosed in quotes.
 
 ```sh
-mdquery echo from notes.md where header level == 2
-mdquery select text, level from ./docs where header
-mdquery select ROWNUM, "'hello, '", a, "' length is '", len from names.md where item
+mdq echo from notes.md where header level == 2
+mdq select text, level from ./docs where header
+mdq select ROWNUM, "'hello, '", a, "' length is '", len from names.md where item
 ```
 
 Quote or escape only the individual arguments that the shell itself interprets:
@@ -57,7 +57,7 @@ from <source> [<alias>] [ [left / right / full] join <source> [<alias>] [on <con
 
 The default search directories are the current project, the directories in `~/.config/tmdcheck/search.dirs` (or `$XDG_CONFIG_HOME/tmdcheck/search.dirs`), `TMDPATH`, and any `--path` directories. If none exists, the current directory is used.
 
-`mdquery` discovers `.md`, `.markdown`, and `.tmd` files in directories. Hidden files and directories are skipped unless `--hidden` is given. An explicitly named file is read regardless of its extension.
+`mdq` discovers `.md`, `.markdown`, and `.tmd` files in directories. Hidden files and directories are skipped unless `--hidden` is given. An explicitly named file is read regardless of its extension.
 
 Several sources separated by commas form a union. A node reached through more than one source is included once.
 
@@ -72,7 +72,7 @@ Tags are matched case-insensitively.
 
 ## 4. AST traversal
 
-`mdquery` traverses every block and inline node in depth-first order, visiting a parent before its children. The document root itself is not returned. Headings define sections: the content following a heading belongs to that heading until the next heading of the same or a higher level.
+`mdq` traverses every block and inline node in depth-first order, visiting a parent before its children. The document root itself is not returned. Headings define sections: the content following a heading belongs to that heading until the next heading of the same or a higher level.
 
 ### 4.1 Node predicates
 
@@ -143,17 +143,17 @@ A computed function is written as the function name, followed by its parameters 
 
 If a string or a joined list is longer than `n` characters, `ellipsis` retains the first `n - 1` characters and appends the Unicode character `…`. If `n` is 0, the result is empty.
 
-In `tmdquery`, applying `ellipsis`, `first`, `last`, `reverse`, or `concat` directly to a parent task uses its direct subtasks. Applying `ellipsis` to a task without subtasks shortens that task's text. Use `ellipsis 10 title` to shorten the title of any task.
+In `tmdq`, applying `ellipsis`, `first`, `last`, `reverse`, or `concat` directly to a parent task uses its direct subtasks. Applying `ellipsis` to a task without subtasks shortens that task's text. Use `ellipsis 10 title` to shorten the title of any task.
 
-Ranks are calculated after filtering, before `limit`. If the query orders by the ranked field in descending order, the rank also uses descending order. Missing values rank last. `rank` without an argument uses the fields in `order by`; if there is no `order by`, `tmdquery` ranks by priority and `mdquery` ranks in result order.
+Ranks are calculated after filtering, before `limit`. If the query orders by the ranked field in descending order, the rank also uses descending order. Missing values rank last. `rank` without an argument uses the fields in `order by`; if there is no `order by`, `tmdq` ranks by priority and `mdq` ranks in result order.
 
 ```sh
-mdquery select count, ellipsis 30 from guide.md where list count '>' 3
-mdquery select count, ellipsis 30 "' | '" from guide.md where list
-mdquery select ellipsis 20 upper text from guide.md where header
-mdquery select first, last from guide.md where numbers
-tmdquery select rank priority, title, priority order by rank priority
-tmdquery select title, default "'No date'" due where open
+mdq select count, ellipsis 30 from guide.md where list count '>' 3
+mdq select count, ellipsis 30 "' | '" from guide.md where list
+mdq select ellipsis 20 upper text from guide.md where header
+mdq select first, last from guide.md where numbers
+tmdq select rank priority, title, priority order by rank priority
+tmdq select title, default "'No date'" due where open
 ```
 
 Functions can also be written with parentheses: `ellipsis(30)`, `ellipsis(30, ' | ')`, `ellipsis(title, 30)`, and `rank(priority)`.
@@ -161,8 +161,8 @@ Functions can also be written with parentheses: `ellipsis(30)`, `ellipsis(30, ' 
 ## 5. Conditions
 
 ```sh
-mdquery echo where header level == 3
-mdquery echo where header_level == 3
+mdq echo where header level == 3
+mdq echo where header_level == 3
 ```
 
 A condition is a predicate, a comparison, or a combination of conditions.
@@ -187,9 +187,9 @@ A condition is a predicate, a comparison, or a combination of conditions.
 `and` MAY be omitted between two adjacent conditions when the boundary is unambiguous:
 
 ```sh
-mdquery echo where header level == 3
-mdquery echo where tasks header_level == 2
-mdquery echo where '(' header or table ')' not level == 1
+mdq echo where header level == 3
+mdq echo where tasks header_level == 2
+mdq echo where '(' header or table ')' not level == 1
 ```
 
 The first query matches H3 headings. The second matches tasks located under an H2 heading. `header_level == 3` matches nodes under an H3, and does not match nodes whose closest heading is an H2 or H4.
@@ -197,9 +197,9 @@ The first query matches H3 headings. The second matches tasks located under an H
 Additional condition examples:
 
 ```sh
-mdquery select text where header level in 1, 2
-mdquery select text where link url starts https
-tmdquery select title where priority between 1 and 3 due is not null
+mdq select text where header level in 1, 2
+mdq select text where link url starts https
+tmdq select title where priority between 1 and 3 due is not null
 ```
 
 A tag condition MAY be written as `#tag` or `%tag`.
@@ -218,10 +218,10 @@ A comparison with a missing value is false, except when comparing directly with 
 ## 6. Joins and aliases
 
 ```sh
-mdquery select text a, text b from people.md a join projects.md b
-mdquery select text a, text b from people.md a left join projects.md b on text a == text b
-mdquery select text a, text b from people.md a right join projects.md b on text a == text b
-mdquery select text a, text b from people.md a full join projects.md b on text a == text b
+mdq select text a, text b from people.md a join projects.md b
+mdq select text a, text b from people.md a left join projects.md b on text a == text b
+mdq select text a, text b from people.md a right join projects.md b on text a == text b
+mdq select text a, text b from people.md a full join projects.md b on text a == text b
 ```
 
 - An alias follows its source directly and represents the current node of that source. Aliases MUST be unique within a query and MUST NOT have the same name as a field or function.
@@ -251,9 +251,9 @@ mdquery select text a, text b from people.md a full join projects.md b on text a
 Every selected and ordered expression in a grouped query MUST be a grouping field, an aggregate, or a function applied to one of these. `having` filters the groups after aggregation.
 
 ```sh
-mdquery select file, total from ./docs where header group by file order by total desc
-tmdquery select assignee, total, ellipsis 60 collect title where open group by assignee having total '>' 1
-tmdquery select state, total, sum priority group by state
+mdq select file, total from ./docs where header group by file order by total desc
+tmdq select assignee, total, ellipsis 60 collect title where open group by assignee having total '>' 1
+tmdq select state, total, sum priority group by state
 ```
 
 ### 7.2 Ordering and limits
@@ -263,9 +263,9 @@ tmdquery select state, total, sum priority group by state
 Without `order by`, results follow source order: documents in path order, and nodes in traversal order. `select distinct` removes duplicate selected values after ordering. `offset n` skips the first `n` results, and `limit n` then returns at most `n` results.
 
 ```sh
-mdquery select text from notes.md where header order by level desc, text
-mdquery select distinct file from ./docs where link
-mdquery select text from notes.md where item order by line limit 5 offset 5
+mdq select text from notes.md where header order by level desc, text
+mdq select distinct file from ./docs where link
+mdq select text from notes.md where item order by line limit 5 offset 5
 ```
 
 ## 8. Output
@@ -273,7 +273,7 @@ mdquery select text from notes.md where item order by line limit 5 offset 5
 The default output of a projection is a Markdown bullet list:
 
 ```sh
-mdquery select text, level from notes.md where header
+mdq select text, level from notes.md where header
 ```
 
 ```markdown
@@ -313,13 +313,13 @@ Options MAY appear before or after the query.
 | 1 | A document could not be read or is invalid. |
 | 2 | Invalid command-line syntax or query. |
 
-The complete query is parsed before any document is read. `mdquery` is read-only.
+The complete query is parsed before any document is read. `mdq` is read-only.
 
 ## 10. Cost analysis
 
 ```sh
-mdquery describe select text a, text b from guide.md a join people.md b
-mdquery describe select text a, text b from guide.md a join people.md b on line a == line b --json
+mdq describe select text a, text b from guide.md a join people.md b
+mdq describe select text a, text b from guide.md a join people.md b on line a == line b --json
 ```
 
 `describe` reads the individual sources and estimates the number of rows and the cost of each scan, join, filter, and sort. It does not execute joins or modify documents. The default output is a Markdown table followed by a summary. With `--json`, the output contains `estimated_cost`, `estimated_rows`, `threshold`, `expensive`, `warnings`, and `steps`.

@@ -39,7 +39,7 @@ Read the [installation guide](https://example.com/install) and the [upgrade note
 ```
 
 ```sh
-tmdquery tree from release.tmd
+tmdq tree from release.tmd
 ```
 
 ### Troubleshooting #support

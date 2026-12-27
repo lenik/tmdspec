@@ -15,7 +15,7 @@ use args::Args;
 use serde_json::json;
 use util::*;
 
-/// A command supplied by an application built on tmdquery.
+/// A command supplied by an application built on tmdq.
 pub struct ExtensionCommand {
     pub spec: args::CommandSpec,
     pub option: fn(&str, &str) -> Option<(&'static str, bool)>,
@@ -41,7 +41,7 @@ pub fn extension_command(name: &str) -> Option<&'static ExtensionCommand> {
 }
 
 pub fn program() -> &'static str {
-    extension().map(|e| e.name).unwrap_or("tmdquery")
+    extension().map(|e| e.name).unwrap_or("tmdq")
 }
 
 /// Replace references to the command-line program in help text.

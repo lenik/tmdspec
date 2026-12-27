@@ -114,10 +114,10 @@ test(
     timeout: 120,
 )
 
-cargo = find_program('cargo', required: get_option('tmdquery'), disabler: true)
-if get_option('tmdquery')
+cargo = find_program('cargo', required: get_option('tmdq'), disabler: true)
+if get_option('tmdq')
     rust_executables = []
-    foreach crate : ['mdquery', 'tmdquery']
+    foreach crate : ['mdq', 'tmdq']
         rust_executables += custom_target(
             crate,
             output: host_machine.system() == 'windows' ? crate + '.exe' : crate,
@@ -155,7 +155,7 @@ endif
 
 install_data('Cargo.toml', install_dir: pkgdatadir)
 install_data('Cargo.lock', install_dir: pkgdatadir)
-foreach crate : ['tmd-core', 'mdquery', 'tmdquery']
+foreach crate : ['tmd-core', 'mdq', 'tmdq']
     install_subdir(
         'crates' / crate,
         install_dir: pkgdatadir / 'crates',

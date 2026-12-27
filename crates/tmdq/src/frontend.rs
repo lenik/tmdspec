@@ -7,8 +7,8 @@ use crate::args::{self, Args};
 use crate::index::{self, Doc, Index};
 use crate::select::{Context, Selection};
 use crate::util::*;
-use mdquery::ast::Ast;
-use mdquery::query::{self, Engine, Query, Row, Value};
+use mdq::ast::Ast;
+use mdq::query::{self, Engine, Query, Row, Value};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::PathBuf;
 use tmd_core::outline::NodeKind;
@@ -685,7 +685,7 @@ fn execute(p: Parsed) -> Result<i32> {
                     }
                 };
                 let d = &docs[di];
-                let ast = mdquery::ast::parse(&d.display, &d.doc.source);
+                let ast = mdq::ast::parse(&d.display, &d.doc.source);
                 let relevant = match name.strip_prefix('#') {
                     Some(tag) => ast.document_has_tag(tag) || !ast.tag_roots(tag).is_empty(),
                     None => true,
@@ -714,7 +714,7 @@ fn execute(p: Parsed) -> Result<i32> {
         if a.has("--json") {
             json(&plan)?;
         } else {
-            out(&mdquery::cost::render(&plan));
+            out(&mdq::cost::render(&plan));
         }
         return Ok(0);
     }
@@ -758,7 +758,7 @@ fn execute(p: Parsed) -> Result<i32> {
             if a.has("--json") {
                 json(&engine.json(&q, &rows))?;
             } else {
-                out(&mdquery::preview::render(&engine, &q, &rows)?);
+                out(&mdq::preview::render(&engine, &q, &rows)?);
             }
             return Ok(0);
         }

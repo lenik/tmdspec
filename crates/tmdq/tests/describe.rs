@@ -30,7 +30,7 @@ impl Env {
     }
 
     fn run(&self, args: &[&str]) -> Output {
-        Command::new(env!("CARGO_BIN_EXE_tmdquery"))
+        Command::new(env!("CARGO_BIN_EXE_tmdq"))
             .args(args)
             .args(["-C", self.work.to_str().unwrap(), "--no-index"])
             .current_dir(&self.work)

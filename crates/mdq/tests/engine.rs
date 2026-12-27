@@ -1,9 +1,9 @@
 // Copyright (C) 2026 Lenik <tmdcheck@bodz.net>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use mdquery::ast::{self, Ast};
-use mdquery::cost;
-use mdquery::query::{self, Engine};
+use mdq::ast::{self, Ast};
+use mdq::cost;
+use mdq::query::{self, Engine};
 use serde_json::Value;
 
 fn args(s: &str) -> Vec<String> {
@@ -169,7 +169,7 @@ fn executes_chained_joins() {
 }
 
 #[test]
-fn tmdquery_filters_tasks_and_sorts_missing_values_last() {
+fn tmdq_filters_tasks_and_sorts_missing_values_last() {
     assert_eq!(
         run_with("select id, title from tasks.tmd order by priority", true).unwrap(),
         "- [ ] Second ^second\n- [ ] First #work @alice ^first\n- [ ] Third ^third\n"

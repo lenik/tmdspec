@@ -1,4 +1,4 @@
-option('tmdquery', type: 'boolean', value: false,
-  description: 'Build and install the native mdquery and tmdquery command-line utilities')
+option('tmdq', type: 'boolean', value: false,
+  description: 'Build and install the native mdq and tmdq command-line utilities')
 option('tmd-webview', type: 'feature', value: 'auto',
   description: 'Build the reusable tmd-webview package (requires markdown-it, its types, and esbuild)')

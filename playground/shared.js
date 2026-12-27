@@ -84,7 +84,7 @@ export function splitQuery(input, engine) {
   if (word) words.push(word);
 
   const plain = (w) => w.parts.map((p) => p.kind === "single" ? `'${p.text}'` : p.text).join("");
-  if (words.length && (plain(words[0]) === "mdquery" || plain(words[0]) === "tmdquery")) {
+  if (words.length && (plain(words[0]) === "mdq" || plain(words[0]) === "tmdq")) {
     const prefix = plain(words[0]);
     if (prefix !== engine) throw new Error(`This query starts with ${prefix}; select ${prefix} or remove the command name.`);
     words.shift();
@@ -93,7 +93,7 @@ export function splitQuery(input, engine) {
   let actionIndex = 0;
   if (words[actionIndex] && plain(words[actionIndex]) === "describe") actionIndex++;
   const action = words[actionIndex] ? plain(words[actionIndex]) : "";
-  let inActionArgs = engine === "tmdquery" && action !== "select";
+  let inActionArgs = engine === "tmdq" && action !== "select";
   return words.map((w, index) => {
     const text = plain(w);
     if (index > actionIndex && ["from", "where", "group", "having", "order", "limit", "offset", "sort"].includes(text)) {
@@ -107,7 +107,7 @@ export function splitQuery(input, engine) {
 }
 
 export function isModification(engine, args) {
-  if (engine !== "tmdquery" || !args.length) return false;
+  if (engine !== "tmdq" || !args.length) return false;
   return EDITS.has(args[0]) || (args[0] === "lint" && args.includes("--fix"));
 }
 

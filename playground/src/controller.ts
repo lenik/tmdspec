@@ -42,7 +42,7 @@ export class PlaygroundController {
   original: PlaygroundDocument[] = [];
   templates: Template[] = [];
   active = 0;
-  engine: Engine = "tmdquery";
+  engine: Engine = "tmdq";
   query = "";
   live = true;
   result: QueryResult | null = null;
@@ -207,7 +207,7 @@ export class PlaygroundController {
       this.original = data.documents.map((d) => ({ ...d }));
       this.templates = data.templates;
       this.active = 0;
-      this.engine = "tmdquery";
+      this.engine = "tmdq";
       this.documentPreview = false;
       const first = this.templatesForEngine()[0];
       if (first) {

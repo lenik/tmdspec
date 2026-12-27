@@ -1,90 +1,90 @@
 [
   {
-    "engine": "mdquery",
+    "engine": "mdq",
     "name": "List headings",
     "query": "select level, text from guide.md where header",
     "category": "basic"
   },
   {
-    "engine": "mdquery",
+    "engine": "mdq",
     "name": "Content under a third-level heading",
     "query": "select type, text where header_level == 3",
     "category": "basic"
   },
   {
-    "engine": "mdquery",
+    "engine": "mdq",
     "name": "Numbered projection",
     "query": "select ROWNUM, 'hello, ', a, ' length is ', len from people.md where item",
     "category": "basic"
   },
   {
-    "engine": "mdquery",
+    "engine": "mdq",
     "name": "Summarize long lists",
     "query": "select count, ellipsis 30 from guide.md where list count > 3",
     "category": "basic"
   },
   {
-    "engine": "mdquery",
+    "engine": "mdq",
     "name": "Shorten text",
     "query": "select ellipsis 30 from guide.md a where paragraph",
     "category": "basic"
   },
   {
-    "engine": "mdquery",
+    "engine": "mdq",
     "name": "Copy formatted text",
     "query": "echo where italic or bold or underline or strike",
     "category": "basic"
   },
   {
-    "engine": "mdquery",
+    "engine": "mdq",
     "name": "Search a tagged section",
     "query": "select text from %lists where item",
     "category": "basic"
   },
   {
-    "engine": "mdquery",
+    "engine": "mdq",
     "name": "Extract links and images",
     "query": "select text, ' -> ', url where link or image",
     "category": "basic"
   },
   {
-    "engine": "mdquery",
+    "engine": "mdq",
     "name": "Copy tables",
     "query": "select * where table",
     "category": "basic"
   },
   {
-    "engine": "mdquery",
+    "engine": "mdq",
     "name": "Union of documents",
     "query": "select file, ':', line, ' ', text from guide.md, project.tmd where header level == 1",
     "category": "basic"
   },
   {
-    "engine": "mdquery",
+    "engine": "mdq",
     "name": "Join headings by level",
     "query": "select innersrc a, ' / ', innersrc b from people.md a join project.tmd b on level a == level b where header a header b level a == 2 limit 10",
     "category": "basic"
   },
   {
-    "engine": "mdquery",
+    "engine": "mdq",
     "name": "Cartesian product of names",
     "query": "select text a, ' / ', text b from people.md a join people.md b where item a item b limit 9",
     "category": "complex"
   },
   {
-    "engine": "mdquery",
+    "engine": "mdq",
     "name": "Describe a large query",
     "query": "describe select text a, text b from large.md a join large.md b",
     "category": "complex"
   },
   {
-    "engine": "mdquery",
+    "engine": "mdq",
     "name": "Large query requiring confirmation",
     "query": "select text a, text b from large.md a join large.md b limit 20",
     "category": "complex"
   },
   {
-    "engine": "mdquery",
+    "engine": "mdq",
     "name": "Find code blocks",
     "query": "select ROWNUM, file, ':', line, ' ', ellipsis 40 from catalog.md where code",
     "category": "basic",
@@ -94,7 +94,7 @@
     }
   },
   {
-    "engine": "mdquery",
+    "engine": "mdq",
     "name": "Extract quoted text",
     "query": "echo from catalog.md where quote",
     "category": "basic",
@@ -104,7 +104,7 @@
     }
   },
   {
-    "engine": "mdquery",
+    "engine": "mdq",
     "name": "Find external documentation links",
     "query": "select text, ' -> ', url from catalog.md where link and url contains example.com order by text",
     "category": "basic",
@@ -114,7 +114,7 @@
     }
   },
   {
-    "engine": "mdquery",
+    "engine": "mdq",
     "name": "Summarize lists with a custom separator",
     "query": "select count, ' items: ', ellipsis 45 ' → ' from catalog.md where list and count > 3 order by count desc",
     "category": "basic",
@@ -124,7 +124,7 @@
     }
   },
   {
-    "engine": "mdquery",
+    "engine": "mdq",
     "name": "Shorten Chinese and English paragraphs",
     "query": "select file, ':', line, ' ', ellipsis 24 from catalog.md where paragraph and len > 24",
     "category": "basic",
@@ -134,7 +134,7 @@
     }
   },
   {
-    "engine": "mdquery",
+    "engine": "mdq",
     "name": "Group conditions across sections",
     "query": "select type, ': ', ellipsis 50 text from catalog.md where ( link or image or code ) and not ( header_level == 1 ) and ( h2_index == 0 or h2_index == 1 ) order by line limit 12",
     "category": "complex",
@@ -144,7 +144,7 @@
     }
   },
   {
-    "engine": "mdquery",
+    "engine": "mdq",
     "name": "Rank lists by number of items",
     "query": "select rank count, '. ', count, ' items — ', ellipsis 36 '; ' from catalog.md, guide.md where list order by count desc, file, line",
     "category": "complex",
@@ -154,7 +154,7 @@
     }
   },
   {
-    "engine": "mdquery",
+    "engine": "mdq",
     "name": "Join headings with links",
     "query": "select text a, ' → ', url b from people.md a join catalog.md b on text a == text b where header a and link b",
     "category": "basic",
@@ -164,7 +164,7 @@
     }
   },
   {
-    "engine": "mdquery",
+    "engine": "mdq",
     "name": "Find unmatched headings with a full join",
     "query": "select file a, ' ', text a, ' | ', file b, ' ', text b from guide.md a full join catalog.md b on text a == text b where ( header a or header b ) and ( text a == null or text b == null or text a == text b ) limit 20",
     "category": "complex",
@@ -174,7 +174,7 @@
     }
   },
   {
-    "engine": "mdquery",
+    "engine": "mdq",
     "name": "Compare links and images across documents",
     "query": "select type a, ': ', text a, ' ↔ ', type b, ': ', text b from guide.md a join catalog.md b on type a == type b where ( link a or image a ) and url b contains example.com order by line a, line b limit 8",
     "category": "complex",
@@ -184,7 +184,7 @@
     }
   },
   {
-    "engine": "mdquery",
+    "engine": "mdq",
     "name": "Three-way join of section headings",
     "query": "select text a, ' | ', ellipsis 25 b, ' | ', ellipsis 25 c from people.md a join guide.md b on level a == level b join catalog.md c on level b == level c where header a and header b and header c and level a == 2 order by line a, line b, line c limit 8",
     "category": "complex",
@@ -194,7 +194,7 @@
     }
   },
   {
-    "engine": "mdquery",
+    "engine": "mdq",
     "name": "Match lists across two documents",
     "query": "select file a, ':', line a, ' ↔ ', file b, ':', line b, ' | ', count a, ' items | ', ellipsis 40 ' / ' b from guide.md a join catalog.md b on level a == level b where list a and list b and count a > 2 and count b > 3 order by line a, line b limit 8",
     "category": "complex",
@@ -204,7 +204,7 @@
     }
   },
   {
-    "engine": "mdquery",
+    "engine": "mdq",
     "name": "Find long nodes within tagged sections",
     "query": "select dense_rank len, ': ', type, ' (', len, ') ', ellipsis 32 text from %reference where ( paragraph or code or list ) and len > 20 order by len desc limit 10",
     "category": "complex",
@@ -217,121 +217,121 @@
     ]
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Open tasks by priority",
     "query": "select title, priority, due where open order by priority, due",
     "category": "basic"
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Rank tasks by priority",
     "query": "select rank priority, title, priority order by rank priority",
     "category": "basic"
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Tasks in a tagged section",
     "query": "echo from %website where @alice open",
     "category": "basic"
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Private tasks due soon",
     "query": "select title, due where @alice and private and due within 3d",
     "category": "basic"
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Preserve task states",
     "query": "select state, 'Task: ', title from project.tmd",
     "category": "basic"
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Agenda for the next week",
     "query": "agenda days 7",
     "category": "basic"
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Task tree",
     "query": "tree where open",
     "category": "basic"
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Count completed tasks",
     "query": "count where done",
     "category": "basic"
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Search task text",
     "query": "grep homepage --ignore-case",
     "category": "basic"
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Left join with archived tasks",
     "query": "select title a, ' / ', title b from project.tmd a left join archive.tmd b on id a == id b",
     "category": "basic"
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Describe a task join",
     "query": "describe select title a, title b from project.tmd a join home.tmd b",
     "category": "basic"
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Complete a task",
     "query": "check from project.tmd where ^wireframes",
     "category": "basic"
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Change priority and due date",
     "query": "set priority=1 due=tomorrow from project.tmd where ^design",
     "category": "basic"
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Add a subtask",
     "query": "add 'Write accessibility tests' from project.tmd where ^design",
     "category": "basic"
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Add a tag to several tasks",
     "query": "tag %urgent from %website where overdue --multiple",
     "category": "basic"
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Remove cancelled tasks",
     "query": "remove from project.tmd where cancelled --multiple",
     "category": "basic"
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Sort tasks by title",
     "query": "sort title from home.tmd",
     "category": "basic"
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Archive completed tasks",
     "query": "archive --to archive.tmd from home.tmd",
     "category": "basic"
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Lint documents",
     "query": "lint",
     "category": "basic"
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Find unassigned tasks",
     "query": "select title, priority from operations.tmd where assignee == null or assignee == ''",
     "category": "basic",
@@ -341,7 +341,7 @@
     }
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Show recurring tasks",
     "query": "select title, repeat from release.tmd where repeat != null",
     "category": "basic",
@@ -351,7 +351,7 @@
     }
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Filter by custom metadata",
     "query": "select title, meta.effort from release.tmd where meta.effort in '2', '3', '4' order by priority",
     "category": "basic",
@@ -361,7 +361,7 @@
     }
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Summarize nested task groups",
     "query": "select ellipsis 32 title, ' | ', count, ' | ', ellipsis 80 ' / ' from release.tmd where count > 1 order by count desc",
     "category": "basic",
@@ -371,7 +371,7 @@
     }
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Top open tasks with dense ranking",
     "query": "select dense_rank priority, '. ', ellipsis 40 title, priority, due from release.tmd, operations.tmd where open and not private and ( @alice or @bob ) and ( due within 3d or overdue ) order by dense_rank priority, due limit 8",
     "category": "complex",
@@ -381,7 +381,7 @@
     }
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Join three task documents",
     "query": "select title a, ' | ', title b, ' | ', title c from project.tmd a join release.tmd b on id a == id b left join archive.tmd c on id b == id c where open a and not private b",
     "category": "complex",
@@ -391,7 +391,7 @@
     }
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Find tasks missing from operations",
     "query": "select title a, priority a from release.tmd a left join operations.tmd b on id a == id b where open a and id a != null and title b == null and not private a order by priority a",
     "category": "complex",
@@ -401,7 +401,7 @@
     }
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Compare deadlines across teams",
     "query": "select title a, ' ↔ ', title b from release.tmd a join operations.tmd b on priority a == priority b where open a and open b and due a != null and due b != null and due a <= due b and not private a order by priority a, due a limit 10",
     "category": "complex",
@@ -411,7 +411,7 @@
     }
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Right join archived and current tasks",
     "query": "select title a, ' | ', title b from project.tmd a right join archive.tmd b on id a == id b",
     "category": "basic",
@@ -421,7 +421,7 @@
     }
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Summarize tags of collaborative tasks",
     "query": "select title, ': ', ellipsis 60 ' + ' tags, ' / ', ellipsis 20 assignee from release.tmd where open and count tags > 1 order by level desc, priority",
     "category": "complex",
@@ -431,7 +431,7 @@
     }
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Show a limited-depth task tree",
     "query": "tree --depth 4 from release.tmd where open",
     "category": "basic",
@@ -441,7 +441,7 @@
     }
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Search with surrounding context",
     "query": "grep synchronization --ignore-case --context 1 from release.tmd, operations.tmd",
     "category": "basic",
@@ -451,7 +451,7 @@
     }
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Export filtered tasks as CSV",
     "query": "export --format csv from release.tmd where open and not private and priority <= 2",
     "category": "basic",
@@ -461,7 +461,7 @@
     }
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Escalate overdue and urgent tasks",
     "query": "set priority=1 due=tomorrow from release.tmd where open and not private and ( overdue or ( %testing and due within 1d ) ) --multiple",
     "category": "complex",
@@ -471,7 +471,7 @@
     }
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Copy selected tasks to another document",
     "query": "copy --to operations.tmd from release.tmd where open and %localization and level == 2 --multiple",
     "category": "complex",
@@ -481,7 +481,7 @@
     }
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Assign unassigned work",
     "query": "assign bob from operations.tmd where ^rollback",
     "category": "basic",
@@ -491,7 +491,7 @@
     }
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Add a note to a task",
     "query": "note 'Check both online and offline behavior before release.' from release.tmd where ^sync",
     "category": "basic",
@@ -501,7 +501,7 @@
     }
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Describe a three-way task join",
     "query": "describe select title a, title b, title c from release.tmd a join operations.tmd b on id a == id b left join project.tmd c on id b == id c where open a",
     "category": "complex",
@@ -511,115 +511,115 @@
     }
   },
   {
-    "engine": "mdquery",
+    "engine": "mdq",
     "name": "Show individual list items",
     "query": "select distinct text from guide.md where item and ordered",
     "category": "basic"
   },
   {
-    "engine": "mdquery",
+    "engine": "mdq",
     "name": "Combine text functions",
     "query": "select ellipsis 35 upper concat ' / ' reverse from guide.md where list count > 2",
     "category": "basic"
   },
   {
-    "engine": "mdquery",
+    "engine": "mdq",
     "name": "Show first and last list items",
     "query": "select first, ' → ', last from catalog.md, guide.md where list",
     "category": "basic"
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Join tags with a separator",
     "query": "select title, concat ' + ' tags from release.tmd where count tags > 1",
     "category": "basic"
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Replace missing values",
     "query": "select title, default 'No due date' due from release.tmd where open",
     "category": "basic"
   },
   {
-    "engine": "mdquery",
+    "engine": "mdq",
     "name": "Count words",
     "query": "select count words text, ellipsis 50 text from catalog.md where paragraph or item order by count words text desc limit 8",
     "category": "basic"
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Show unique values",
     "query": "select distinct default 'Unassigned' assignee from operations.tmd, project.tmd",
     "category": "basic"
   },
   {
-    "engine": "mdquery",
+    "engine": "mdq",
     "name": "Paginate results",
     "query": "select text from catalog.md where item order by line limit 3 offset 3",
     "category": "basic"
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Select several priorities",
     "query": "select title, priority from project.tmd where priority in 1, 2 order by priority",
     "category": "basic"
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Filter by a range",
     "query": "select title, due from release.tmd where due between 2026-12-27 and 2026-12-30 order by due",
     "category": "basic"
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Find tasks without dates",
     "query": "select title from release.tmd where due is null and open",
     "category": "basic"
   },
   {
-    "engine": "mdquery",
+    "engine": "mdq",
     "name": "Match the beginning of text",
     "query": "select text from catalog.md where item and text starts 'Open'",
     "category": "basic"
   },
   {
-    "engine": "mdquery",
+    "engine": "mdq",
     "name": "Match the end of text",
     "query": "select text, url from catalog.md where link and url ends 'install'",
     "category": "basic"
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Show parent tasks",
     "query": "select parent, ' → ', title from release.tmd where parent is not null",
     "category": "basic"
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Show tasks with their sections",
     "query": "select section, ' → ', title from project.tmd where open",
     "category": "basic"
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Group tasks by assignee",
     "query": "select default 'Unassigned' assignee, total from release.tmd, project.tmd where open group by assignee having total > 1 order by total desc",
     "category": "complex"
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Group tasks by state",
     "query": "select state, total, sum priority from release.tmd group by state order by total desc",
     "category": "complex"
   },
   {
-    "engine": "mdquery",
+    "engine": "mdq",
     "name": "Count nodes by document",
     "query": "select file, type, total from guide.md, catalog.md where header or list or link group by file, type order by file, total desc",
     "category": "complex"
   },
   {
-    "engine": "tmdquery",
+    "engine": "tmdq",
     "name": "Summarize grouped tasks",
     "query": "select section, total, ellipsis 60 ' / ' collect title, min due, max due from release.tmd where not private group by section having total >= 2 order by total desc",
     "category": "complex"

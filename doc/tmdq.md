@@ -1,36 +1,36 @@
-# tmdquery Specification
+# tmdq Specification
 
 **Status:** Draft.
 
-`tmdquery` queries and edits tasks in [TMD documents](SPEC.md). It is a variant of [mdquery](mdquery.md): it uses the same command-line syntax, sources, conditions, and joins, and returns only task nodes. Its query output is TMD.
+`tmdq` queries and edits tasks in [TMD documents](SPEC.md). It is a variant of [mdq](mdq.md): it uses the same command-line syntax, sources, conditions, and joins, and returns only task nodes. Its query output is TMD.
 
 ## 1. Scope
 
-- tmdspec provides the `mdquery` and `tmdquery` crates and executables. `tmdquery` builds on `mdquery` and `tmd-core`.
-- `tmdquery` provides task queries, agenda, and basic editing, conversion, export, linting, and undo.
+- tmdspec provides the `mdq` and `tmdq` crates and executables. `tmdq` builds on `mdq` and `tmd-core`.
+- `tmdq` provides task queries, agenda, and basic editing, conversion, export, linting, and undo.
 - TMDCheck depends on these crates. Its `tmd` command adds `trends`, `stats`, `tags`, `assignees`, and `print`.
-- The syntax in this document replaces the previous `<filters> <command> <arguments>` syntax. The previous filter forms, such as `tmdquery '#work' ls`, are errors in `tmdquery`.
+- The syntax in this document replaces the previous `<filters> <command> <arguments>` syntax. The previous filter forms, such as `tmdq '#work' ls`, are errors in `tmdq`.
 
 ## 2. Command line
 
 ```text
-tmdquery <action> [action arguments] [from <source> ...] [where <condition> ...] [group by <field> ... [having <condition> ...]] [order by <field> ...] [limit <n>] [offset <n>]
+tmdq <action> [action arguments] [from <source> ...] [where <condition> ...] [group by <field> ... [having <condition> ...]] [order by <field> ...] [limit <n>] [offset <n>]
 ```
 
 The query is passed as separate command-line arguments:
 
 ```sh
-tmdquery select title from search_dirs where @user and private and due within 3d
-tmdquery echo from '#project1' where @alice due within 3d
+tmdq select title from search_dirs where @user and private and due within 3d
+tmdq echo from '#project1' where @alice due within 3d
 ```
 
-Only individual arguments with special meaning to the shell need quoting or escaping. See [mdquery](mdquery.md#1-command-line).
+Only individual arguments with special meaning to the shell need quoting or escaping. See [mdq](mdq.md#1-command-line).
 
 In sources, conditions, and the arguments of `tag` and `untag`, `%tag` is equivalent to `'#tag'` and does not need shell quoting:
 
 ```sh
-tmdquery echo from %project1 where %work
-tmdquery tag %urgent from notes.tmd where ^prepare
+tmdq echo from %project1 where %work
+tmdq tag %urgent from notes.tmd where ^prepare
 ```
 
 ## 3. Reading tasks
@@ -41,9 +41,9 @@ tmdquery tag %urgent from notes.tmd where ^prepare
 | `select *` | Same as `echo`. |
 | `select <field>, <field>, ...` | A new TMD task containing the selected fields. |
 | `agenda [days <n>]` | Open tasks that are overdue or due within `n` days. The default is 7 days. |
-| `describe <action> ...` | Estimate the cost of a query or editing action without executing it. See [mdquery Section 10](mdquery.md#10-cost-analysis). |
+| `describe <action> ...` | Estimate the cost of a query or editing action without executing it. See [mdq Section 10](mdq.md#10-cost-analysis). |
 
-`tmdquery` traverses the same AST as `mdquery` and discards every node that is not a task. Each task, including each nested task, is evaluated independently.
+`tmdq` traverses the same AST as `mdq` and discards every node that is not a task. Each task, including each nested task, is evaluated independently.
 
 ### 3.1 TMD output
 
@@ -55,11 +55,11 @@ Given:
 
 | Query | Output |
 | --- | --- |
-| `tmdquery echo` | `- [x] Prepare release #work @alice [ priority:: 1 ] [ due:: 2026-12-30 ] ^prepare` |
-| `tmdquery select \*` | Same as `echo`. |
-| `tmdquery select title, due` | `- [ ] Prepare release #work @alice [ due:: 2026-12-30 ]` |
-| `tmdquery select due, title` | `- [ ] Prepare release #work @alice [ due:: 2026-12-30 ]` |
-| `tmdquery select state, "'hi '", title` | `- [x] hi Prepare release #work @alice` |
+| `tmdq echo` | `- [x] Prepare release #work @alice [ priority:: 1 ] [ due:: 2026-12-30 ] ^prepare` |
+| `tmdq select \*` | Same as `echo`. |
+| `tmdq select title, due` | `- [ ] Prepare release #work @alice [ due:: 2026-12-30 ]` |
+| `tmdq select due, title` | `- [ ] Prepare release #work @alice [ due:: 2026-12-30 ]` |
+| `tmdq select state, "'hi '", title` | `- [x] hi Prepare release #work @alice` |
 
 Projected output follows these rules:
 
@@ -76,25 +76,25 @@ Projected output follows these rules:
 ## 4. Sources
 
 ```sh
-tmdquery echo
-tmdquery echo from search_dirs
-tmdquery echo from '#project1'
-tmdquery echo from notes.tmd, archive
+tmdq echo
+tmdq echo from search_dirs
+tmdq echo from '#project1'
+tmdq echo from notes.tmd, archive
 ```
 
-- Without `from`, or with `from search_dirs`, `tmdquery` searches all TMD documents in the default search directories. Directory searches include `.tmd`, `.md`, and `.markdown` files, because TMD content may be stored in Markdown files.
+- Without `from`, or with `from search_dirs`, `tmdq` searches all TMD documents in the default search directories. Directory searches include `.tmd`, `.md`, and `.markdown` files, because TMD content may be stored in Markdown files.
 - `from '#project1'` finds documents containing `#project1`. Each tagged heading, task, or other node starts a search scope that includes that node and all its descendants.
 - A file or directory path restricts the search to that path.
 
-Joins and aliases follow [mdquery Section 6](mdquery.md#6-joins-and-aliases). Each joined source contains only tasks:
+Joins and aliases follow [mdq Section 6](mdq.md#6-joins-and-aliases). Each joined source contains only tasks:
 
 ```sh
-tmdquery select title a, title b from team.tmd a left join archive.tmd b on id a == id b
+tmdq select title a, title b from team.tmd a left join archive.tmd b on id a == id b
 ```
 
 ## 5. Fields and conditions
 
-`tmdquery` supports all node predicates and fields defined by `mdquery`, plus the following task fields.
+`tmdq` supports all node predicates and fields defined by `mdq`, plus the following task fields.
 
 | Field | Value |
 | --- | --- |
@@ -124,21 +124,21 @@ Additional predicates:
 `cancelled` is both a lifecycle date field and a state predicate. Used alone, it tests the cancelled state. Followed by a comparison operator, it refers to the cancellation date.
 
 ```sh
-tmdquery select title, due where @alice private due within 3d
-tmdquery echo where '(' '#work' or '#home' ')' not done
-tmdquery select title, priority where h1_index '>' 3
-tmdquery echo where priority '<=' 2 due == tomorrow
+tmdq select title, due where @alice private due within 3d
+tmdq echo where '(' '#work' or '#home' ')' not done
+tmdq select title, priority where h1_index '>' 3
+tmdq echo where priority '<=' 2 due == tomorrow
 ```
 
 More examples:
 
 ```sh
-tmdquery select rank priority, ellipsis 30 title, priority where open order by priority
-tmdquery select title, parent where parent is not null
-tmdquery select title, default "'Unassigned'" assignee where assignee is null
-tmdquery select distinct assignee where open
-tmdquery select assignee, total where open group by assignee having total '>=' 2 order by total desc
-tmdquery select title where priority in 1, 2 and title starts Review
+tmdq select rank priority, ellipsis 30 title, priority where open order by priority
+tmdq select title, parent where parent is not null
+tmdq select title, default "'Unassigned'" assignee where assignee is null
+tmdq select distinct assignee where open
+tmdq select assignee, total where open group by assignee having total '>=' 2 order by total desc
+tmdq select title where priority in 1, 2 and title starts Review
 ```
 
 `due within 3d` matches due dates from today through the third following day, inclusive. A task without a due date does not match.
@@ -166,11 +166,11 @@ Editing actions use the same `<action> [arguments] [from ...] [where ...]` struc
 | `edit` | Open selected tasks in an editor. |
 
 ```sh
-tmdquery check from notes.tmd where ^prepare
-tmdquery set priority=1 due=tomorrow from notes.tmd where ^prepare
-tmdquery add 'Write tests' from notes.tmd where ^prepare
-tmdquery --multiple remove from '#project1' where cancelled
-tmdquery undo
+tmdq check from notes.tmd where ^prepare
+tmdq set priority=1 due=tomorrow from notes.tmd where ^prepare
+tmdq add 'Write tests' from notes.tmd where ^prepare
+tmdq --multiple remove from '#project1' where cancelled
+tmdq undo
 ```
 
 - An editing action that targets existing tasks MUST have a `where` condition or a restricted `from` source, unless `--multiple` is given.
@@ -180,7 +180,7 @@ tmdquery undo
 - `add` without a `where` condition adds the task to the selected document, or under the heading or task selected by a tag source.
 - `--dry-run` shows proposed changes without writing documents.
 - Editing actions do not accept joins.
-- The engine determines all targets before writing. Each successful edit can be reversed with `tmdquery undo`.
+- The engine determines all targets before writing. Each successful edit can be reversed with `tmdq undo`.
 
 ## 7. Other actions
 
@@ -201,7 +201,7 @@ tmdquery undo
 
 ## 8. Options and errors
 
-`tmdquery` accepts the options of `mdquery` and the following:
+`tmdq` accepts the options of `mdq` and the following:
 
 | Option | Meaning |
 | --- | --- |

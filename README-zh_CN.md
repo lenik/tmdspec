@@ -63,14 +63,14 @@ cat tasks.tmd | tmdspec lint --stdin
 ## Rust SDK 和文件工具
 
 - [tmd-core](crates/tmd-core/README.md) 是用于读取、查询、编辑和渲染 TMD 文档的 Rust SDK。
-- [mdquery](doc/mdquery.md) 用于查询 Markdown 文档的抽象语法树。
-- [tmdquery](crates/tmdquery/README-zh_CN.md) 是提供基本读取、搜索、编辑、转换、导出和检查功能的命令行工具。
+- [mdq](doc/mdq.md) 用于查询 Markdown 文档的抽象语法树。
+- [tmdq](crates/tmdq/README-zh_CN.md) 是提供基本读取、搜索、编辑、转换、导出和检查功能的命令行工具。
 
 ```sh
 cargo build --release --workspace
 cargo test --workspace
-cargo install --path crates/mdquery
-cargo install --path crates/tmdquery
+cargo install --path crates/mdq
+cargo install --path crates/tmdq
 ```
 
 TMDCheck 依赖这些 crate，其 `tmd` 命令增加了统计、趋势和打印功能。
@@ -84,7 +84,7 @@ cargo build --workspace
 npm run playground
 ```
 
-打开 `http://127.0.0.1:4173/`，即可在浏览器中编辑演示文档并运行 mdquery 和 tmdquery 查询。参见[查询演练场指南](playground/README.md)。演练场使用 [tmd-webview](packages/tmd-webview/README.md) 渲染文档，TMDCheck 也使用这个可扩展的渲染器。
+打开 `http://127.0.0.1:4173/`，即可在浏览器中编辑演示文档并运行 mdq 和 tmdq 查询。参见[查询演练场指南](playground/README.md)。演练场使用 [tmd-webview](packages/tmd-webview/README.md) 渲染文档，TMDCheck 也使用这个可扩展的渲染器。
 
 ## 编辑器支持
 

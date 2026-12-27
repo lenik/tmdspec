@@ -1,8 +1,8 @@
 // Copyright (C) 2026 Lenik <tmdcheck@bodz.net>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use mdquery::ast;
-use mdquery::query::{self, Engine};
+use mdq::ast;
+use mdq::query::{self, Engine};
 
 const DOC: &str = "# Lists
 
@@ -117,11 +117,11 @@ fn shortens_unicode_text_by_characters() {
         "- abcdefghi…\n- 短文本\n"
     );
     assert_eq!(
-        mdquery::expr::shorten("一二三四五六七八九十十一", 10),
+        mdq::expr::shorten("一二三四五六七八九十十一", 10),
         "一二三四五六七八九…"
     );
     assert_eq!(
-        mdquery::expr::shorten("abc", 0),
+        mdq::expr::shorten("abc", 0),
         "…".chars().take(0).collect::<String>()
     );
 }

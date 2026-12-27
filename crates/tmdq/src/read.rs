@@ -224,7 +224,7 @@ pub fn tree(ctx: &Context, sels: &[Selection]) -> Result<i32> {
         // Derive heading states before limiting depth, using the tasks in this tree.
         let states = tree_states(d, &visible);
         tree_map.heading_children.clear();
-        if mdquery::preview::enabled() {
+        if mdq::preview::enabled() {
             for &i in &visible {
                 let n = &d.nodes[i];
                 if n.kind == NodeKind::Heading {
@@ -280,7 +280,7 @@ pub fn tree(ctx: &Context, sels: &[Selection]) -> Result<i32> {
     if a.has("--json") {
         json(&json_docs)?;
     } else {
-        mdquery::preview::save(&tree_map.entries)?;
+        mdq::preview::save(&tree_map.entries)?;
     }
     Ok(0)
 }
@@ -346,7 +346,7 @@ fn render_tree(
     } else {
         String::new()
     };
-    if mdquery::preview::enabled() {
+    if mdq::preview::enabled() {
         if n.kind == NodeKind::Heading {
             let children = map.heading_children.get(&i).cloned().unwrap_or_default();
             map.entries.push(json!({

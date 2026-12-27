@@ -11,27 +11,27 @@ import { diffLines, splitQuery } from "../playground/shared.js";
 
 let available = true;
 try {
-  findBinary("mdquery");
-  findBinary("tmdquery");
+  findBinary("mdq");
+  findBinary("tmdq");
 } catch {
   available = false;
 }
-const options = { skip: available ? false : "mdquery and tmdquery are not built" };
+const options = { skip: available ? false : "mdq and tmdq are not built" };
 
 test("playground splits query literals and action arguments", () => {
   assert.deepEqual(
-    splitQuery("mdquery select 'hello, ', this from %work where level == 2", "mdquery"),
+    splitQuery("mdq select 'hello, ', this from %work where level == 2", "mdq"),
     ["select", "'hello, ',", "this", "from", "%work", "where", "level", "==", "2"],
   );
   assert.deepEqual(
-    splitQuery(`select "'hello'", text`, "mdquery"),
+    splitQuery(`select "'hello'", text`, "mdq"),
     ["select", "'hello',", "text"],
   );
   assert.deepEqual(
-    splitQuery("add 'Write tests' from project.tmd where title == 'Write tests'", "tmdquery"),
+    splitQuery("add 'Write tests' from project.tmd where title == 'Write tests'", "tmdq"),
     ["add", "Write tests", "from", "project.tmd", "where", "title", "==", "'Write tests'"],
   );
-  assert.throws(() => splitQuery("select 'unfinished", "mdquery"), /Unterminated/);
+  assert.throws(() => splitQuery("select 'unfinished", "mdq"), /Unterminated/);
 });
 
 test("playground computes line differences", () => {
@@ -61,20 +61,20 @@ test("playground requires confirmation for the same expensive query", options, a
   const content = Array.from({ length: 230 }, (_, i) => `Paragraph ${i}\n`).join("\n");
   const documents = [{ name: "large.md", content }];
   const query = "select line(a), line(b) from large.md a join large.md b limit 2";
-  const blocked = await evaluate({ engine: "mdquery", query, documents });
+  const blocked = await evaluate({ engine: "mdq", query, documents });
   assert.equal(blocked.status, "blocked");
   assert.equal(blocked.output, undefined);
 
-  const described = await evaluate({ engine: "mdquery", query: "describe " + query, documents });
+  const described = await evaluate({ engine: "mdq", query: "describe " + query, documents });
   assert.equal(described.status, "plan");
   assert.equal(described.plan.expensive, true);
 
-  const confirmed = await evaluate({ engine: "mdquery", query, documents, confirmation: blocked.confirmation });
+  const confirmed = await evaluate({ engine: "mdq", query, documents, confirmation: blocked.confirmation });
   assert.equal(confirmed.status, "result");
   assert.equal(confirmed.output.trim().split("\n").length, 2);
 
   const changed = await evaluate({
-    engine: "mdquery", query: query.replace("limit 2", "limit 3"),
+    engine: "mdq", query: query.replace("limit 2", "limit 3"),
     documents, confirmation: blocked.confirmation,
   });
   assert.equal(changed.status, "blocked");
@@ -86,18 +86,18 @@ test("playground previews modifications and restricts file access", options, asy
     const outside = path.join(base, "outside.tmd");
     fs.writeFileSync(outside, "- [ ] Outside\n");
     const documents = [{ name: "a.tmd", content: "- [ ] First ^first\n" }];
-    const diff = await evaluate({ engine: "tmdquery", query: "check from a.tmd where ^first", documents });
+    const diff = await evaluate({ engine: "tmdq", query: "check from a.tmd where ^first", documents });
     assert.equal(diff.status, "diff");
     assert.match(diff.changes[0].after, /- \[x\] First/);
     assert.equal(documents[0].content, "- [ ] First ^first\n");
 
     for (const [engine, query] of [
-      ["mdquery", `echo from ${outside}`],
-      ["tmdquery", `echo from ${outside}`],
-      ["tmdquery", `copy --to ${outside} from a.tmd where ^first`],
-      ["tmdquery", "check from a.tmd where ^first --index-db other.db"],
-      ["tmdquery", "edit from a.tmd"],
-      ["mdquery", "echo -C /"],
+      ["mdq", `echo from ${outside}`],
+      ["tmdq", `echo from ${outside}`],
+      ["tmdq", `copy --to ${outside} from a.tmd where ^first`],
+      ["tmdq", "check from a.tmd where ^first --index-db other.db"],
+      ["tmdq", "edit from a.tmd"],
+      ["mdq", "echo -C /"],
     ]) {
       let r;
       try {
@@ -125,7 +125,7 @@ test("playground server serves the application and rejects foreign requests", op
     assert.ok(demo.templates.length > 0);
 
     const body = JSON.stringify({
-      engine: "mdquery",
+      engine: "mdq",
       query: "select text where header",
       documents: [{ name: "a.md", content: "# Hello\n" }],
     });
@@ -158,12 +158,12 @@ test("playground maps preview tasks to their source documents", options, async (
     { name: "b.tmd", content: "- [ ] Same\n- [ ] Other\n" },
   ];
   const cases = [
-    ["tmdquery", "echo from search_dirs"],
-    ["tmdquery", "select title, state from search_dirs order by title"],
-    ["tmdquery", "tree from search_dirs"],
-    ["tmdquery", "tree --depth 1 from search_dirs"],
-    ["tmdquery", "select title a, state b from a.tmd a join b.tmd b on title a == title b"],
-    ["mdquery", "echo from search_dirs where tasks"],
+    ["tmdq", "echo from search_dirs"],
+    ["tmdq", "select title, state from search_dirs order by title"],
+    ["tmdq", "tree from search_dirs"],
+    ["tmdq", "tree --depth 1 from search_dirs"],
+    ["tmdq", "select title a, state b from a.tmd a join b.tmd b on title a == title b"],
+    ["mdq", "echo from search_dirs where tasks"],
   ];
   for (const [engine, query] of cases) {
     const r = await evaluate({ engine, query, documents });
@@ -185,10 +185,10 @@ test("playground maps preview tasks to their source documents", options, async (
       }
     }
   }
-  const tree = await evaluate({ engine: "tmdquery", query: "tree --depth 1 from a.tmd", documents });
+  const tree = await evaluate({ engine: "tmdq", query: "tree --depth 1 from a.tmd", documents });
   assert.deepEqual(tree.taskMap[0].children, [3, 4, 7]);
   const grouped = await evaluate({
-    engine: "tmdquery", query: "select title, total from search_dirs group by title", documents,
+    engine: "tmdq", query: "select title, total from search_dirs group by title", documents,
   });
   assert.equal(grouped.status, "result");
   assert.deepEqual(grouped.taskMap, []);

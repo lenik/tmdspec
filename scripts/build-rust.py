@@ -32,7 +32,7 @@ def main():
 
     output = Path(sys.argv[4])
     buildtype = sys.argv[5]
-    crate = sys.argv[7] if len(sys.argv) > 7 else "tmdquery"
+    crate = sys.argv[7] if len(sys.argv) > 7 else "tmdq"
     command = [
         cargo, "build", "--locked", "--manifest-path", str(manifest),
         "--target-dir", str(target), "-p", crate, "--bin", crate,

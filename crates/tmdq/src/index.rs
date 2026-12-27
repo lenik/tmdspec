@@ -263,7 +263,7 @@ impl Scope {
     /// current directory first, then to the configured search paths.
     pub fn resolve(&self, value: &str) -> Result<PathBuf> {
         let p = expand(value);
-        mdquery::files::check_playground_path(&self.cwd.join(&p))?;
+        mdq::files::check_playground_path(&self.cwd.join(&p))?;
         let direct = normalize(&p, &self.cwd);
         if direct.exists() {
             return Ok(direct);

@@ -50,7 +50,7 @@ function executable(file) {
 }
 
 export function findBinary(name) {
-  const override = process.env[name === "mdquery" ? "TMDSPEC_MDQUERY" : "TMDSPEC_TMDQUERY"];
+  const override = process.env[name === "mdq" ? "TMDSPEC_MDQUERY" : "TMDSPEC_TMDQUERY"];
   if (override) {
     if (!executable(override)) throw new Error(`${override}: executable not found`);
     return path.resolve(override);
@@ -212,7 +212,7 @@ async function render(source) {
 }
 
 function normalizeArgs(engine, query) {
-  if (engine !== "mdquery" && engine !== "tmdquery") throw new HttpError(400, "Unknown query language.");
+  if (engine !== "mdq" && engine !== "tmdq") throw new HttpError(400, "Unknown query language.");
   if (typeof query !== "string") throw new HttpError(400, "The query must be text.");
   if (query.length > 20000) throw new HttpError(400, "The query is too long.");
   let args;
@@ -231,9 +231,9 @@ function validateArgs(engine, args) {
   const inner = describe ? args.slice(1) : args;
   const action = inner[0];
   if (!action) throw new HttpError(400, "describe requires an action.");
-  if (engine === "mdquery") {
+  if (engine === "mdq") {
     if (!["echo", "select"].includes(action)) {
-      throw new HttpError(400, "The playground supports echo, select, and describe for mdquery.");
+      throw new HttpError(400, "The playground supports echo, select, and describe for mdq.");
     }
     for (const a of inner) {
       if (a.startsWith("--") || a === "-C" || a === "-h") {
@@ -271,7 +271,7 @@ export async function evaluate(body, signal) {
 
   // Move leading --multiple or other simple flags after the query.
   const leading = [];
-  while (engine === "tmdquery" && args.length && ["--multiple", "--quiet", "--json", "--dry-run"].includes(args[0])) {
+  while (engine === "tmdq" && args.length && ["--multiple", "--quiet", "--json", "--dry-run"].includes(args[0])) {
     leading.push(args[0]);
     args = args.slice(1);
   }
@@ -318,7 +318,7 @@ export async function evaluate(body, signal) {
       NO_COLOR: "1",
     });
     const options = { cwd, env, timeout: 5000 };
-    const common = ["-C", cwd, ...(engine === "tmdquery" ? ["--no-index"] : [])];
+    const common = ["-C", cwd, ...(engine === "tmdq" ? ["--no-index"] : [])];
     const clean = (s) => s.split(cwd + path.sep).join("").split(cwd).join(".");
     const run = async (a) => {
       const r = await runProcess(binary, [...a, ...common], options, signal);
@@ -564,7 +564,7 @@ async function main() {
         process.exit(2);
       }
     } else if (args[i] === "--help" || args[i] === "-h") {
-      console.log("Usage: tmd-playground [--port PORT]\n       tmdspec playground [--port PORT]\n\nStart the local mdquery and tmdquery playground. The default port is 4173.");
+      console.log("Usage: tmd-playground [--port PORT]\n       tmdspec playground [--port PORT]\n\nStart the local mdq and tmdq playground. The default port is 4173.");
       return;
     } else if (args[i] === "--version" || args[i] === "-v") {
       console.log(JSON.parse(fs.readFileSync(path.join(here, "package.json"), "utf8")).version);
@@ -575,8 +575,8 @@ async function main() {
     }
   }
   try {
-    findBinary("mdquery");
-    findBinary("tmdquery");
+    findBinary("mdq");
+    findBinary("tmdq");
     for (const name of ["tmd-webview", "vibe-themes"]) {
       if (!packageDir(name)) {
         throw new Error(`${name} is not installed. Run npm install --registry=https://registry.npmmirror.com in ${here}`);

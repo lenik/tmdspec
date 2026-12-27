@@ -1,6 +1,6 @@
 # Query playground
 
-The playground is a local web application for trying [mdquery](../doc/mdquery.md) and [tmdquery](../doc/tmdquery.md).
+The playground is a local web application for trying [mdq](../doc/mdq.md) and [tmdq](../doc/tmdq.md).
 
 The playground is the Node.js package `tmd-playground`. From the repository root:
 
@@ -13,7 +13,7 @@ npm run playground
 
 You can also run `npm start` in this directory or use the `tmd-playground` executable. Open the address printed by the server, by default `http://127.0.0.1:4173/`. Use `tmd-playground --port 8080` or `tmdspec playground --port 8080` to choose another port. The server listens only on the local computer.
 
-The playground starts with tmdquery. Drag the dividers between the editors and results, or between the document and query, to resize the panels. The dividers also respond to the arrow keys; double-click a divider to restore its default position.
+The playground starts with tmdq. Drag the dividers between the editors and results, or between the document and query, to resize the panels. The dividers also respond to the arrow keys; double-click a divider to restore its default position.
 
 TMD results open in the preview by default. Click a task's checkbox to toggle its state, or right-click a task to change its state or priority, change its privacy, copy it, delete it, or show it in the source document. These changes update the document editor and the result's source view. Changing a heading in a task tree changes the tasks displayed under that heading and preserves the original heading.
 
@@ -23,7 +23,7 @@ The web interface is written in React and TypeScript in [src](src). Run `npm run
 
 Run the package tests with `npm test` in this directory.
 
-The playground requires the `mdquery` and `tmdquery` executables. It looks in the Cargo target directories and then in `PATH`. Set `TMDSPEC_MDQUERY` and `TMDSPEC_TMDQUERY` to use specific executables.
+The playground requires the `mdq` and `tmdq` executables. It looks in the Cargo target directories and then in `PATH`. Set `TMDSPEC_MDQUERY` and `TMDSPEC_TMDQUERY` to use specific executables.
 
 - [demo](demo) contains Markdown and TMD documents. Dates in the TMD demo documents are shifted to the current date when the page loads.
 - [templates.json](templates.json) contains basic and complex example queries for both languages. The additional documents `catalog.md`, `release.tmd`, and `operations.tmd` are selected automatically when you choose an example that uses them.

@@ -1191,7 +1191,7 @@ fn validate_grouping(q: &Query) -> Result<()> {
 fn check_md_conditions(q: &Query) -> Result<()> {
     fn check(c: &Cond) -> Result<()> {
         match c {
-            Cond::Id(_) => Err("task identifiers are only available in tmdquery".into()),
+            Cond::Id(_) => Err("task identifiers are only available in tmdq".into()),
             Cond::And(a, b) | Cond::Or(a, b) => {
                 check(a)?;
                 check(b)
@@ -1245,7 +1245,7 @@ impl Engine {
                     limit,
                     separator,
                 } => {
-                    // tmdquery returns tasks only, so a parent task represents
+                    // tmdq returns tasks only, so a parent task represents
                     // the list of its direct subtasks when reducing the node.
                     if q.tmd && expr::decode(&target).is_none() {
                         let (slot, base) = resolve_name(q, &target);

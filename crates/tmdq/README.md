@@ -1,19 +1,19 @@
-# tmdquery command-line utility
+# tmdq command-line utility
 
-`tmdquery` queries, edits, converts, exports, and lints TMD documents using the [Rust SDK](../tmd-core/README.md), and provides an agenda of upcoming tasks.
+`tmdq` queries, edits, converts, exports, and lints TMD documents using the [Rust SDK](../tmd-core/README.md), and provides an agenda of upcoming tasks.
 
 ```text
-tmdquery <action> [action arguments] [from <source> ...] [where <condition> ...] [order by <field> ...] [limit <n>]
+tmdq <action> [action arguments] [from <source> ...] [where <condition> ...] [order by <field> ...] [limit <n>]
 ```
 
-The [tmdquery specification](../../doc/tmdquery.md) defines the complete syntax. `tmdquery` is a variant of [mdquery](../../doc/mdquery.md), which queries all Markdown AST nodes.
+The [tmdq specification](../../doc/tmdq.md) defines the complete syntax. `tmdq` is a variant of [mdq](../../doc/mdq.md), which queries all Markdown AST nodes.
 
 ```bash
-cargo build --release -p tmdquery
-cargo install --path crates/tmdquery
+cargo build --release -p tmdq
+cargo install --path crates/tmdq
 ```
 
-Meson builds and installs `mdquery` and `tmdquery` when configured with `-Dtmdquery=true`.
+Meson builds and installs `mdq` and `tmdq` when configured with `-Dtmdq=true`.
 
 ## Queries
 
@@ -53,23 +53,23 @@ Conditions include `'#work'`, `@alice`, `^launch-task`, `open`, `done`, `private
 | `undo` | Undo the most recent CLI edit |
 | `completion`, `help` | Print completion scripts for bash, zsh, or fish, or show help |
 
-Run `tmdquery help <action>` for the options of an action.
+Run `tmdq help <action>` for the options of an action.
 
 ## Examples
 
 ```bash
-tmdquery echo
-tmdquery select title, due where @alice and private and due within 3d
-tmdquery select state, "'Task: '", title from '#project1' where done
-tmdquery agenda days 7
+tmdq echo
+tmdq select title, due where @alice and private and due within 3d
+tmdq select state, "'Task: '", title from '#project1' where done
+tmdq agenda days 7
 
-tmdquery check from ./project1.tmd where ^launch-task
-tmdquery --multiple check cancelled from '#project1' where open
-tmdquery add "new task" --due tomorrow from ./doc1.tmd
+tmdq check from ./project1.tmd where ^launch-task
+tmdq --multiple check cancelled from '#project1' where open
+tmdq add "new task" --due tomorrow from ./doc1.tmd
 
-tmdquery --dry-run remove from ./doc1.tmd where ^launch-task
-tmdquery move --to ./other.tmd from ./doc1.tmd where ^launch-task
-tmdquery undo
+tmdq --dry-run remove from ./doc1.tmd where ^launch-task
+tmdq move --to ./other.tmd from ./doc1.tmd where ^launch-task
+tmdq undo
 ```
 
 Adding a task to a document inserts a root task after the document's last task. Adding a task with a `where` condition creates a subtask under the selected task.
@@ -78,10 +78,10 @@ An editing command fails when more than one target matches. Use `--multiple` to 
 
 ## Search paths and index
 
-`tmdquery` combines the current project directory, the default search directories, the directories in `TMDPATH`, and any directories added with `--path DIR`. If none of these is available, it searches the current directory.
+`tmdq` combines the current project directory, the default search directories, the directories in `TMDPATH`, and any directories added with `--path DIR`. If none of these is available, it searches the current directory.
 
 Set default search directories under **Preferences → General**, or write one directory per line to `~/.config/tmdcheck/search.dirs` (or `$XDG_CONFIG_HOME/tmdcheck/search.dirs`). Paths may begin with `~/`. Blank lines and lines beginning with `#` are ignored. `TMDPATH` is a list of directories separated by colons on Linux and macOS. A project is detected from `.tmdcheck` or `.git`; `-C DIR` selects a project directory explicitly.
 
 The SQLite index defaults to `~/.cache/tmdcheck/index-<hash>.db`, or the corresponding directory under `XDG_CACHE_HOME`. The hash identifies the normalized current directory, project directory, and search paths, independent of their order. Override the location with `--index-db DB` or `TMD_INDEX_DB`.
 
-Every command synchronizes the index automatically. Directory modification times determine whether a directory must be listed again, and file metadata determines whether a document must be read again. `tmdquery index --status` shows the result of the synchronization, and `tmdquery index --rebuild` rebuilds the index.
+Every command synchronizes the index automatically. Directory modification times determine whether a directory must be listed again, and file metadata determines whether a document must be read again. `tmdq index --status` shows the result of the synchronization, and `tmdq index --rebuild` rebuilds the index.

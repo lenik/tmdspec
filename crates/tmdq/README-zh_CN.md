@@ -1,19 +1,19 @@
-# tmdquery 命令行工具
+# tmdq 命令行工具
 
-`tmdquery` 使用 [Rust SDK](../tmd-core/README.md) 查询、编辑、转换、导出和检查 TMD 文档，并提供日程查询。
+`tmdq` 使用 [Rust SDK](../tmd-core/README.md) 查询、编辑、转换、导出和检查 TMD 文档，并提供日程查询。
 
 ```text
-tmdquery <action> [action arguments] [from <source> ...] [where <condition> ...] [order by <field> ...] [limit <n>]
+tmdq <action> [action arguments] [from <source> ...] [where <condition> ...] [order by <field> ...] [limit <n>]
 ```
 
-完整语法见 [tmdquery 规范](../../doc/tmdquery.md)。`tmdquery` 是 [mdquery](../../doc/mdquery.md) 的变体，后者可以查询所有 Markdown 抽象语法树节点。
+完整语法见 [tmdq 规范](../../doc/tmdq.md)。`tmdq` 是 [mdq](../../doc/mdq.md) 的变体，后者可以查询所有 Markdown 抽象语法树节点。
 
 ```bash
-cargo build --release -p tmdquery
-cargo install --path crates/tmdquery
+cargo build --release -p tmdq
+cargo install --path crates/tmdq
 ```
 
-使用 `-Dtmdquery=true` 配置 Meson 时，会构建并安装 `mdquery` 和 `tmdquery`。
+使用 `-Dtmdq=true` 配置 Meson 时，会构建并安装 `mdq` 和 `tmdq`。
 
 ## 查询
 
@@ -53,23 +53,23 @@ cargo install --path crates/tmdquery
 | `undo` | 撤销最近一次命令行编辑 |
 | `completion`、`help` | 输出 bash、zsh 或 fish 的补全脚本，或显示帮助 |
 
-运行 `tmdquery help <action>` 可查看某个操作的选项。
+运行 `tmdq help <action>` 可查看某个操作的选项。
 
 ## 示例
 
 ```bash
-tmdquery echo
-tmdquery select title, due where @alice and private and due within 3d
-tmdquery select state, "'Task: '", title from '#project1' where done
-tmdquery agenda days 7
+tmdq echo
+tmdq select title, due where @alice and private and due within 3d
+tmdq select state, "'Task: '", title from '#project1' where done
+tmdq agenda days 7
 
-tmdquery check from ./project1.tmd where ^launch-task
-tmdquery --multiple check cancelled from '#project1' where open
-tmdquery add "new task" --due tomorrow from ./doc1.tmd
+tmdq check from ./project1.tmd where ^launch-task
+tmdq --multiple check cancelled from '#project1' where open
+tmdq add "new task" --due tomorrow from ./doc1.tmd
 
-tmdquery --dry-run remove from ./doc1.tmd where ^launch-task
-tmdquery move --to ./other.tmd from ./doc1.tmd where ^launch-task
-tmdquery undo
+tmdq --dry-run remove from ./doc1.tmd where ^launch-task
+tmdq move --to ./other.tmd from ./doc1.tmd where ^launch-task
+tmdq undo
 ```
 
 向文档添加任务时，新的根任务会插入到文档最后一个任务之后。使用 `where` 条件添加任务时，会在所选任务下创建子任务。
@@ -78,10 +78,10 @@ tmdquery undo
 
 ## 搜索路径与索引
 
-`tmdquery` 会合并搜索当前项目目录、默认搜索目录、`TMDPATH` 中的目录以及通过 `--path DIR` 添加的目录。如果这些目录都不存在，则搜索当前目录。
+`tmdq` 会合并搜索当前项目目录、默认搜索目录、`TMDPATH` 中的目录以及通过 `--path DIR` 添加的目录。如果这些目录都不存在，则搜索当前目录。
 
 可在 **首选项 → 常规** 中设置默认搜索目录，也可以直接将这些目录写入 `~/.config/tmdcheck/search.dirs`（或 `$XDG_CONFIG_HOME/tmdcheck/search.dirs`），每行一个目录。路径可以以 `~/` 开头。空行和以 `#` 开头的行会被忽略。在 Linux 和 macOS 上，`TMDPATH` 是以冒号分隔的目录列表。项目目录通过 `.tmdcheck` 或 `.git` 识别；`-C DIR` 可明确指定项目目录。
 
 SQLite 索引默认位于 `~/.cache/tmdcheck/index-<hash>.db`；如果设置了 `XDG_CACHE_HOME`，则位于其下的对应目录。哈希值由规范化后的当前目录、项目目录和搜索路径计算得出，与这些路径的顺序无关。可使用 `--index-db DB` 或 `TMD_INDEX_DB` 指定其他位置。
 
-每个命令都会自动同步索引。目录的修改时间决定是否需要重新列出该目录，文件元数据决定是否需要重新读取文档。`tmdquery index --status` 显示同步结果，`tmdquery index --rebuild` 重建索引。
+每个命令都会自动同步索引。目录的修改时间决定是否需要重新列出该目录，文件元数据决定是否需要重新读取文档。`tmdq index --status` 显示同步结果，`tmdq index --rebuild` 重建索引。

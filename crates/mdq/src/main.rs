@@ -1,12 +1,12 @@
 // Copyright (C) 2026 Lenik <tmdcheck@bodz.net>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use mdquery::files::{Loader, Options};
-use mdquery::query::{self, Engine};
+use mdq::files::{Loader, Options};
+use mdq::query::{self, Engine};
 use std::io::Write;
 
 const HELP: &str = "\
-Usage: mdquery <action> [from <source> ...] [where <condition> ...] [group by <field> ... [having <condition> ...]] [order by <field> ...] [limit <n>] [offset <n>]
+Usage: mdq <action> [from <source> ...] [where <condition> ...] [group by <field> ... [having <condition> ...]] [order by <field> ...] [limit <n>] [offset <n>]
 
 Actions:
   echo                         Copy matching Markdown nodes
@@ -47,7 +47,7 @@ Options:
   --version                    Show version
 
 Example:
-  mdquery select text from notes.md where header level == 2
+  mdq select text from notes.md where header level == 2
 ";
 
 fn main() {
@@ -56,7 +56,7 @@ fn main() {
     let mut json_output = false;
     let mut iter = std::env::args_os().skip(1);
     let fail = |code: i32, e: String| -> ! {
-        eprintln!("mdquery: {e}");
+        eprintln!("mdq: {e}");
         std::process::exit(code);
     };
     while let Some(a) = iter.next() {
@@ -69,7 +69,7 @@ fn main() {
                 return;
             }
             "--version" | "-V" => {
-                println!("mdquery {}", env!("CARGO_PKG_VERSION"));
+                println!("mdq {}", env!("CARGO_PKG_VERSION"));
                 return;
             }
             "--hidden" => options.hidden = true,
@@ -124,13 +124,13 @@ fn main() {
         if json_output {
             serde_json::to_string_pretty(&plan).unwrap() + "\n"
         } else {
-            mdquery::cost::render(&plan)
+            mdq::cost::render(&plan)
         }
     } else {
         let rows = engine
             .execute(&q, |s| loader.load(s))
             .unwrap_or_else(|e| fail(1, e));
-        mdquery::preview::render(&engine, &q, &rows).unwrap_or_else(|e| fail(1, e))
+        mdq::preview::render(&engine, &q, &rows).unwrap_or_else(|e| fail(1, e))
     };
     if let Err(e) = std::io::stdout().write_all(output.as_bytes()) {
         if e.kind() != std::io::ErrorKind::BrokenPipe {

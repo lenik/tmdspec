@@ -28,10 +28,10 @@ This guide contains *italic text*, **bold text**, <u>underlined text</u>, and ~~
 
 > Keep each document focused on one subject.
 
-Use `mdquery` to search Markdown nodes.
+Use `mdq` to search Markdown nodes.
 
 ```sh
-mdquery select text from guide.md where header
+mdq select text from guide.md where header
 ```
 
 ---

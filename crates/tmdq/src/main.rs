@@ -22,10 +22,10 @@ fn main() {
         match arg.into_string() {
             Ok(s) => args.push(s),
             Err(_) => {
-                eprintln!("tmdquery: arguments must be valid UTF-8");
+                eprintln!("tmdq: arguments must be valid UTF-8");
                 std::process::exit(2);
             }
         }
     }
-    std::process::exit(tmdquery::main(args));
+    std::process::exit(tmdq::main(args));
 }

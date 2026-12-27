@@ -1,7 +1,7 @@
 {
   "name": "tmd-playground",
-  "version": "1.4.0",
-  "description": "Interactive web playground for mdquery and tmdquery",
+  "version": "1.5.0",
+  "description": "Interactive web playground for mdq and tmdq",
   "license": "AGPL-3.0-or-later",
   "type": "module",
   "main": "./server.mjs",
