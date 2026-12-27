@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<!-- Copyright (C) 2026 Lenik <tmdcheck@bodz.net> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tmdspec — Todo Markdown</title>
+<meta name="description" content="tmdspec TMD（Todo Markdown） 在 Markdown 的基础上增加了任务、元数据和日程。tmdspec 提供用于读取、查询、编辑和渲染此类文档的规范、程序库和工具。 可读、可查询的文档 规范 文档 说明 TMD 规范 任务、元数据、日程和文档结构 Markdown 规范 TMD 所基于的 Markdown 语法 mdq 规范 查询 Ma">
+<link rel="canonical" href="https://lenik.github.io/tmdspec/zh-cn/">
+<link rel="alternate" hreflang="en" href="https://lenik.github.io/tmdspec/">
+<link rel="alternate" hreflang="zh-CN" href="https://lenik.github.io/tmdspec/zh-cn/">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/base.css">
+<link rel="stylesheet" href="../assets/switcher.css">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="module" src="../assets/site.js"></script>
+</head>
+<body data-root="../" data-locale="zh-cn">
+<a class="skip" href="#content">跳到正文</a>
+<header class="site-header">
+<a class="brand" href="./"><span class="brand-mark" aria-hidden="true">✓</span>tmdspec</a>
+<nav class="top-nav" aria-label="文档">
+<a href="docs/">文档</a>
+<a href="../playground/">演练场</a>
+<a href="downloads/">下载</a>
+<a href="https://github.com/lenik/tmdspec">GitHub</a>
+</nav>
+<div class="preferences">
+<select id="locale" aria-label="语言">
+<option value="../">English</option>
+<option value="./" selected>简体中文</option>
+</select>
+<div id="theme-switcher"></div>
+</div>
+</header>
+<div class="layout home no-toc">
+<aside class="sidebar">
+<details id="sidebar-menu" open>
+<summary>文档菜单</summary>
+<div class="search">
+<input id="search" type="search" placeholder="搜索文档" aria-label="搜索文档" autocomplete="off">
+<ul id="search-results" hidden></ul>
+</div>
+<nav aria-label="文档菜单"><div class="nav-group"><h2>概览</h2><ul><li><a href="./" aria-current="page">首页</a></li><li><a href="docs/">文档目录</a></li><li><a href="downloads/">下载</a></li><li><a href="license/">许可证</a></li></ul></div>
+<div class="nav-group"><h2>规范</h2><ul><li><a href="spec/tmd/">TMD</a></li><li><a href="spec/markdown/">Markdown</a></li><li><a href="spec/mdq/">mdq</a></li><li><a href="spec/tmdq/">tmdq</a></li></ul></div>
+<div class="nav-group"><h2>指南</h2><ul><li><a href="guide/user/">用户指南</a></li><li><a href="guide/developer/">开发者指南</a></li><li><a href="reference/tmdq/">tmdq 命令参考</a></li><li><a href="reference/desktop/">tmdquery 桌面应用</a></li><li><a href="reference/tmd-core/">tmd-core (Rust)</a></li><li><a href="reference/website/">构建本网站</a></li></ul></div>
+<div class="nav-group"><h2>软件包</h2><ul><li><a href="packages/tmdspec/">tmdspec</a></li><li><a href="packages/tmd-webview/">tmd-webview</a></li><li><a href="packages/tmd-playground/">tmd-playground</a></li><li><a href="packages/tmd-language/">tmd-language</a></li></ul></div>
+<div class="nav-group"><h2>编辑器</h2><ul><li><a href="editors/eclipse/">Eclipse</a></li><li><a href="editors/intellij/">IntelliJ IDEA</a></li><li><a href="editors/vim/">Vim and Neovim</a></li><li><a href="editors/kate/">Kate</a></li></ul></div>
+<div class="nav-group"><h2>API 参考</h2><ul><li><a href="api/">TypeScript API</a></li></ul></div></nav>
+</details>
+</aside>
+<main id="content" tabindex="-1">
+
+<article class="prose">
+<h1 id="tmdspec">tmdspec</h1>
+<p><strong>TMD（Todo Markdown）</strong> 在 Markdown 的基础上增加了任务、元数据和日程。tmdspec 提供用于读取、查询、编辑和渲染此类文档的规范、程序库和工具。</p><div class="actions hero-actions">
+<a class="button primary" href="guide/user/">阅读用户指南</a>
+<a class="button" href="../playground/">打开演练场</a>
+<a class="button" href="https://github.com/lenik/tmdspec">GitHub</a>
+<a class="button" href="downloads/">下载</a>
+</div>
+<h2 id="可读可查询的文档">可读、可查询的文档</h2>
+<pre><code class="language-markdown"># Today
+- [ ] Ship release #work @alice [ priority:: 1 ] [ due:: 2026-12-30 ] ^ship
+  - [x] Write release notes
+  - [ ] Run tests @bob
+</code></pre>
+<pre><code class="language-sh">tmdq echo from today.tmd where open order by priority
+mdq select text from today.tmd where header
+</code></pre>
+<h2 id="规范">规范</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>文档</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="spec/tmd/">TMD 规范</a></td>
+<td>任务、元数据、日程和文档结构</td>
+</tr>
+<tr>
+<td><a href="spec/markdown/">Markdown 规范</a></td>
+<td>TMD 所基于的 Markdown 语法</td>
+</tr>
+<tr>
+<td><a href="spec/mdq/">mdq 规范</a></td>
+<td>查询 Markdown 抽象语法树</td>
+</tr>
+<tr>
+<td><a href="spec/tmdq/">tmdq 规范</a></td>
+<td>查询和编辑任务</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="软件包与集成">软件包与集成</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>软件包</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="packages/tmdspec/">tmdspec</a></td>
+<td>TypeScript 解析器、编辑器、检查工具和 SDK</td>
+</tr>
+<tr>
+<td><a href="packages/tmd-webview/">tmd-webview</a></td>
+<td>适用于浏览器和 Node.js 的可扩展渲染器</td>
+</tr>
+<tr>
+<td><a href="packages/tmd-playground/">tmd-playground</a></td>
+<td>mdq 和 tmdq 交互式演练场</td>
+</tr>
+<tr>
+<td><a href="packages/tmd-language/">tmd-language</a></td>
+<td>Visual Studio Code 扩展</td>
+</tr>
+<tr>
+<td><a href="reference/tmd-core/">tmd-core</a></td>
+<td>Rust SDK</td>
+</tr>
+<tr>
+<td><a href="reference/desktop/">tmdquery</a></td>
+<td>用于运行查询的桌面应用</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="项目">项目</h2>
+<p>在 <a href="https://github.com/lenik/tmdspec">GitHub</a> 上浏览源代码，从<a href="downloads/">下载页面</a>获取二进制文件和软件包，或<a href="https://github.com/lenik/tmdspec/issues">报告问题</a>。</p>
+
+</article>
+<div class="source-links">
+<a href="https://github.com/lenik/tmdspec/blob/master/website/content/home-zh_CN.md">在 GitHub 上查看源代码</a>
+<a href="https://github.com/lenik/tmdspec/edit/master/website/content/home-zh_CN.md">编辑此页面</a></div>
+
+</main>
+
+</div>
+<footer class="site-footer">
+<span>tmdspec 1.4.0 · <a href="../LICENSE.txt">AGPL-3.0-or-later</a></span>
+<nav aria-label="GitHub">
+<a href="https://github.com/lenik/tmdspec">GitHub</a>
+<a href="https://github.com/lenik/tmdspec/releases">发行版本</a>
+<a href="https://github.com/lenik/tmdspec/issues">Issues</a>
+<a href="https://www.npmjs.com/package/tmdspec">npm</a>
+</nav>
+</footer>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<!-- Copyright (C) 2026 Lenik <tmdcheck@bodz.net> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>User guide — tmdspec</title>
+<meta name="description" content="User guide TMD (Todo Markdown) stores tasks in plain-text Markdown documents. This guide explains how to write a task document, query it, edit it, and check it for errors. Try it n">
+<link rel="canonical" href="https://lenik.github.io/tmdspec/guide/user/">
+<link rel="alternate" hreflang="en" href="https://lenik.github.io/tmdspec/guide/user/">
+<link rel="alternate" hreflang="zh-CN" href="https://lenik.github.io/tmdspec/zh-cn/guide/user/">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/base.css">
+<link rel="stylesheet" href="../../assets/switcher.css">
+<link rel="stylesheet" href="../../assets/style.css">
+<script type="module" src="../../assets/site.js"></script>
+</head>
+<body data-root="../../" data-locale="en">
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="../../"><span class="brand-mark" aria-hidden="true">✓</span>tmdspec</a>
+<nav class="top-nav" aria-label="Documentation">
+<a href="../../docs/">Documentation</a>
+<a href="../../playground/">Playground</a>
+<a href="../../downloads/">Downloads</a>
+<a href="https://github.com/lenik/tmdspec">GitHub</a>
+</nav>
+<div class="preferences">
+<select id="locale" aria-label="Language">
+<option value="./" selected>English</option>
+<option value="../../zh-cn/guide/user/">简体中文</option>
+</select>
+<div id="theme-switcher"></div>
+</div>
+</header>
+<div class="layout">
+<aside class="sidebar">
+<details id="sidebar-menu" open>
+<summary>Documentation menu</summary>
+<div class="search">
+<input id="search" type="search" placeholder="Search documentation" aria-label="Search documentation" autocomplete="off">
+<ul id="search-results" hidden></ul>
+</div>
+<nav aria-label="Documentation menu"><div class="nav-group"><h2>Overview</h2><ul><li><a href="../../">Home</a></li><li><a href="../../docs/">Documentation</a></li><li><a href="../../downloads/">Downloads</a></li><li><a href="../../license/">License</a></li></ul></div>
+<div class="nav-group"><h2>Specifications</h2><ul><li><a href="../../spec/tmd/">TMD</a></li><li><a href="../../spec/markdown/">Markdown</a></li><li><a href="../../spec/mdq/">mdq</a></li><li><a href="../../spec/tmdq/">tmdq</a></li></ul></div>
+<div class="nav-group"><h2>Guides</h2><ul><li><a href="./" aria-current="page">User guide</a></li><li><a href="../developer/">Developer guide</a></li><li><a href="../../reference/tmdq/">tmdq command reference</a></li><li><a href="../../reference/desktop/">tmdquery desktop</a></li><li><a href="../../reference/tmd-core/">tmd-core (Rust)</a></li><li><a href="../../reference/website/">Building this website</a></li></ul></div>
+<div class="nav-group"><h2>Packages</h2><ul><li><a href="../../packages/tmdspec/">tmdspec</a></li><li><a href="../../packages/tmd-webview/">tmd-webview</a></li><li><a href="../../packages/tmd-playground/">tmd-playground</a></li><li><a href="../../packages/tmd-language/">tmd-language</a></li></ul></div>
+<div class="nav-group"><h2>Editors</h2><ul><li><a href="../../editors/eclipse/">Eclipse</a></li><li><a href="../../editors/intellij/">IntelliJ IDEA</a></li><li><a href="../../editors/vim/">Vim and Neovim</a></li><li><a href="../../editors/kate/">Kate</a></li></ul></div>
+<div class="nav-group"><h2>API reference</h2><ul><li><a href="../../api/">TypeScript API</a></li></ul></div></nav>
+</details>
+</aside>
+<main id="content" tabindex="-1">
+<details class="mobile-toc"><summary>On this page</summary><ul><li class="toc-2"><a href="#install-the-tools">Install the tools</a></li><li class="toc-2"><a href="#write-a-document">Write a document</a></li><li class="toc-2"><a href="#query-tasks">Query tasks</a></li><li class="toc-2"><a href="#query-markdown">Query Markdown</a></li><li class="toc-2"><a href="#edit-tasks">Edit tasks</a></li><li class="toc-2"><a href="#search-several-directories">Search several directories</a></li><li class="toc-2"><a href="#check-and-export-documents">Check and export documents</a></li><li class="toc-2"><a href="#use-the-desktop-application-and-editors">Use the desktop application and editors</a></li><li class="toc-2"><a href="#private-tasks">Private tasks</a></li></ul></details>
+<article class="prose">
+<h1 id="user-guide">User guide</h1>
+<p>TMD (Todo Markdown) stores tasks in plain-text Markdown documents. This guide explains how to write a task document, query it, edit it, and check it for errors.</p>
+<blockquote>
+<p><strong>Try it now:</strong> open the <a href="../../playground/">online playground</a> to edit sample documents and run queries directly in your browser. Uploaded files are processed locally in the browser.</p>
+</blockquote>
+<h2 id="install-the-tools">Install the tools</h2>
+<p>Download release packages from <a href="https://github.com/lenik/tmdspec/releases">GitHub Releases</a>. To build the command-line tools from source, install Rust 1.85 or later and run:</p>
+<pre><code class="language-sh">git clone https://github.com/lenik/tmdspec.git
+cd tmdspec
+cargo install --path crates/mdq
+cargo install --path crates/tmdq
+</code></pre>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mdq</code></td>
+<td>Query headings, lists, links, and other elements of Markdown documents</td>
+</tr>
+<tr>
+<td><code>tmdq</code></td>
+<td>Query, edit, lint, and export tasks</td>
+</tr>
+<tr>
+<td><code>tmdquery</code></td>
+<td>Run queries and edit results in a desktop application</td>
+</tr>
+<tr>
+<td><code>tmdspec lint</code></td>
+<td>Check TMD documents for syntax errors</td>
+</tr>
+</tbody>
+</table></div>
+<p>The former command-line tools <code>mdquery</code> and <code>tmdquery</code> are now named <code>mdq</code> and <code>tmdq</code>. The <code>tmdquery</code> name now refers to the <a href="../../reference/desktop/">desktop application</a>.</p>
+<h2 id="write-a-document">Write a document</h2>
+<p>Create a UTF-8 file named <code>project.tmd</code>:</p>
+<pre><code class="language-markdown"># Project release #release
+
+## Development
+
+- [ ] Prepare the release @alice #work [ priority:: 1 ] [ due:: 2026-12-30 ] ^prepare
+  - [x] Write the release notes @alice ^notes
+  - [ ] Run the tests @bob #work [ priority:: 2 ] ^tests
+- [ ] Review progress @alice [ repeat:: every mon 10:00 ] ^review
+
+## Notes
+
+The release checklist is in the [project guide](guide.md).
+</code></pre>
+<ul>
+<li><code>[ ]</code> is an open task, <code>[x]</code> is done, <code>[-]</code> is closed, and <code>[/]</code> is cancelled.</li>
+<li>Words beginning with <code>#</code> are tags. Words beginning with <code>@</code> identify assignees.</li>
+<li>Indent subtasks by two spaces under their parent.</li>
+<li>Put metadata after the task text. Priority ranges from 1 (highest) to 5 (lowest).</li>
+<li>A trailing <code>^identifier</code> gives the task a stable identifier that is unique within the document.</li>
+</ul>
+<p>TMD extends Markdown, so you can include paragraphs, tables, links, and code. See the <a href="../../spec/tmd/">TMD specification</a> for all fields and the <a href="../../spec/markdown/">Markdown specification</a> for the underlying syntax.</p>
+<h2 id="query-tasks">Query tasks</h2>
+<pre><code class="language-sh">tmdq echo from project.tmd where open
+tmdq echo from project.tmd where @alice and open order by priority
+tmdq echo from project.tmd where %work limit 5
+tmdq count from project.tmd where done
+tmdq tree from project.tmd
+tmdq agenda days 7
+tmdq grep &quot;release&quot; from project.tmd
+</code></pre>
+<p>Pass each part of a query as a separate argument. Quote or escape characters that your shell interprets, such as <code>*</code>, <code>&lt;</code>, and <code>&gt;</code>. Use <code>%work</code> or <code>'#work'</code> for a tag. In the playground, enter the query without shell quoting.</p>
+<p>Use <code>describe</code> before a query to see its estimated cost:</p>
+<pre><code class="language-sh">tmdq describe echo from project.tmd where open
+</code></pre>
+<p>The complete language is defined in the <a href="../../spec/tmdq/">tmdq specification</a>.</p>
+<h2 id="query-markdown">Query Markdown</h2>
+<pre><code class="language-sh">mdq select text from project.tmd where header
+mdq select text, url from project.tmd where link
+mdq echo from ./docs where header level == 2
+</code></pre>
+<p><code>echo</code> returns the original Markdown of matching nodes. <code>select</code> returns the fields you name. See the <a href="../../spec/mdq/">mdq specification</a>.</p>
+<h2 id="edit-tasks">Edit tasks</h2>
+<p>Preview an edit with <code>--dry-run</code>, then run it again without that option to save the change:</p>
+<pre><code class="language-sh">tmdq --dry-run check from project.tmd where ^tests
+tmdq check from project.tmd where ^tests
+tmdq add &quot;Publish the package&quot; from project.tmd
+tmdq --multiple check from project.tmd where @alice and open
+tmdq undo
+</code></pre>
+<p>An editing command stops if it matches more than one task, unless you specify <code>--multiple</code>. Use <code>tmdq help &lt;action&gt;</code> to list the options for a command. More details are available in the <a href="../../reference/tmdq/">tmdq command reference</a>.</p>
+<h2 id="search-several-directories">Search several directories</h2>
+<pre><code class="language-sh">tmdq -C ~/projects/site echo where open
+tmdq -I ~/notes echo where open
+tmdq paths
+</code></pre>
+<p><code>-C</code> selects the project directory, and <code>-I</code> adds a search directory. You can also set <code>TMDPATH</code> or list default directories in <code>~/.config/tmdcheck/search.dirs</code>. <code>tmdq</code> maintains a SQLite index automatically; add <code>--no-index</code> to run without the persistent index.</p>
+<h2 id="check-and-export-documents">Check and export documents</h2>
+<pre><code class="language-sh">npm link
+tmdspec lint project.tmd
+tmdspec lint --format json .
+tmdq lint from project.tmd
+tmdq export --format html from project.tmd &gt; project.html
+tmdq export --format json from project.tmd &gt; project.json
+</code></pre>
+<p>The <code>tmdspec</code> linter exits with status 0 on success, 1 when it finds errors, and 2 for usage or input/output errors. <code>tmdq</code> can export Markdown, HTML, PDF, JSON, CSV, and iCalendar.</p>
+<h2 id="use-the-desktop-application-and-editors">Use the desktop application and editors</h2>
+<p>Add <code>--gui</code> to a query to display its results in the desktop application:</p>
+<pre><code class="language-sh">tmdq --gui echo from project.tmd where open
+mdq --gui select text from project.tmd where header
+</code></pre>
+<p>For editing documents directly, install support for <a href="../../packages/tmd-language/">Visual Studio Code</a>, <a href="../../editors/eclipse/">Eclipse</a>, <a href="../../editors/intellij/">IntelliJ IDEA</a>, <a href="../../editors/vim/">Vim and Neovim</a>, or <a href="../../editors/kate/">Kate</a>.</p>
+<h2 id="private-tasks">Private tasks</h2>
+<p>TMD supports private and encrypted tasks. Read <a href="../../spec/tmd/#9-private-and-encrypted-tasks">Private and encrypted tasks</a> before storing sensitive information, because private and encrypted tasks provide different kinds of protection.</p>
+
+</article>
+<div class="source-links">
+<a href="https://github.com/lenik/tmdspec/blob/master/website/content/user-guide.md">View source on GitHub</a>
+<a href="https://github.com/lenik/tmdspec/edit/master/website/content/user-guide.md">Edit this page</a></div>
+<nav class="pager" aria-label="Previous / Next">
+<a href="../../spec/tmdq/"><span>Previous</span>tmdq</a>
+<a class="next" href="../developer/"><span>Next</span>Developer guide</a>
+</nav>
+</main>
+<aside class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="toc-2"><a href="#install-the-tools">Install the tools</a></li><li class="toc-2"><a href="#write-a-document">Write a document</a></li><li class="toc-2"><a href="#query-tasks">Query tasks</a></li><li class="toc-2"><a href="#query-markdown">Query Markdown</a></li><li class="toc-2"><a href="#edit-tasks">Edit tasks</a></li><li class="toc-2"><a href="#search-several-directories">Search several directories</a></li><li class="toc-2"><a href="#check-and-export-documents">Check and export documents</a></li><li class="toc-2"><a href="#use-the-desktop-application-and-editors">Use the desktop application and editors</a></li><li class="toc-2"><a href="#private-tasks">Private tasks</a></li></ul></aside>
+</div>
+<footer class="site-footer">
+<span>tmdspec 1.4.0 · <a href="../../LICENSE.txt">AGPL-3.0-or-later</a></span>
+<nav aria-label="GitHub">
+<a href="https://github.com/lenik/tmdspec">GitHub</a>
+<a href="https://github.com/lenik/tmdspec/releases">Releases</a>
+<a href="https://github.com/lenik/tmdspec/issues">Issues</a>
+<a href="https://www.npmjs.com/package/tmdspec">npm</a>
+</nav>
+</footer>
+</body>
+</html>

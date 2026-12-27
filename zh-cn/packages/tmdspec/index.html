@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<!-- Copyright (C) 2026 Lenik <tmdcheck@bodz.net> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tmdspec — tmdspec</title>
+<meta name="description" content="tmdspec 用于 TMD（Todo Markdown）文档的 TypeScript 解析器、抽象语法树（AST）和 SDK。此软件包可在 Node.js 和浏览器中运行，并被 TMDCheck 使用。 TMD 文档规范 Markdown 规范 安装 要在另一个本地项目中使用此软件包，请运行 npm install ../tmdspec 进行安装。 使用方">
+<link rel="canonical" href="https://lenik.github.io/tmdspec/zh-cn/packages/tmdspec/">
+<link rel="alternate" hreflang="en" href="https://lenik.github.io/tmdspec/packages/tmdspec/">
+<link rel="alternate" hreflang="zh-CN" href="https://lenik.github.io/tmdspec/zh-cn/packages/tmdspec/">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/base.css">
+<link rel="stylesheet" href="../../../assets/switcher.css">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script type="module" src="../../../assets/site.js"></script>
+</head>
+<body data-root="../../../" data-locale="zh-cn">
+<a class="skip" href="#content">跳到正文</a>
+<header class="site-header">
+<a class="brand" href="../../"><span class="brand-mark" aria-hidden="true">✓</span>tmdspec</a>
+<nav class="top-nav" aria-label="文档">
+<a href="../../docs/">文档</a>
+<a href="../../../playground/">演练场</a>
+<a href="../../downloads/">下载</a>
+<a href="https://github.com/lenik/tmdspec">GitHub</a>
+</nav>
+<div class="preferences">
+<select id="locale" aria-label="语言">
+<option value="../../../packages/tmdspec/">English</option>
+<option value="./" selected>简体中文</option>
+</select>
+<div id="theme-switcher"></div>
+</div>
+</header>
+<div class="layout">
+<aside class="sidebar">
+<details id="sidebar-menu" open>
+<summary>文档菜单</summary>
+<div class="search">
+<input id="search" type="search" placeholder="搜索文档" aria-label="搜索文档" autocomplete="off">
+<ul id="search-results" hidden></ul>
+</div>
+<nav aria-label="文档菜单"><div class="nav-group"><h2>概览</h2><ul><li><a href="../../">首页</a></li><li><a href="../../docs/">文档目录</a></li><li><a href="../../downloads/">下载</a></li><li><a href="../../license/">许可证</a></li></ul></div>
+<div class="nav-group"><h2>规范</h2><ul><li><a href="../../spec/tmd/">TMD</a></li><li><a href="../../spec/markdown/">Markdown</a></li><li><a href="../../spec/mdq/">mdq</a></li><li><a href="../../spec/tmdq/">tmdq</a></li></ul></div>
+<div class="nav-group"><h2>指南</h2><ul><li><a href="../../guide/user/">用户指南</a></li><li><a href="../../guide/developer/">开发者指南</a></li><li><a href="../../reference/tmdq/">tmdq 命令参考</a></li><li><a href="../../reference/desktop/">tmdquery 桌面应用</a></li><li><a href="../../reference/tmd-core/">tmd-core (Rust)</a></li><li><a href="../../reference/website/">构建本网站</a></li></ul></div>
+<div class="nav-group"><h2>软件包</h2><ul><li><a href="./" aria-current="page">tmdspec</a></li><li><a href="../tmd-webview/">tmd-webview</a></li><li><a href="../tmd-playground/">tmd-playground</a></li><li><a href="../tmd-language/">tmd-language</a></li></ul></div>
+<div class="nav-group"><h2>编辑器</h2><ul><li><a href="../../editors/eclipse/">Eclipse</a></li><li><a href="../../editors/intellij/">IntelliJ IDEA</a></li><li><a href="../../editors/vim/">Vim and Neovim</a></li><li><a href="../../editors/kate/">Kate</a></li></ul></div>
+<div class="nav-group"><h2>API 参考</h2><ul><li><a href="../../api/">TypeScript API</a></li></ul></div></nav>
+</details>
+</aside>
+<main id="content" tabindex="-1">
+<details class="mobile-toc"><summary>本页内容</summary><ul><li class="toc-2"><a href="#安装">安装</a></li><li class="toc-2"><a href="#使用方法">使用方法</a></li><li class="toc-2"><a href="#api">API</a></li><li class="toc-2"><a href="#命令行检查">命令行检查</a></li><li class="toc-2"><a href="#rust-sdk-和文件工具">Rust SDK 和文件工具</a></li><li class="toc-2"><a href="#查询桌面应用">查询桌面应用</a></li><li class="toc-2"><a href="#查询演练场">查询演练场</a></li><li class="toc-2"><a href="#编辑器支持">编辑器支持</a></li><li class="toc-2"><a href="#开发">开发</a></li><li class="toc-2"><a href="#许可证">许可证</a></li></ul></details>
+<article class="prose">
+<h1 id="tmdspec">tmdspec</h1><section class="package-info" aria-label="tmdspec">
+<div><strong>tmdspec</strong> <span class="muted">1.4.0</span>
+<p>TypeScript parser, AST, editor, and renderer for TMD (Todo Markdown) documents</p><code>npm install tmdspec</code></div>
+<div class="actions"><a class="button primary" href="https://www.npmjs.com/package/tmdspec">tmdspec — npm</a><a class="button" href="https://github.com/lenik/tmdspec">GitHub</a><a class="button" href="https://github.com/lenik/tmdspec/releases">发行版本</a></div></section>
+<div class="web-intro"><blockquote>
+<p>使用 <code>npm install tmdspec</code> 安装此软件包。完整的开发环境配置请参阅<a href="../../guide/developer/">开发者指南</a>。</p>
+</blockquote>
+</div>
+<p>用于 TMD（Todo Markdown）文档的 TypeScript 解析器、抽象语法树（AST）和 SDK。此软件包可在 Node.js 和浏览器中运行，并被 TMDCheck 使用。</p>
+<ul>
+<li><a href="../../spec/tmd/">TMD 文档规范</a></li>
+<li><a href="../../spec/markdown/">Markdown 规范</a></li>
+</ul>
+<h2 id="安装">安装</h2>
+<pre><code class="language-sh">npm install --registry=https://registry.npmmirror.com
+npm run build
+</code></pre>
+<p>要在另一个本地项目中使用此软件包，请运行 <code>npm install ../tmdspec</code> 进行安装。</p>
+<h2 id="使用方法">使用方法</h2>
+<pre><code class="language-ts">import { apply, parse, parseDocAst, query, renderHtml, serialize } from &quot;tmdspec&quot;;
+
+const doc = parse(&quot;# Today\n- [ ] Ship release #work [ priority:: 1 ] ^ship\n&quot;);
+const tasks = query(doc, { state: &quot;open&quot;, tag: &quot;work&quot; });
+
+apply(doc, { op: &quot;set-state&quot;, target: tasks[0].ref, state: &quot;done&quot; });
+
+const ast = parseDocAst(doc.source);
+const source = serialize(doc); // 保留未修改的文本和换行符
+const html = renderHtml(doc, &quot;Today&quot;);
+</code></pre>
+<h2 id="api">API</h2>
+<ul>
+<li><code>parse(source)</code> 返回包含 <code>blocks</code> 和 <code>tasks</code> 的文档。行号从 1 开始。文档包含语法错误时会抛出 <code>TmdSyntaxError</code>。使用 <code>parse(source, { strict: false })</code> 可以恢复无效文档以供编辑。</li>
+<li><code>lint(source)</code> 返回错误和警告，并附带行和列的位置。</li>
+<li><code>fix(source)</code> 针对已移除的别名应用安全修正，并返回修正后的源代码。</li>
+<li><code>complete(source, line, column)</code> 返回与上下文相关的补全项。</li>
+<li><code>parseDocAst(source)</code> 返回文档的块、标题和大纲。</li>
+<li><code>query(doc, filter)</code> 按 <code>state</code>、<code>tag</code>、<code>priority</code>、<code>assignee</code>、<code>search</code> 或 <code>id</code> 进行筛选。</li>
+<li><code>apply(doc, edit)</code> 支持 <code>set-state</code>、<code>toggle</code>、<code>cycle</code>、<code>delete</code> 和 <code>insert-before</code>。编辑操作数组会以事务方式应用。</li>
+<li><code>serialize(doc)</code> 返回源代码，不对其进行规范化。</li>
+<li><code>renderHtml(doc, title)</code> 生成独立的 HTML，并对内容进行转义。</li>
+</ul>
+<p>各个模块可通过子路径导出使用，例如 <code>tmdspec/doc-ast</code>、<code>tmdspec/task-syntax</code>、<code>tmdspec/task-ext</code>、<code>tmdspec/schedule</code>、<code>tmdspec/math-diagram</code> 和 <code>tmdspec/crypto-blocks</code>。</p>
+<p>软件包默认导出编译后的 JavaScript 及类型声明。打包工具可以使用 <code>source</code> 导出条件直接使用 TypeScript 源代码。</p>
+<h2 id="命令行检查">命令行检查</h2>
+<pre><code class="language-sh">npm link
+tmdspec lint .
+tmdspec lint tasks.tmd docs/
+tmdspec lint --format json tasks.tmd
+tmdspec lint --fix tasks.tmd
+cat tasks.tmd | tmdspec lint --stdin
+</code></pre>
+<p><code>tmdlint</code> 是一个等效命令，可直接接受相同的检查选项。程序会递归搜索目录中的 <code>.tmd</code> 文件。使用 <code>--warnings-as-errors</code> 可在出现警告时使检查失败，使用 <code>--quiet</code> 可仅显示错误，使用 <code>--disable &lt;codes&gt;</code> 可屏蔽指定的诊断代码。</p>
+<p>退出状态为 0 表示成功，1 表示存在检查错误，2 表示用法错误或输入/输出错误。</p>
+<h2 id="rust-sdk-和文件工具">Rust SDK 和文件工具</h2>
+<ul>
+<li><a href="../../reference/tmd-core/">tmd-core</a> 是用于读取、查询、编辑和渲染 TMD 文档的 Rust SDK。</li>
+<li><a href="../../spec/mdq/">mdq</a> 用于查询 Markdown 文档的抽象语法树。</li>
+<li><a href="../../reference/tmdq/">tmdq</a> 是提供基本读取、搜索、编辑、转换、导出和检查功能的命令行工具。</li>
+</ul>
+<pre><code class="language-sh">cargo build --release --workspace
+cargo test --workspace
+cargo install --path crates/mdq
+cargo install --path crates/tmdq
+</code></pre>
+<p>TMDCheck 依赖这些 crate，其 <code>tmd</code> 命令增加了统计、趋势和打印功能。</p>
+<h2 id="查询桌面应用">查询桌面应用</h2>
+<p>在 <code>mdq</code> 或 <code>tmdq</code> 命令中添加 <code>--gui</code>，可在 <a href="../../reference/desktop/">tmdquery 桌面应用</a>中显示结果。<code>mdquery</code> 启动该应用的简化版，只能以只读方式查询 Markdown。使用 <code>-I DIR</code> 添加搜索目录。</p>
+<h2 id="查询演练场">查询演练场</h2>
+<pre><code class="language-sh">npm --prefix playground install --registry=https://registry.npmmirror.com
+npm --prefix playground run build
+cargo build --workspace
+npm run playground
+</code></pre>
+<p>打开 <code>http://127.0.0.1:4173/</code>，即可在浏览器中编辑演示文档并运行 mdq 和 tmdq 查询。参见<a href="../tmd-playground/">查询演练场指南</a>。演练场使用 <a href="../tmd-webview/">tmd-webview</a> 渲染文档，TMDCheck 也使用这个可扩展的渲染器。</p>
+<h2 id="编辑器支持">编辑器支持</h2>
+<p>每个编辑器目录都包含安装说明：</p>
+<ul>
+<li><a href="../tmd-language/">Visual Studio Code</a></li>
+<li><a href="../../editors/eclipse/">Eclipse</a></li>
+<li><a href="../../editors/intellij/">IntelliJ IDEA</a></li>
+<li><a href="../../editors/vim/">Vim 和 Neovim</a></li>
+<li><a href="../../editors/kate/">Kate</a></li>
+</ul>
+<h2 id="开发">开发</h2>
+<pre><code class="language-sh">npm run build   # 编译到 dist/
+npm run check   # 类型检查
+npm test        # 构建并运行测试
+</code></pre>
+<p>TMDCheck 要求将本项目检出为其同级目录 <code>../tmdspec</code>。其前端直接读取 TypeScript 源代码，因此构建前端时无需单独构建此软件包。</p>
+<h2 id="许可证">许可证</h2>
+<p>AGPL-3.0-or-later。参见 <a href="../../license/">LICENSE</a>。</p>
+
+</article>
+<div class="source-links">
+<a href="https://github.com/lenik/tmdspec/blob/master/README-zh_CN.md">在 GitHub 上查看源代码</a>
+<a href="https://github.com/lenik/tmdspec/edit/master/README-zh_CN.md">编辑此页面</a></div>
+<nav class="pager" aria-label="上一页 / 下一页">
+<a href="../../reference/website/"><span>上一页</span>构建本网站</a>
+<a class="next" href="../tmd-webview/"><span>下一页</span>tmd-webview</a>
+</nav>
+</main>
+<aside class="toc" aria-label="本页内容"><h2>本页内容</h2><ul><li class="toc-2"><a href="#安装">安装</a></li><li class="toc-2"><a href="#使用方法">使用方法</a></li><li class="toc-2"><a href="#api">API</a></li><li class="toc-2"><a href="#命令行检查">命令行检查</a></li><li class="toc-2"><a href="#rust-sdk-和文件工具">Rust SDK 和文件工具</a></li><li class="toc-2"><a href="#查询桌面应用">查询桌面应用</a></li><li class="toc-2"><a href="#查询演练场">查询演练场</a></li><li class="toc-2"><a href="#编辑器支持">编辑器支持</a></li><li class="toc-2"><a href="#开发">开发</a></li><li class="toc-2"><a href="#许可证">许可证</a></li></ul></aside>
+</div>
+<footer class="site-footer">
+<span>tmdspec 1.4.0 · <a href="../../../LICENSE.txt">AGPL-3.0-or-later</a></span>
+<nav aria-label="GitHub">
+<a href="https://github.com/lenik/tmdspec">GitHub</a>
+<a href="https://github.com/lenik/tmdspec/releases">发行版本</a>
+<a href="https://github.com/lenik/tmdspec/issues">Issues</a>
+<a href="https://www.npmjs.com/package/tmdspec">npm</a>
+</nav>
+</footer>
+</body>
+</html>

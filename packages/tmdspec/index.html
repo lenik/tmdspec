@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<!-- Copyright (C) 2026 Lenik <tmdcheck@bodz.net> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tmdspec — tmdspec</title>
+<meta name="description" content="tmdspec TypeScript parser, AST, and SDK for TMD (Todo Markdown) documents. The package runs in Node.js and browsers and is used by TMDCheck. TMD Document Specification Markdown Spe">
+<link rel="canonical" href="https://lenik.github.io/tmdspec/packages/tmdspec/">
+<link rel="alternate" hreflang="en" href="https://lenik.github.io/tmdspec/packages/tmdspec/">
+<link rel="alternate" hreflang="zh-CN" href="https://lenik.github.io/tmdspec/zh-cn/packages/tmdspec/">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/base.css">
+<link rel="stylesheet" href="../../assets/switcher.css">
+<link rel="stylesheet" href="../../assets/style.css">
+<script type="module" src="../../assets/site.js"></script>
+</head>
+<body data-root="../../" data-locale="en">
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="../../"><span class="brand-mark" aria-hidden="true">✓</span>tmdspec</a>
+<nav class="top-nav" aria-label="Documentation">
+<a href="../../docs/">Documentation</a>
+<a href="../../playground/">Playground</a>
+<a href="../../downloads/">Downloads</a>
+<a href="https://github.com/lenik/tmdspec">GitHub</a>
+</nav>
+<div class="preferences">
+<select id="locale" aria-label="Language">
+<option value="./" selected>English</option>
+<option value="../../zh-cn/packages/tmdspec/">简体中文</option>
+</select>
+<div id="theme-switcher"></div>
+</div>
+</header>
+<div class="layout">
+<aside class="sidebar">
+<details id="sidebar-menu" open>
+<summary>Documentation menu</summary>
+<div class="search">
+<input id="search" type="search" placeholder="Search documentation" aria-label="Search documentation" autocomplete="off">
+<ul id="search-results" hidden></ul>
+</div>
+<nav aria-label="Documentation menu"><div class="nav-group"><h2>Overview</h2><ul><li><a href="../../">Home</a></li><li><a href="../../docs/">Documentation</a></li><li><a href="../../downloads/">Downloads</a></li><li><a href="../../license/">License</a></li></ul></div>
+<div class="nav-group"><h2>Specifications</h2><ul><li><a href="../../spec/tmd/">TMD</a></li><li><a href="../../spec/markdown/">Markdown</a></li><li><a href="../../spec/mdq/">mdq</a></li><li><a href="../../spec/tmdq/">tmdq</a></li></ul></div>
+<div class="nav-group"><h2>Guides</h2><ul><li><a href="../../guide/user/">User guide</a></li><li><a href="../../guide/developer/">Developer guide</a></li><li><a href="../../reference/tmdq/">tmdq command reference</a></li><li><a href="../../reference/desktop/">tmdquery desktop</a></li><li><a href="../../reference/tmd-core/">tmd-core (Rust)</a></li><li><a href="../../reference/website/">Building this website</a></li></ul></div>
+<div class="nav-group"><h2>Packages</h2><ul><li><a href="./" aria-current="page">tmdspec</a></li><li><a href="../tmd-webview/">tmd-webview</a></li><li><a href="../tmd-playground/">tmd-playground</a></li><li><a href="../tmd-language/">tmd-language</a></li></ul></div>
+<div class="nav-group"><h2>Editors</h2><ul><li><a href="../../editors/eclipse/">Eclipse</a></li><li><a href="../../editors/intellij/">IntelliJ IDEA</a></li><li><a href="../../editors/vim/">Vim and Neovim</a></li><li><a href="../../editors/kate/">Kate</a></li></ul></div>
+<div class="nav-group"><h2>API reference</h2><ul><li><a href="../../api/">TypeScript API</a></li></ul></div></nav>
+</details>
+</aside>
+<main id="content" tabindex="-1">
+<details class="mobile-toc"><summary>On this page</summary><ul><li class="toc-2"><a href="#installation">Installation</a></li><li class="toc-2"><a href="#usage">Usage</a></li><li class="toc-2"><a href="#api">API</a></li><li class="toc-2"><a href="#command-line-linting">Command-line linting</a></li><li class="toc-2"><a href="#rust-sdk-and-file-utility">Rust SDK and file utility</a></li><li class="toc-2"><a href="#query-desktop-application">Query desktop application</a></li><li class="toc-2"><a href="#query-playground">Query playground</a></li><li class="toc-2"><a href="#editor-support">Editor support</a></li><li class="toc-2"><a href="#development">Development</a></li><li class="toc-2"><a href="#license">License</a></li></ul></details>
+<article class="prose">
+<h1 id="tmdspec">tmdspec</h1><section class="package-info" aria-label="tmdspec">
+<div><strong>tmdspec</strong> <span class="muted">1.4.0</span>
+<p>TypeScript parser, AST, editor, and renderer for TMD (Todo Markdown) documents</p><code>npm install tmdspec</code></div>
+<div class="actions"><a class="button primary" href="https://www.npmjs.com/package/tmdspec">tmdspec — npm</a><a class="button" href="https://github.com/lenik/tmdspec">GitHub</a><a class="button" href="https://github.com/lenik/tmdspec/releases">Releases</a></div></section>
+<div class="web-intro"><blockquote>
+<p>Install this package with <code>npm install tmdspec</code>. For a complete development setup, see the <a href="../../guide/developer/">developer guide</a>.</p>
+</blockquote>
+</div>
+<p>TypeScript parser, AST, and SDK for TMD (Todo Markdown) documents. The package runs in Node.js and browsers and is used by TMDCheck.</p>
+<ul>
+<li><a href="../../spec/tmd/">TMD Document Specification</a></li>
+<li><a href="../../spec/markdown/">Markdown Specification</a></li>
+</ul>
+<h2 id="installation">Installation</h2>
+<pre><code class="language-sh">npm install --registry=https://registry.npmmirror.com
+npm run build
+</code></pre>
+<p>To use the package from another local project, install it with <code>npm install ../tmdspec</code>.</p>
+<h2 id="usage">Usage</h2>
+<pre><code class="language-ts">import { apply, parse, parseDocAst, query, renderHtml, serialize } from &quot;tmdspec&quot;;
+
+const doc = parse(&quot;# Today\n- [ ] Ship release #work [ priority:: 1 ] ^ship\n&quot;);
+const tasks = query(doc, { state: &quot;open&quot;, tag: &quot;work&quot; });
+
+apply(doc, { op: &quot;set-state&quot;, target: tasks[0].ref, state: &quot;done&quot; });
+
+const ast = parseDocAst(doc.source);
+const source = serialize(doc); // preserves untouched text and line endings
+const html = renderHtml(doc, &quot;Today&quot;);
+</code></pre>
+<h2 id="api">API</h2>
+<ul>
+<li><code>parse(source)</code> returns a document with <code>blocks</code> and <code>tasks</code>. Line numbers are 1-based. It throws <code>TmdSyntaxError</code> when the document contains syntax errors. Use <code>parse(source, { strict: false })</code> to recover an invalid document for editing.</li>
+<li><code>lint(source)</code> returns errors and warnings with line and column positions.</li>
+<li><code>fix(source)</code> applies safe corrections for removed aliases and returns the corrected source.</li>
+<li><code>complete(source, line, column)</code> returns context-sensitive completions.</li>
+<li><code>parseDocAst(source)</code> returns the document blocks, headings, and outline.</li>
+<li><code>query(doc, filter)</code> filters by <code>state</code>, <code>tag</code>, <code>priority</code>, <code>assignee</code>, <code>search</code>, or <code>id</code>.</li>
+<li><code>apply(doc, edit)</code> supports <code>set-state</code>, <code>toggle</code>, <code>cycle</code>, <code>delete</code>, and <code>insert-before</code>. An array of edits is applied transactionally.</li>
+<li><code>serialize(doc)</code> returns the source without normalizing it.</li>
+<li><code>renderHtml(doc, title)</code> produces standalone HTML with escaped content.</li>
+</ul>
+<p>Individual modules are available as subpath exports, such as <code>tmdspec/doc-ast</code>, <code>tmdspec/task-syntax</code>, <code>tmdspec/task-ext</code>, <code>tmdspec/schedule</code>, <code>tmdspec/math-diagram</code>, and <code>tmdspec/crypto-blocks</code>.</p>
+<p>The default package exports are compiled JavaScript with type declarations. Bundlers can use the <code>source</code> export condition to consume the TypeScript sources directly.</p>
+<h2 id="command-line-linting">Command-line linting</h2>
+<pre><code class="language-sh">npm link
+tmdspec lint .
+tmdspec lint tasks.tmd docs/
+tmdspec lint --format json tasks.tmd
+tmdspec lint --fix tasks.tmd
+cat tasks.tmd | tmdspec lint --stdin
+</code></pre>
+<p><code>tmdlint</code> is an equivalent command that accepts the same lint options directly. Directories are searched recursively for <code>.tmd</code> files. Use <code>--warnings-as-errors</code> to fail on warnings, <code>--quiet</code> to show only errors, or <code>--disable &lt;codes&gt;</code> to suppress diagnostic codes.</p>
+<p>Exit status is 0 for success, 1 for lint errors, and 2 for usage or input/output errors.</p>
+<h2 id="rust-sdk-and-file-utility">Rust SDK and file utility</h2>
+<ul>
+<li><a href="../../reference/tmd-core/">tmd-core</a> is the Rust SDK for reading, querying, editing, and rendering TMD documents.</li>
+<li><a href="../../spec/mdq/">mdq</a> queries the abstract syntax trees of Markdown documents.</li>
+<li><a href="../../reference/tmdq/">tmdq</a> is a command-line utility for basic reading, searching, editing, conversion, export, and linting.</li>
+</ul>
+<pre><code class="language-sh">cargo build --release --workspace
+cargo test --workspace
+cargo install --path crates/mdq
+cargo install --path crates/tmdq
+</code></pre>
+<p>TMDCheck depends on these crates. Its <code>tmd</code> command adds statistics, trends, and printing commands.</p>
+<h2 id="query-desktop-application">Query desktop application</h2>
+<p>Add <code>--gui</code> to an <code>mdq</code> or <code>tmdq</code> command to show its results in the <a href="../../reference/desktop/">tmdquery desktop application</a>. <code>mdquery</code> launches a limited, read-only Markdown version of that application. Use <code>-I DIR</code> to add a search directory.</p>
+<h2 id="query-playground">Query playground</h2>
+<pre><code class="language-sh">npm --prefix playground install --registry=https://registry.npmmirror.com
+npm --prefix playground run build
+cargo build --workspace
+npm run playground
+</code></pre>
+<p>Open <code>http://127.0.0.1:4173/</code> to edit demo documents and run mdq and tmdq queries in the browser. See the <a href="../tmd-playground/">playground guide</a>. The playground renders documents with <a href="../tmd-webview/">tmd-webview</a>, an extensible renderer also used by TMDCheck.</p>
+<h2 id="editor-support">Editor support</h2>
+<p>Each editor directory contains installation instructions:</p>
+<ul>
+<li><a href="../tmd-language/">Visual Studio Code</a></li>
+<li><a href="../../editors/eclipse/">Eclipse</a></li>
+<li><a href="../../editors/intellij/">IntelliJ IDEA</a></li>
+<li><a href="../../editors/vim/">Vim and Neovim</a></li>
+<li><a href="../../editors/kate/">Kate</a></li>
+</ul>
+<h2 id="development">Development</h2>
+<pre><code class="language-sh">npm run build   # compile to dist/
+npm run check   # type-check
+npm test        # build and run tests
+</code></pre>
+<p>TMDCheck expects this project to be checked out as its sibling directory, <code>../tmdspec</code>. Its frontend reads the TypeScript sources directly, so frontend builds do not require a separate build of this package.</p>
+<h2 id="license">License</h2>
+<p>AGPL-3.0-or-later. See <a href="../../license/">LICENSE</a>.</p>
+
+</article>
+<div class="source-links">
+<a href="https://github.com/lenik/tmdspec/blob/master/README.md">View source on GitHub</a>
+<a href="https://github.com/lenik/tmdspec/edit/master/README.md">Edit this page</a></div>
+<nav class="pager" aria-label="Previous / Next">
+<a href="../../reference/website/"><span>Previous</span>Building this website</a>
+<a class="next" href="../tmd-webview/"><span>Next</span>tmd-webview</a>
+</nav>
+</main>
+<aside class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="toc-2"><a href="#installation">Installation</a></li><li class="toc-2"><a href="#usage">Usage</a></li><li class="toc-2"><a href="#api">API</a></li><li class="toc-2"><a href="#command-line-linting">Command-line linting</a></li><li class="toc-2"><a href="#rust-sdk-and-file-utility">Rust SDK and file utility</a></li><li class="toc-2"><a href="#query-desktop-application">Query desktop application</a></li><li class="toc-2"><a href="#query-playground">Query playground</a></li><li class="toc-2"><a href="#editor-support">Editor support</a></li><li class="toc-2"><a href="#development">Development</a></li><li class="toc-2"><a href="#license">License</a></li></ul></aside>
+</div>
+<footer class="site-footer">
+<span>tmdspec 1.4.0 · <a href="../../LICENSE.txt">AGPL-3.0-or-later</a></span>
+<nav aria-label="GitHub">
+<a href="https://github.com/lenik/tmdspec">GitHub</a>
+<a href="https://github.com/lenik/tmdspec/releases">Releases</a>
+<a href="https://github.com/lenik/tmdspec/issues">Issues</a>
+<a href="https://www.npmjs.com/package/tmdspec">npm</a>
+</nav>
+</footer>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<!-- Copyright (C) 2026 Lenik <tmdcheck@bodz.net> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TMD for Kate — tmdspec</title>
+<meta name="description" content="TMD for Kate Syntax highlighting, folding, completion, snippets, and linting for TMD (Todo Markdown) files in Kate. The installer and language server require Python 3 and use only ">
+<link rel="canonical" href="https://lenik.github.io/tmdspec/zh-cn/editors/kate/">
+<link rel="alternate" hreflang="en" href="https://lenik.github.io/tmdspec/editors/kate/">
+<link rel="alternate" hreflang="zh-CN" href="https://lenik.github.io/tmdspec/zh-cn/editors/kate/">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/base.css">
+<link rel="stylesheet" href="../../../assets/switcher.css">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script type="module" src="../../../assets/site.js"></script>
+</head>
+<body data-root="../../../" data-locale="zh-cn">
+<a class="skip" href="#content">跳到正文</a>
+<header class="site-header">
+<a class="brand" href="../../"><span class="brand-mark" aria-hidden="true">✓</span>tmdspec</a>
+<nav class="top-nav" aria-label="文档">
+<a href="../../docs/">文档</a>
+<a href="../../../playground/">演练场</a>
+<a href="../../downloads/">下载</a>
+<a href="https://github.com/lenik/tmdspec">GitHub</a>
+</nav>
+<div class="preferences">
+<select id="locale" aria-label="语言">
+<option value="../../../editors/kate/">English</option>
+<option value="./" selected>简体中文</option>
+</select>
+<div id="theme-switcher"></div>
+</div>
+</header>
+<div class="layout">
+<aside class="sidebar">
+<details id="sidebar-menu" open>
+<summary>文档菜单</summary>
+<div class="search">
+<input id="search" type="search" placeholder="搜索文档" aria-label="搜索文档" autocomplete="off">
+<ul id="search-results" hidden></ul>
+</div>
+<nav aria-label="文档菜单"><div class="nav-group"><h2>概览</h2><ul><li><a href="../../">首页</a></li><li><a href="../../docs/">文档目录</a></li><li><a href="../../downloads/">下载</a></li><li><a href="../../license/">许可证</a></li></ul></div>
+<div class="nav-group"><h2>规范</h2><ul><li><a href="../../spec/tmd/">TMD</a></li><li><a href="../../spec/markdown/">Markdown</a></li><li><a href="../../spec/mdq/">mdq</a></li><li><a href="../../spec/tmdq/">tmdq</a></li></ul></div>
+<div class="nav-group"><h2>指南</h2><ul><li><a href="../../guide/user/">用户指南</a></li><li><a href="../../guide/developer/">开发者指南</a></li><li><a href="../../reference/tmdq/">tmdq 命令参考</a></li><li><a href="../../reference/desktop/">tmdquery 桌面应用</a></li><li><a href="../../reference/tmd-core/">tmd-core (Rust)</a></li><li><a href="../../reference/website/">构建本网站</a></li></ul></div>
+<div class="nav-group"><h2>软件包</h2><ul><li><a href="../../packages/tmdspec/">tmdspec</a></li><li><a href="../../packages/tmd-webview/">tmd-webview</a></li><li><a href="../../packages/tmd-playground/">tmd-playground</a></li><li><a href="../../packages/tmd-language/">tmd-language</a></li></ul></div>
+<div class="nav-group"><h2>编辑器</h2><ul><li><a href="../eclipse/">Eclipse</a></li><li><a href="../intellij/">IntelliJ IDEA</a></li><li><a href="../vim/">Vim and Neovim</a></li><li><a href="./" aria-current="page">Kate</a></li></ul></div>
+<div class="nav-group"><h2>API 参考</h2><ul><li><a href="../../api/">TypeScript API</a></li></ul></div></nav>
+</details>
+</aside>
+<main id="content" tabindex="-1">
+<details class="mobile-toc"><summary>本页内容</summary><ul><li class="toc-2"><a href="#installation">Installation</a></li><li class="toc-2"><a href="#usage">Usage</a></li><li class="toc-3"><a href="#completion-and-snippets">Completion and snippets</a></li><li class="toc-3"><a href="#linting">Linting</a></li></ul></details>
+<article class="prose" lang="en">
+<h1 id="tmd-for-kate">TMD for Kate</h1><p class="translation-note">此页面尚无中文译文，以下显示英文原文。</p>
+<p>Syntax highlighting, folding, completion, snippets, and linting for TMD (Todo Markdown) files in Kate. The installer and language server require Python 3 and use only its standard library.</p>
+<h2 id="installation">Installation</h2>
+<p>From this directory:</p>
+<pre><code class="language-sh">./install.sh
+</code></pre>
+<p>Restart Kate. Under <strong>Settings → Configure Kate → Plugins</strong>, enable <strong>LSP Client</strong>, <strong>Snippets</strong>, and <strong>External Tools</strong>. When Kate first asks whether to start the TMD language server, allow it.</p>
+<p>The installer respects <code>XDG_DATA_HOME</code> and <code>XDG_CONFIG_HOME</code> and installs:</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Default location</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>syntax/tmd.xml</code></td>
+<td><code>~/.local/share/org.kde.syntax-highlighting/syntax/tmd.xml</code></td>
+<td>Highlighting and folding</td>
+</tr>
+<tr>
+<td><code>snippets/tmd.xml</code></td>
+<td><code>~/.local/share/ktexteditor_snippets/data/tmd.xml</code></td>
+<td>Code snippets</td>
+</tr>
+<tr>
+<td><code>lsp/</code></td>
+<td><code>~/.local/share/tmdspec/kate/lsp/</code></td>
+<td>Language server</td>
+</tr>
+<tr>
+<td>LSP configuration</td>
+<td><code>~/.config/kate/lspclient/settings.json</code></td>
+<td>Registers the server for TMD</td>
+</tr>
+<tr>
+<td><code>externaltools/</code></td>
+<td><code>~/.config/kate/externaltools/</code></td>
+<td>Manual lint and fix tools</td>
+</tr>
+<tr>
+<td><code>tmd-mime.xml</code></td>
+<td><code>~/.local/share/mime/packages/tmdspec.xml</code></td>
+<td>Associates <code>.tmd</code> files with <code>text/x-tmd</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Existing LSP server entries are preserved. If the installer changes an existing LSP configuration, it saves a backup as <code>settings.json.tmd-backup</code>; rewriting that file removes any comments. The installer refuses to overwrite unrelated files.</p>
+<p>To remove the integration:</p>
+<pre><code class="language-sh">./install.sh --uninstall
+</code></pre>
+<p>For highlighting only, copy <code>syntax/tmd.xml</code> to the syntax directory above.</p>
+<h2 id="usage">Usage</h2>
+<p>Open a <code>.tmd</code> file. Kate selects the <strong>TMD</strong> highlighting mode automatically; you can also select it under <strong>Tools → Highlighting → Markup → TMD</strong>.</p>
+<p>Highlighting covers Markdown, canonical tasks, attributes, metadata, identifiers, tags, assignees, wiki links, highlights, directives, diagrams, math, and front matter. Invalid task states and obsolete aliases are marked as errors. Fenced code does not highlight tasks.</p>
+<p>Kate folds headings, nested lists and tasks, fenced code, front matter, display math, and comments using the regions in the syntax definition. Use the folding controls in the left margin or <strong>View → Code Folding</strong>.</p>
+<h3 id="completion-and-snippets">Completion and snippets</h3>
+<p>The bundled language server supplies completion through Kate's LSP Client plugin. Press <strong>Ctrl+Space</strong> to complete task states, metadata, attributes, directives, tags, assignees, wiki links, and diagram languages.</p>
+<p>Snippets work independently of the language server. Type a snippet prefix such as <code>task</code>, <code>fulltask</code>, <code>private</code>, <code>directive</code>, <code>mermaid</code>, or <code>math</code>, or open the Snippets panel. Metadata snippets are named <code>meta-priority</code>, <code>meta-due</code>, and so on.</p>
+<h3 id="linting">Linting</h3>
+<p>Install <code>tmdspec</code> or <code>tmdlint</code> on <code>PATH</code>. The language server lints unsaved content when the document opens, changes, or is saved. Diagnostics appear in Kate's diagnostics panel, and suggested corrections are available through <strong>LSP Client</strong> code actions. If the CLI is missing, completion and highlighting remain available.</p>
+<p>The <strong>Tools → External Tools → TMD</strong> menu also provides:</p>
+<ul>
+<li><strong>TMD Lint</strong> (<code>tmdlint</code> editor command): saves the document and displays lint results.</li>
+<li><strong>TMD Fix Aliases</strong> (<code>tmdfix</code> editor command): saves the document, runs <code>tmdspec lint --fix</code>, and reloads it.</li>
+</ul>
+<p>Set environment variables before starting Kate to customize the integration:</p>
+<pre><code class="language-sh">TMD_CLI=/path/to/tmdspec kate
+TMD_CLI_COMPLETION=1 kate   # Use `tmdspec complete` instead of built-in completion
+</code></pre>
+<p>If Kate uses a custom LSP configuration file, add the <code>tmd</code> entry from <code>lsp/settings.json</code> to that file and replace <code>@INSTALL_DIR@</code> with <code>~/.local/share/tmdspec/kate</code> as an absolute path.</p>
+
+</article>
+<div class="source-links">
+<a href="https://github.com/lenik/tmdspec/blob/master/editors/kate/README.md">在 GitHub 上查看源代码</a>
+<a href="https://github.com/lenik/tmdspec/edit/master/editors/kate/README.md">编辑此页面</a></div>
+<nav class="pager" aria-label="上一页 / 下一页">
+<a href="../vim/"><span>上一页</span>Vim and Neovim</a>
+<a class="next" href="../../api/"><span>下一页</span>TypeScript API</a>
+</nav>
+</main>
+<aside class="toc" aria-label="本页内容"><h2>本页内容</h2><ul><li class="toc-2"><a href="#installation">Installation</a></li><li class="toc-2"><a href="#usage">Usage</a></li><li class="toc-3"><a href="#completion-and-snippets">Completion and snippets</a></li><li class="toc-3"><a href="#linting">Linting</a></li></ul></aside>
+</div>
+<footer class="site-footer">
+<span>tmdspec 1.4.0 · <a href="../../../LICENSE.txt">AGPL-3.0-or-later</a></span>
+<nav aria-label="GitHub">
+<a href="https://github.com/lenik/tmdspec">GitHub</a>
+<a href="https://github.com/lenik/tmdspec/releases">发行版本</a>
+<a href="https://github.com/lenik/tmdspec/issues">Issues</a>
+<a href="https://www.npmjs.com/package/tmdspec">npm</a>
+</nav>
+</footer>
+</body>
+</html>

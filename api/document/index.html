@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<!-- Copyright (C) 2026 Lenik <tmdcheck@bodz.net> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tmdspec/document — tmdspec</title>
+<meta name="description" content="tmdspec/document Import from tmdspec/document. Source: src/document.ts. TaskState TaskRef Task Block Document Query Edit TmdSyntaxError ParseOptions parse Parse a TMD or Markdown d">
+<link rel="canonical" href="https://lenik.github.io/tmdspec/api/document/">
+<link rel="alternate" hreflang="en" href="https://lenik.github.io/tmdspec/api/document/">
+<link rel="alternate" hreflang="zh-CN" href="https://lenik.github.io/tmdspec/zh-cn/api/document/">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/base.css">
+<link rel="stylesheet" href="../../assets/switcher.css">
+<link rel="stylesheet" href="../../assets/style.css">
+<script type="module" src="../../assets/site.js"></script>
+</head>
+<body data-root="../../" data-locale="en">
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="../../"><span class="brand-mark" aria-hidden="true">✓</span>tmdspec</a>
+<nav class="top-nav" aria-label="Documentation">
+<a href="../../docs/">Documentation</a>
+<a href="../../playground/">Playground</a>
+<a href="../../downloads/">Downloads</a>
+<a href="https://github.com/lenik/tmdspec">GitHub</a>
+</nav>
+<div class="preferences">
+<select id="locale" aria-label="Language">
+<option value="./" selected>English</option>
+<option value="../../zh-cn/api/document/">简体中文</option>
+</select>
+<div id="theme-switcher"></div>
+</div>
+</header>
+<div class="layout">
+<aside class="sidebar">
+<details id="sidebar-menu" open>
+<summary>Documentation menu</summary>
+<div class="search">
+<input id="search" type="search" placeholder="Search documentation" aria-label="Search documentation" autocomplete="off">
+<ul id="search-results" hidden></ul>
+</div>
+<nav aria-label="Documentation menu"><div class="nav-group"><h2>Overview</h2><ul><li><a href="../../">Home</a></li><li><a href="../../docs/">Documentation</a></li><li><a href="../../downloads/">Downloads</a></li><li><a href="../../license/">License</a></li></ul></div>
+<div class="nav-group"><h2>Specifications</h2><ul><li><a href="../../spec/tmd/">TMD</a></li><li><a href="../../spec/markdown/">Markdown</a></li><li><a href="../../spec/mdq/">mdq</a></li><li><a href="../../spec/tmdq/">tmdq</a></li></ul></div>
+<div class="nav-group"><h2>Guides</h2><ul><li><a href="../../guide/user/">User guide</a></li><li><a href="../../guide/developer/">Developer guide</a></li><li><a href="../../reference/tmdq/">tmdq command reference</a></li><li><a href="../../reference/desktop/">tmdquery desktop</a></li><li><a href="../../reference/tmd-core/">tmd-core (Rust)</a></li><li><a href="../../reference/website/">Building this website</a></li></ul></div>
+<div class="nav-group"><h2>Packages</h2><ul><li><a href="../../packages/tmdspec/">tmdspec</a></li><li><a href="../../packages/tmd-webview/">tmd-webview</a></li><li><a href="../../packages/tmd-playground/">tmd-playground</a></li><li><a href="../../packages/tmd-language/">tmd-language</a></li></ul></div>
+<div class="nav-group"><h2>Editors</h2><ul><li><a href="../../editors/eclipse/">Eclipse</a></li><li><a href="../../editors/intellij/">IntelliJ IDEA</a></li><li><a href="../../editors/vim/">Vim and Neovim</a></li><li><a href="../../editors/kate/">Kate</a></li></ul></div>
+<div class="nav-group"><h2>API reference</h2><ul><li><a href="../">TypeScript API</a></li><li><a href="../index/">tmdspec</a></li><li><a href="../crypto-blocks/">tmdspec/crypto-blocks</a></li><li><a href="../doc-ast/">tmdspec/doc-ast</a></li><li><a href="./" aria-current="page">tmdspec/document</a></li><li><a href="../indent/">tmdspec/indent</a></li><li><a href="../math-diagram/">tmdspec/math-diagram</a></li><li><a href="../outline-edit/">tmdspec/outline-edit</a></li><li><a href="../render/">tmdspec/render</a></li><li><a href="../schedule/">tmdspec/schedule</a></li><li><a href="../state-styles/">tmdspec/state-styles</a></li><li><a href="../table/">tmdspec/table</a></li><li><a href="../task-ext/">tmdspec/task-ext</a></li><li><a href="../task-syntax/">tmdspec/task-syntax</a></li><li><a href="../vpath/">tmdspec/vpath</a></li><li><a href="../syntax/">tmdspec/syntax</a></li><li><a href="../lint/">tmdspec/lint</a></li><li><a href="../complete/">tmdspec/complete</a></li><li><a href="../webview/badges/">tmd-webview badges</a></li><li><a href="../webview/index/">tmd-webview index</a></li><li><a href="../webview/media/">tmd-webview media</a></li><li><a href="../webview/metadata/">tmd-webview metadata</a></li><li><a href="../webview/renderer/">tmd-webview renderer</a></li><li><a href="../webview/types/">tmd-webview types</a></li></ul></div></nav>
+</details>
+</aside>
+<main id="content" tabindex="-1">
+<details class="mobile-toc"><summary>On this page</summary><ul><li class="toc-2"><a href="#taskstate">TaskState</a></li><li class="toc-2"><a href="#taskref">TaskRef</a></li><li class="toc-2"><a href="#task">Task</a></li><li class="toc-2"><a href="#block">Block</a></li><li class="toc-2"><a href="#document">Document</a></li><li class="toc-2"><a href="#query">Query</a></li><li class="toc-2"><a href="#edit">Edit</a></li><li class="toc-2"><a href="#tmdsyntaxerror">TmdSyntaxError</a></li><li class="toc-2"><a href="#parseoptions">ParseOptions</a></li><li class="toc-2"><a href="#parse">parse</a></li><li class="toc-2"><a href="#query-1">query</a></li><li class="toc-2"><a href="#findtask">findTask</a></li><li class="toc-2"><a href="#apply">apply</a></li><li class="toc-2"><a href="#serialize">serialize</a></li></ul></details>
+<article class="prose">
+<h1 id="tmdspecdocument">tmdspec/document</h1>
+<p>Import from <code>tmdspec/document</code>. Source: <a href="https://github.com/lenik/tmdspec/blob/master/src/document.ts">src/document.ts</a>.</p>
+<h2 id="taskstate">TaskState</h2>
+<pre><code class="language-ts">export type TaskState = &quot;open&quot; | &quot;done&quot; | &quot;closed&quot; | &quot;cancelled&quot;;
+</code></pre>
+<h2 id="taskref">TaskRef</h2>
+<pre><code class="language-ts">export type TaskRef = { line: number } | { id: string };
+</code></pre>
+<h2 id="task">Task</h2>
+<pre><code class="language-ts">export interface Task {
+  /** 1-based source line. */
+  line: number;
+  id: string | null;
+  /** Unique ID when available, otherwise the source line. */
+  ref: TaskRef;
+  state: TaskState;
+  /** Original line without its line ending. */
+  raw: string;
+  /** Text following the checkbox, including metadata. */
+  text: string;
+  tags: string[];
+  assignees: string[];
+  /** Priority from 1 (highest) to 5 (lowest). */
+  priority: number | null;
+  due: string | null;
+  lifecycle: Lifecycle | null;
+}
+</code></pre>
+<h2 id="block">Block</h2>
+<pre><code class="language-ts">export type Block = AstBlock;
+</code></pre>
+<h2 id="document">Document</h2>
+<pre><code class="language-ts">export interface Document {
+  source: string;
+  blocks: Block[];
+  tasks: Task[];
+}
+</code></pre>
+<h2 id="query">Query</h2>
+<pre><code class="language-ts">export interface Query {
+  state?: TaskState | readonly TaskState[];
+  /** Multiple tags must all be present. */
+  tag?: string | readonly string[];
+  priority?: number | readonly number[];
+  assignee?: string;
+  /** Case-insensitive substring of the task text. */
+  search?: string;
+  id?: string;
+}
+</code></pre>
+<h2 id="edit">Edit</h2>
+<pre><code class="language-ts">export type Edit =
+  | { op: &quot;set-state&quot;; target: TaskRef; state: TaskState }
+  | { op: &quot;toggle&quot;; target: TaskRef }
+  | { op: &quot;cycle&quot;; target: TaskRef }
+  | { op: &quot;delete&quot;; target: TaskRef }
+  | { op: &quot;insert-before&quot;; line: number; text: string };
+</code></pre>
+<h2 id="tmdsyntaxerror">TmdSyntaxError</h2>
+<pre><code class="language-ts">export class TmdSyntaxError extends SyntaxError {
+  readonly diagnostics: LintDiagnostic[];
+  constructor(diagnostics: LintDiagnostic[]);
+}
+</code></pre>
+<h2 id="parseoptions">ParseOptions</h2>
+<pre><code class="language-ts">export interface ParseOptions {
+  /**
+   * Reject documents containing syntax errors. Defaults to true.
+   * Set to false to recover a document for editing; invalid syntax is still
+   * never interpreted as a valid alias.
+   */
+  strict?: boolean;
+}
+</code></pre>
+<h2 id="parse">parse</h2>
+<p>Parse a TMD or Markdown document.</p>
+<pre><code class="language-ts">export function parse(source: string, options: ParseOptions = {}): Document;
+</code></pre>
+<h2 id="query-1">query</h2>
+<p>Return matching tasks in document order. Different filters are combined with AND.</p>
+<pre><code class="language-ts">export function query(doc: Document, filter: Query = {}): Task[];
+</code></pre>
+<h2 id="findtask">findTask</h2>
+<pre><code class="language-ts">export function findTask(doc: Document, target: TaskRef): Task;
+</code></pre>
+<h2 id="apply">apply</h2>
+<p>Apply one edit or a transactional batch, mutating and returning the document.</p>
+<pre><code class="language-ts">export function apply(doc: Document, edit: Edit | readonly Edit[]): Document;
+</code></pre>
+<h2 id="serialize">serialize</h2>
+<p>Return the original source, preserving line endings and whitespace.</p>
+<pre><code class="language-ts">export function serialize(doc: Document): string;
+</code></pre>
+
+</article>
+<div class="source-links">
+<a href="https://github.com/lenik/tmdspec/blob/master/src/document.ts">View source on GitHub</a>
+<a href="https://github.com/lenik/tmdspec/edit/master/src/document.ts">Edit this page</a></div>
+<nav class="pager" aria-label="Previous / Next">
+<span></span>
+<span></span>
+</nav>
+</main>
+<aside class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="toc-2"><a href="#taskstate">TaskState</a></li><li class="toc-2"><a href="#taskref">TaskRef</a></li><li class="toc-2"><a href="#task">Task</a></li><li class="toc-2"><a href="#block">Block</a></li><li class="toc-2"><a href="#document">Document</a></li><li class="toc-2"><a href="#query">Query</a></li><li class="toc-2"><a href="#edit">Edit</a></li><li class="toc-2"><a href="#tmdsyntaxerror">TmdSyntaxError</a></li><li class="toc-2"><a href="#parseoptions">ParseOptions</a></li><li class="toc-2"><a href="#parse">parse</a></li><li class="toc-2"><a href="#query-1">query</a></li><li class="toc-2"><a href="#findtask">findTask</a></li><li class="toc-2"><a href="#apply">apply</a></li><li class="toc-2"><a href="#serialize">serialize</a></li></ul></aside>
+</div>
+<footer class="site-footer">
+<span>tmdspec 1.4.0 · <a href="../../LICENSE.txt">AGPL-3.0-or-later</a></span>
+<nav aria-label="GitHub">
+<a href="https://github.com/lenik/tmdspec">GitHub</a>
+<a href="https://github.com/lenik/tmdspec/releases">Releases</a>
+<a href="https://github.com/lenik/tmdspec/issues">Issues</a>
+<a href="https://www.npmjs.com/package/tmdspec">npm</a>
+</nav>
+</footer>
+</body>
+</html>

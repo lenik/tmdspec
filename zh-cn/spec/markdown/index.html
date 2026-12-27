@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<!-- Copyright (C) 2026 Lenik <tmdcheck@bodz.net> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Markdown Specification — tmdspec</title>
+<meta name="description" content="Markdown Specification This document describes the Markdown syntax underlying the TMD Document Specification. It is based on CommonMark with the tables, strikethrough, autolinks, a">
+<link rel="canonical" href="https://lenik.github.io/tmdspec/zh-cn/spec/markdown/">
+<link rel="alternate" hreflang="en" href="https://lenik.github.io/tmdspec/spec/markdown/">
+<link rel="alternate" hreflang="zh-CN" href="https://lenik.github.io/tmdspec/zh-cn/spec/markdown/">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/base.css">
+<link rel="stylesheet" href="../../../assets/switcher.css">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script type="module" src="../../../assets/site.js"></script>
+</head>
+<body data-root="../../../" data-locale="zh-cn">
+<a class="skip" href="#content">跳到正文</a>
+<header class="site-header">
+<a class="brand" href="../../"><span class="brand-mark" aria-hidden="true">✓</span>tmdspec</a>
+<nav class="top-nav" aria-label="文档">
+<a href="../../docs/">文档</a>
+<a href="../../../playground/">演练场</a>
+<a href="../../downloads/">下载</a>
+<a href="https://github.com/lenik/tmdspec">GitHub</a>
+</nav>
+<div class="preferences">
+<select id="locale" aria-label="语言">
+<option value="../../../spec/markdown/">English</option>
+<option value="./" selected>简体中文</option>
+</select>
+<div id="theme-switcher"></div>
+</div>
+</header>
+<div class="layout">
+<aside class="sidebar">
+<details id="sidebar-menu" open>
+<summary>文档菜单</summary>
+<div class="search">
+<input id="search" type="search" placeholder="搜索文档" aria-label="搜索文档" autocomplete="off">
+<ul id="search-results" hidden></ul>
+</div>
+<nav aria-label="文档菜单"><div class="nav-group"><h2>概览</h2><ul><li><a href="../../">首页</a></li><li><a href="../../docs/">文档目录</a></li><li><a href="../../downloads/">下载</a></li><li><a href="../../license/">许可证</a></li></ul></div>
+<div class="nav-group"><h2>规范</h2><ul><li><a href="../tmd/">TMD</a></li><li><a href="./" aria-current="page">Markdown</a></li><li><a href="../mdq/">mdq</a></li><li><a href="../tmdq/">tmdq</a></li></ul></div>
+<div class="nav-group"><h2>指南</h2><ul><li><a href="../../guide/user/">用户指南</a></li><li><a href="../../guide/developer/">开发者指南</a></li><li><a href="../../reference/tmdq/">tmdq 命令参考</a></li><li><a href="../../reference/desktop/">tmdquery 桌面应用</a></li><li><a href="../../reference/tmd-core/">tmd-core (Rust)</a></li><li><a href="../../reference/website/">构建本网站</a></li></ul></div>
+<div class="nav-group"><h2>软件包</h2><ul><li><a href="../../packages/tmdspec/">tmdspec</a></li><li><a href="../../packages/tmd-webview/">tmd-webview</a></li><li><a href="../../packages/tmd-playground/">tmd-playground</a></li><li><a href="../../packages/tmd-language/">tmd-language</a></li></ul></div>
+<div class="nav-group"><h2>编辑器</h2><ul><li><a href="../../editors/eclipse/">Eclipse</a></li><li><a href="../../editors/intellij/">IntelliJ IDEA</a></li><li><a href="../../editors/vim/">Vim and Neovim</a></li><li><a href="../../editors/kate/">Kate</a></li></ul></div>
+<div class="nav-group"><h2>API 参考</h2><ul><li><a href="../../api/">TypeScript API</a></li></ul></div></nav>
+</details>
+</aside>
+<main id="content" tabindex="-1">
+<details class="mobile-toc"><summary>本页内容</summary><ul><li class="toc-2"><a href="#1-document-structure">1. Document structure</a></li><li class="toc-2"><a href="#2-paragraphs-and-line-breaks">2. Paragraphs and line breaks</a></li><li class="toc-2"><a href="#3-headings">3. Headings</a></li><li class="toc-2"><a href="#4-lists-block-quotes-and-thematic-breaks">4. Lists, block quotes, and thematic breaks</a></li><li class="toc-2"><a href="#5-code">5. Code</a></li><li class="toc-3"><a href="#51-fenced-code">5.1 Fenced code</a></li><li class="toc-3"><a href="#52-indented-code">5.2 Indented code</a></li><li class="toc-3"><a href="#53-inline-code">5.3 Inline code</a></li><li class="toc-2"><a href="#6-tables">6. Tables</a></li><li class="toc-2"><a href="#7-inline-formatting">7. Inline formatting</a></li><li class="toc-2"><a href="#8-links-and-images">8. Links and images</a></li><li class="toc-3"><a href="#81-links">8.1 Links</a></li><li class="toc-3"><a href="#82-images">8.2 Images</a></li><li class="toc-2"><a href="#9-comments">9. Comments</a></li></ul></details>
+<article class="prose" lang="en">
+<h1 id="markdown-specification">Markdown Specification</h1><p class="translation-note">此页面尚无中文译文，以下显示英文原文。</p>
+<div class="web-intro"><blockquote>
+<p>TMD extends this Markdown syntax. See the <a href="../tmd/">TMD specification</a> for tasks and metadata.</p>
+</blockquote>
+</div>
+<p>This document describes the Markdown syntax underlying the <a href="../tmd/">TMD Document Specification</a>. It is based on <a href="https://spec.commonmark.org/">CommonMark</a> with the tables, strikethrough, autolinks, and task lists of <a href="https://github.github.com/gfm/">GitHub Flavored Markdown</a>. Where this document does not define a Markdown construct, those specifications apply. TMD-specific rules take precedence where they differ.</p>
+<p>The key words MUST, MUST NOT, SHOULD, SHOULD NOT, and MAY are to be interpreted as described in RFC 2119 and RFC 8174 when they appear in uppercase.</p>
+<h2 id="1-document-structure">1. Document structure</h2>
+<p>A document is a sequence of Markdown blocks: headings, paragraphs, lists, block quotes, tables, code blocks, and thematic breaks.</p>
+<h2 id="2-paragraphs-and-line-breaks">2. Paragraphs and line breaks</h2>
+<p>Paragraphs are separated by blank lines. A single newline within a paragraph is a soft break by default. Two trailing spaces, a trailing backslash, <code>&lt;br&gt;</code>, or <code>&lt;br/&gt;</code> produce a hard break. A renderer MAY offer an option to render every soft break as a hard break and to preserve repeated spaces.</p>
+<h2 id="3-headings">3. Headings</h2>
+<p>ATX headings use one to six <code>#</code> characters followed by whitespace and the heading text. An optional closing sequence of <code>#</code> characters, preceded by whitespace, is excluded from the title.</p>
+<pre><code class="language-markdown"># Heading 1
+## Heading 2 ##
+</code></pre>
+<p>A setext heading consists of a paragraph followed by a line of <code>=</code> characters for level 1 or <code>-</code> characters for level 2.</p>
+<pre><code class="language-markdown">Heading 1
+=========
+
+Heading 2
+---------
+</code></pre>
+<p>A heading begins a section that extends until the next heading of the same or a higher level, or until the end of the document.</p>
+<h2 id="4-lists-block-quotes-and-thematic-breaks">4. Lists, block quotes, and thematic breaks</h2>
+<p>Unordered list items begin with <code>-</code>, <code>*</code>, or <code>+</code> followed by whitespace. Ordered list items begin with one or more digits followed by <code>.</code> or <code>)</code> and whitespace. Lists may be nested by indentation.</p>
+<pre><code class="language-markdown">- Alpha
+  - Nested alpha
+- Beta
+
+1. First
+2. Second
+</code></pre>
+<p>A block quote begins each line with <code>&gt;</code>. Block quotes may contain other Markdown blocks, including nested block quotes.</p>
+<pre><code class="language-markdown">&gt; Quoted paragraph.
+&gt;
+&gt; &gt; Nested quote.
+</code></pre>
+<p>A thematic break is a line containing at least three matching <code>-</code>, <code>*</code>, or <code>_</code> characters, optionally separated by spaces.</p>
+<h2 id="5-code">5. Code</h2>
+<h3 id="51-fenced-code">5.1 Fenced code</h3>
+<p>A fenced code block opens with a line whose first non-whitespace characters are three or more backticks or three or more tildes. The remainder of the opening line is an optional information string, whose first word identifies the language.</p>
+<p>The block closes at the next line consisting of the same fence character, repeated at least as many times as in the opening fence, with only surrounding whitespace. If no closing fence exists, the block continues to the end of the file, and a validator SHOULD report the unclosed fence.</p>
+<pre><code class="language-markdown">```rust
+fn main() {
+    println!(&quot;Hello&quot;);
+}
+```
+</code></pre>
+<h3 id="52-indented-code">5.2 Indented code</h3>
+<p>An indented code block consists of lines indented by four spaces or a tab, outside a list or other container that accounts for that indentation.</p>
+<h3 id="53-inline-code">5.3 Inline code</h3>
+<p>Inline code is enclosed in matching sequences of backticks, for example <code>`let x = 1`</code>. Its content is literal.</p>
+<h2 id="6-tables">6. Tables</h2>
+<p>Tables use GitHub Flavored Markdown syntax. A header row is followed by a delimiter row; <code>:---</code> aligns left, <code>:---:</code> centers, <code>---:</code> aligns right, and <code>---</code> leaves alignment unspecified. The delimiter row MUST have the same number of cells as the header row. A literal <code>|</code> within a cell is written <code>\|</code>.</p>
+<pre><code class="language-markdown">| Left | Center | Right |
+| :--- | :----: | ----: |
+| a | b | c |
+</code></pre>
+<h2 id="7-inline-formatting">7. Inline formatting</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Syntax</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>**bold**</code>, <code>__bold__</code></td>
+<td>Bold</td>
+</tr>
+<tr>
+<td><code>*italic*</code>, <code>_italic_</code></td>
+<td>Italic</td>
+</tr>
+<tr>
+<td><code>***bold italic***</code></td>
+<td>Bold and italic</td>
+</tr>
+<tr>
+<td><code>~~struck~~</code></td>
+<td>Strikethrough</td>
+</tr>
+<tr>
+<td><code>`code`</code></td>
+<td>Inline code</td>
+</tr>
+</tbody>
+</table></div>
+<p>A backslash before ASCII punctuation makes that punctuation literal, for example <code>\*not italic\*</code>.</p>
+<h2 id="8-links-and-images">8. Links and images</h2>
+<h3 id="81-links">8.1 Links</h3>
+<p>Inline links, reference links, angle-bracket autolinks, and bare URL autolinks are supported.</p>
+<pre><code class="language-markdown">[CommonMark](https://spec.commonmark.org/)
+[CommonMark reference][cm]
+&lt;https://example.com&gt;
+https://example.com
+
+[cm]: https://spec.commonmark.org/
+</code></pre>
+<h3 id="82-images">8.2 Images</h3>
+<p>An image is written as <code>![alternative text](destination)</code>, with an optional title:</p>
+<pre><code class="language-markdown">![Architecture](images/architecture.png)
+![Architecture](images/architecture.png &quot;System architecture&quot;)
+</code></pre>
+<p>A destination containing spaces SHOULD be enclosed in angle brackets: <code>![Photo](&lt;my photo.png&gt;)</code>.</p>
+<h2 id="9-comments">9. Comments</h2>
+<p>HTML comments, <code>&lt;!-- ... --&gt;</code>, are hidden when rendered and are preserved in the source. A comment inside inline code or a fenced code block is literal code.</p>
+
+</article>
+<div class="source-links">
+<a href="https://github.com/lenik/tmdspec/blob/master/doc/markdown.md">在 GitHub 上查看源代码</a>
+<a href="https://github.com/lenik/tmdspec/edit/master/doc/markdown.md">编辑此页面</a></div>
+<nav class="pager" aria-label="上一页 / 下一页">
+<a href="../tmd/"><span>上一页</span>TMD</a>
+<a class="next" href="../mdq/"><span>下一页</span>mdq</a>
+</nav>
+</main>
+<aside class="toc" aria-label="本页内容"><h2>本页内容</h2><ul><li class="toc-2"><a href="#1-document-structure">1. Document structure</a></li><li class="toc-2"><a href="#2-paragraphs-and-line-breaks">2. Paragraphs and line breaks</a></li><li class="toc-2"><a href="#3-headings">3. Headings</a></li><li class="toc-2"><a href="#4-lists-block-quotes-and-thematic-breaks">4. Lists, block quotes, and thematic breaks</a></li><li class="toc-2"><a href="#5-code">5. Code</a></li><li class="toc-3"><a href="#51-fenced-code">5.1 Fenced code</a></li><li class="toc-3"><a href="#52-indented-code">5.2 Indented code</a></li><li class="toc-3"><a href="#53-inline-code">5.3 Inline code</a></li><li class="toc-2"><a href="#6-tables">6. Tables</a></li><li class="toc-2"><a href="#7-inline-formatting">7. Inline formatting</a></li><li class="toc-2"><a href="#8-links-and-images">8. Links and images</a></li><li class="toc-3"><a href="#81-links">8.1 Links</a></li><li class="toc-3"><a href="#82-images">8.2 Images</a></li><li class="toc-2"><a href="#9-comments">9. Comments</a></li></ul></aside>
+</div>
+<footer class="site-footer">
+<span>tmdspec 1.4.0 · <a href="../../../LICENSE.txt">AGPL-3.0-or-later</a></span>
+<nav aria-label="GitHub">
+<a href="https://github.com/lenik/tmdspec">GitHub</a>
+<a href="https://github.com/lenik/tmdspec/releases">发行版本</a>
+<a href="https://github.com/lenik/tmdspec/issues">Issues</a>
+<a href="https://www.npmjs.com/package/tmdspec">npm</a>
+</nav>
+</footer>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<!-- Copyright (C) 2026 Lenik <tmdcheck@bodz.net> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TMD Editor for IntelliJ IDEA — tmdspec</title>
+<meta name="description" content="TMD Editor for IntelliJ IDEA Language support for Todo Markdown (.tmd) files in IntelliJ IDEA 2024.3 and later. Building requires Java 17 or later. Features Syntax highlighting for">
+<link rel="canonical" href="https://lenik.github.io/tmdspec/zh-cn/editors/intellij/">
+<link rel="alternate" hreflang="en" href="https://lenik.github.io/tmdspec/editors/intellij/">
+<link rel="alternate" hreflang="zh-CN" href="https://lenik.github.io/tmdspec/zh-cn/editors/intellij/">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/base.css">
+<link rel="stylesheet" href="../../../assets/switcher.css">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script type="module" src="../../../assets/site.js"></script>
+</head>
+<body data-root="../../../" data-locale="zh-cn">
+<a class="skip" href="#content">跳到正文</a>
+<header class="site-header">
+<a class="brand" href="../../"><span class="brand-mark" aria-hidden="true">✓</span>tmdspec</a>
+<nav class="top-nav" aria-label="文档">
+<a href="../../docs/">文档</a>
+<a href="../../../playground/">演练场</a>
+<a href="../../downloads/">下载</a>
+<a href="https://github.com/lenik/tmdspec">GitHub</a>
+</nav>
+<div class="preferences">
+<select id="locale" aria-label="语言">
+<option value="../../../editors/intellij/">English</option>
+<option value="./" selected>简体中文</option>
+</select>
+<div id="theme-switcher"></div>
+</div>
+</header>
+<div class="layout">
+<aside class="sidebar">
+<details id="sidebar-menu" open>
+<summary>文档菜单</summary>
+<div class="search">
+<input id="search" type="search" placeholder="搜索文档" aria-label="搜索文档" autocomplete="off">
+<ul id="search-results" hidden></ul>
+</div>
+<nav aria-label="文档菜单"><div class="nav-group"><h2>概览</h2><ul><li><a href="../../">首页</a></li><li><a href="../../docs/">文档目录</a></li><li><a href="../../downloads/">下载</a></li><li><a href="../../license/">许可证</a></li></ul></div>
+<div class="nav-group"><h2>规范</h2><ul><li><a href="../../spec/tmd/">TMD</a></li><li><a href="../../spec/markdown/">Markdown</a></li><li><a href="../../spec/mdq/">mdq</a></li><li><a href="../../spec/tmdq/">tmdq</a></li></ul></div>
+<div class="nav-group"><h2>指南</h2><ul><li><a href="../../guide/user/">用户指南</a></li><li><a href="../../guide/developer/">开发者指南</a></li><li><a href="../../reference/tmdq/">tmdq 命令参考</a></li><li><a href="../../reference/desktop/">tmdquery 桌面应用</a></li><li><a href="../../reference/tmd-core/">tmd-core (Rust)</a></li><li><a href="../../reference/website/">构建本网站</a></li></ul></div>
+<div class="nav-group"><h2>软件包</h2><ul><li><a href="../../packages/tmdspec/">tmdspec</a></li><li><a href="../../packages/tmd-webview/">tmd-webview</a></li><li><a href="../../packages/tmd-playground/">tmd-playground</a></li><li><a href="../../packages/tmd-language/">tmd-language</a></li></ul></div>
+<div class="nav-group"><h2>编辑器</h2><ul><li><a href="../eclipse/">Eclipse</a></li><li><a href="./" aria-current="page">IntelliJ IDEA</a></li><li><a href="../vim/">Vim and Neovim</a></li><li><a href="../kate/">Kate</a></li></ul></div>
+<div class="nav-group"><h2>API 参考</h2><ul><li><a href="../../api/">TypeScript API</a></li></ul></div></nav>
+</details>
+</aside>
+<main id="content" tabindex="-1">
+<details class="mobile-toc"><summary>本页内容</summary><ul><li class="toc-2"><a href="#features">Features</a></li><li class="toc-2"><a href="#build-and-test">Build and test</a></li><li class="toc-2"><a href="#installation">Installation</a></li><li class="toc-2"><a href="#usage">Usage</a></li><li class="toc-2"><a href="#linting">Linting</a></li><li class="toc-2"><a href="#license">License</a></li></ul></details>
+<article class="prose" lang="en">
+<h1 id="tmd-editor-for-intellij-idea">TMD Editor for IntelliJ IDEA</h1><p class="translation-note">此页面尚无中文译文，以下显示英文原文。</p>
+<p>Language support for Todo Markdown (<code>.tmd</code>) files in IntelliJ IDEA 2024.3 and later. Building requires Java 17 or later.</p>
+<h2 id="features">Features</h2>
+<ul>
+<li>Syntax highlighting for Markdown and canonical TMD syntax: task states, attributes, metadata, identifiers, tags, assignees, wiki links, highlights, directives, images, diagrams, mathematics, front matter, and comments. Colors can be customized under <strong>Settings &gt; Editor &gt; Color Scheme &gt; TMD</strong>.</li>
+<li>Folding for headings, nested tasks and lists, fenced code, front matter, display mathematics, and multiline comments.</li>
+<li>Context-sensitive completion for tasks, metadata, directives, attributes, tags, assignees, wiki links, and diagram fences.</li>
+<li>Asynchronous linting with the <code>tmdspec</code> CLI and quick fixes for suggested corrections.</li>
+</ul>
+<p>The editor recognizes only canonical task states (<code>[ ]</code>, <code>[x]</code>, <code>[-]</code>, <code>[/]</code>) and canonical metadata keys. Invalid legacy forms are marked as errors. Content inside fenced code blocks is kept literal.</p>
+<h2 id="build-and-test">Build and test</h2>
+<p>Run from this directory:</p>
+<pre><code class="language-sh">./build.sh
+</code></pre>
+<p>On Windows:</p>
+<pre><code class="language-bat">build.cmd
+</code></pre>
+<p>The build compiles the plugin, runs the tests, and creates <code>build/dist/tmd-intellij-1.0.0.zip</code>.</p>
+<p><code>./build.sh test</code> performs the same build and tests. <code>./build.sh clean</code> removes build output.</p>
+<p>The build automatically locates an installed IntelliJ IDEA or Android Studio. To select one explicitly:</p>
+<pre><code class="language-sh">IDEA_HOME=/path/to/idea ./build.sh
+</code></pre>
+<p>If no IDE is installed, the build downloads IntelliJ IDEA Community 2024.3.5 (about 800 MB) from the Huawei Cloud Maven mirror into <code>.deps/</code>. Set <code>TMD_IDEA_MIRROR</code> to another Maven repository root, or <code>TMD_OFFLINE=1</code> to disable downloads.</p>
+<p>This directory is self-contained and can be copied independently.</p>
+<h2 id="installation">Installation</h2>
+<ol>
+<li>Open <strong>Settings &gt; Plugins</strong>.</li>
+<li>Click the gear icon and choose <strong>Install Plugin from Disk...</strong>.</li>
+<li>Select <code>build/dist/tmd-intellij-1.0.0.zip</code>.</li>
+<li>Restart the IDE if prompted.</li>
+</ol>
+<p>For manual installation, extract the ZIP file into the IDE's plugins directory.</p>
+<h2 id="usage">Usage</h2>
+<p>Open a <code>.tmd</code> file. To edit another Markdown file as TMD, use <strong>File &gt; File Properties &gt; Associate with File Type...</strong> and select <strong>TMD</strong>.</p>
+<ul>
+<li>Press <strong>Ctrl+Space</strong> for completion.</li>
+<li>Use the folding controls in the gutter or <strong>Code &gt; Folding</strong>.</li>
+<li>Press <strong>Alt+Enter</strong> on a diagnostic to apply a suggested fix.</li>
+</ul>
+<h2 id="linting">Linting</h2>
+<p>Install the TMD command-line tool so that <code>tmdspec</code> is on <code>PATH</code>. The plugin runs:</p>
+<pre><code class="language-sh">tmdspec lint --format json --stdin /absolute/path/file.tmd
+</code></pre>
+<p>The current editor contents, including unsaved changes, are sent to standard input. If <code>tmdspec</code> is unavailable, the plugin tries <code>tmdlint</code>.</p>
+<p>Configure the executable or disable linting under <strong>Settings &gt; Tools &gt; TMD</strong>. The <code>TMDSPEC_LINT</code> environment variable can also specify the executable when no preference is set.</p>
+<p>Linting runs in the background and times out after 10 seconds. If the CLI is missing or fails, the editor continues to work and displays built-in diagnostics.</p>
+<h2 id="license">License</h2>
+<p>AGPL-3.0-or-later. See <a href="https://github.com/lenik/tmdspec/blob/master/editors/intellij/LICENSE">LICENSE</a>.</p>
+
+</article>
+<div class="source-links">
+<a href="https://github.com/lenik/tmdspec/blob/master/editors/intellij/README.md">在 GitHub 上查看源代码</a>
+<a href="https://github.com/lenik/tmdspec/edit/master/editors/intellij/README.md">编辑此页面</a></div>
+<nav class="pager" aria-label="上一页 / 下一页">
+<a href="../eclipse/"><span>上一页</span>Eclipse</a>
+<a class="next" href="../vim/"><span>下一页</span>Vim and Neovim</a>
+</nav>
+</main>
+<aside class="toc" aria-label="本页内容"><h2>本页内容</h2><ul><li class="toc-2"><a href="#features">Features</a></li><li class="toc-2"><a href="#build-and-test">Build and test</a></li><li class="toc-2"><a href="#installation">Installation</a></li><li class="toc-2"><a href="#usage">Usage</a></li><li class="toc-2"><a href="#linting">Linting</a></li><li class="toc-2"><a href="#license">License</a></li></ul></aside>
+</div>
+<footer class="site-footer">
+<span>tmdspec 1.4.0 · <a href="../../../LICENSE.txt">AGPL-3.0-or-later</a></span>
+<nav aria-label="GitHub">
+<a href="https://github.com/lenik/tmdspec">GitHub</a>
+<a href="https://github.com/lenik/tmdspec/releases">发行版本</a>
+<a href="https://github.com/lenik/tmdspec/issues">Issues</a>
+<a href="https://www.npmjs.com/package/tmdspec">npm</a>
+</nav>
+</footer>
+</body>
+</html>

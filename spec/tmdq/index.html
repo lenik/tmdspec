@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<!-- Copyright (C) 2026 Lenik <tmdcheck@bodz.net> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tmdq Specification — tmdspec</title>
+<meta name="description" content="tmdq Specification Status: Draft. tmdq queries and edits tasks in TMD documents. It is a variant of mdq: it uses the same command-line syntax, sources, conditions, and joins, and r">
+<link rel="canonical" href="https://lenik.github.io/tmdspec/spec/tmdq/">
+<link rel="alternate" hreflang="en" href="https://lenik.github.io/tmdspec/spec/tmdq/">
+<link rel="alternate" hreflang="zh-CN" href="https://lenik.github.io/tmdspec/zh-cn/spec/tmdq/">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/base.css">
+<link rel="stylesheet" href="../../assets/switcher.css">
+<link rel="stylesheet" href="../../assets/style.css">
+<script type="module" src="../../assets/site.js"></script>
+</head>
+<body data-root="../../" data-locale="en">
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="../../"><span class="brand-mark" aria-hidden="true">✓</span>tmdspec</a>
+<nav class="top-nav" aria-label="Documentation">
+<a href="../../docs/">Documentation</a>
+<a href="../../playground/">Playground</a>
+<a href="../../downloads/">Downloads</a>
+<a href="https://github.com/lenik/tmdspec">GitHub</a>
+</nav>
+<div class="preferences">
+<select id="locale" aria-label="Language">
+<option value="./" selected>English</option>
+<option value="../../zh-cn/spec/tmdq/">简体中文</option>
+</select>
+<div id="theme-switcher"></div>
+</div>
+</header>
+<div class="layout">
+<aside class="sidebar">
+<details id="sidebar-menu" open>
+<summary>Documentation menu</summary>
+<div class="search">
+<input id="search" type="search" placeholder="Search documentation" aria-label="Search documentation" autocomplete="off">
+<ul id="search-results" hidden></ul>
+</div>
+<nav aria-label="Documentation menu"><div class="nav-group"><h2>Overview</h2><ul><li><a href="../../">Home</a></li><li><a href="../../docs/">Documentation</a></li><li><a href="../../downloads/">Downloads</a></li><li><a href="../../license/">License</a></li></ul></div>
+<div class="nav-group"><h2>Specifications</h2><ul><li><a href="../tmd/">TMD</a></li><li><a href="../markdown/">Markdown</a></li><li><a href="../mdq/">mdq</a></li><li><a href="./" aria-current="page">tmdq</a></li></ul></div>
+<div class="nav-group"><h2>Guides</h2><ul><li><a href="../../guide/user/">User guide</a></li><li><a href="../../guide/developer/">Developer guide</a></li><li><a href="../../reference/tmdq/">tmdq command reference</a></li><li><a href="../../reference/desktop/">tmdquery desktop</a></li><li><a href="../../reference/tmd-core/">tmd-core (Rust)</a></li><li><a href="../../reference/website/">Building this website</a></li></ul></div>
+<div class="nav-group"><h2>Packages</h2><ul><li><a href="../../packages/tmdspec/">tmdspec</a></li><li><a href="../../packages/tmd-webview/">tmd-webview</a></li><li><a href="../../packages/tmd-playground/">tmd-playground</a></li><li><a href="../../packages/tmd-language/">tmd-language</a></li></ul></div>
+<div class="nav-group"><h2>Editors</h2><ul><li><a href="../../editors/eclipse/">Eclipse</a></li><li><a href="../../editors/intellij/">IntelliJ IDEA</a></li><li><a href="../../editors/vim/">Vim and Neovim</a></li><li><a href="../../editors/kate/">Kate</a></li></ul></div>
+<div class="nav-group"><h2>API reference</h2><ul><li><a href="../../api/">TypeScript API</a></li></ul></div></nav>
+</details>
+</aside>
+<main id="content" tabindex="-1">
+<details class="mobile-toc"><summary>On this page</summary><ul><li class="toc-2"><a href="#1-scope">1. Scope</a></li><li class="toc-2"><a href="#2-command-line">2. Command line</a></li><li class="toc-2"><a href="#3-reading-tasks">3. Reading tasks</a></li><li class="toc-3"><a href="#31-tmd-output">3.1 TMD output</a></li><li class="toc-2"><a href="#4-sources">4. Sources</a></li><li class="toc-2"><a href="#5-fields-and-conditions">5. Fields and conditions</a></li><li class="toc-2"><a href="#6-editing-tasks">6. Editing tasks</a></li><li class="toc-2"><a href="#7-other-actions">7. Other actions</a></li><li class="toc-2"><a href="#8-options-and-errors">8. Options and errors</a></li><li class="toc-2"><a href="#9-fragments-and-updates">9. Fragments and updates</a></li><li class="toc-2"><a href="#10-copying-selected-tasks-into-documents">10. Copying selected tasks into documents</a></li></ul></details>
+<article class="prose">
+<h1 id="tmdq-specification">tmdq Specification</h1>
+<div class="web-intro"><blockquote>
+<p><a href="../../playground/">Try tmdq in the online playground</a>. Changes made by queries are shown as differences before you apply them.</p>
+</blockquote>
+</div>
+<p><strong>Status:</strong> Draft.</p>
+<p><code>tmdq</code> queries and edits tasks in <a href="../tmd/">TMD documents</a>. It is a variant of <a href="../mdq/">mdq</a>: it uses the same command-line syntax, sources, conditions, and joins, and returns only task nodes. Its query output is TMD.</p>
+<h2 id="1-scope">1. Scope</h2>
+<ul>
+<li>tmdspec provides the <code>mdq</code> and <code>tmdq</code> crates and executables. <code>tmdq</code> builds on <code>mdq</code> and <code>tmd-core</code>.</li>
+<li><code>tmdq</code> provides task queries, agenda, and basic editing, conversion, export, linting, and undo.</li>
+<li>TMDCheck depends on these crates. Its <code>tmd</code> command adds <code>trends</code>, <code>stats</code>, <code>tags</code>, <code>assignees</code>, and <code>print</code>.</li>
+<li>The syntax in this document replaces the previous <code>&lt;filters&gt; &lt;command&gt; &lt;arguments&gt;</code> syntax. The previous filter forms, such as <code>tmdq '#work' ls</code>, are errors in <code>tmdq</code>.</li>
+</ul>
+<h2 id="2-command-line">2. Command line</h2>
+<pre><code class="language-text">tmdq &lt;action&gt; [action arguments] [from &lt;source&gt; ...] [where &lt;condition&gt; ...] [group by &lt;field&gt; ... [having &lt;condition&gt; ...]] [order by &lt;field&gt; ...] [limit &lt;n&gt;] [offset &lt;n&gt;]
+</code></pre>
+<p>The query is passed as separate command-line arguments:</p>
+<pre><code class="language-sh">tmdq select title from search_dirs where @user and private and due within 3d
+tmdq echo from '#project1' where @alice due within 3d
+</code></pre>
+<p>Only individual arguments with special meaning to the shell need quoting or escaping. See <a href="../mdq/#1-command-line">mdq</a>.</p>
+<p>In sources, conditions, and the arguments of <code>tag</code> and <code>untag</code>, <code>%tag</code> is equivalent to <code>'#tag'</code> and does not need shell quoting:</p>
+<pre><code class="language-sh">tmdq echo from %project1 where %work
+tmdq tag %urgent from notes.tmd where ^prepare
+</code></pre>
+<h2 id="3-reading-tasks">3. Reading tasks</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>echo</code></td>
+<td>The complete original task, including its state, metadata, identifier, and nested content.</td>
+</tr>
+<tr>
+<td><code>select *</code></td>
+<td>Same as <code>echo</code>.</td>
+</tr>
+<tr>
+<td><code>select &lt;field&gt;, &lt;field&gt;, ...</code></td>
+<td>A new TMD task containing the selected fields.</td>
+</tr>
+<tr>
+<td><code>agenda [days &lt;n&gt;]</code></td>
+<td>Open tasks that are overdue or due within <code>n</code> days. The default is 7 days.</td>
+</tr>
+<tr>
+<td><code>describe &lt;action&gt; ...</code></td>
+<td>Estimate the cost of a query or editing action without executing it. See <a href="../mdq/#10-cost-analysis">mdq Section 10</a>.</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>tmdq</code> traverses the same AST as <code>mdq</code> and discards every node that is not a task. Each task, including each nested task, is evaluated independently.</p>
+<h3 id="31-tmd-output">3.1 TMD output</h3>
+<p>Given:</p>
+<pre><code class="language-markdown">- [x] Prepare release #work @alice [ priority:: 1 ] [ due:: 2026-12-30 ] ^prepare
+</code></pre>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Query</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tmdq echo</code></td>
+<td><code>- [x] Prepare release #work @alice [ priority:: 1 ] [ due:: 2026-12-30 ] ^prepare</code></td>
+</tr>
+<tr>
+<td><code>tmdq select \*</code></td>
+<td>Same as <code>echo</code>.</td>
+</tr>
+<tr>
+<td><code>tmdq select title, due</code></td>
+<td><code>- [ ] Prepare release #work @alice [ due:: 2026-12-30 ]</code></td>
+</tr>
+<tr>
+<td><code>tmdq select due, title</code></td>
+<td><code>- [ ] Prepare release #work @alice [ due:: 2026-12-30 ]</code></td>
+</tr>
+<tr>
+<td><code>tmdq select state, &quot;'hi '&quot;, title</code></td>
+<td><code>- [x] hi Prepare release #work @alice</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Projected output follows these rules:</p>
+<ol>
+<li>Every result is a TMD task list item.</li>
+<li>If <code>state</code> is selected, the checkbox reflects the original task state. <code>state</code> is not repeated in the task body. Otherwise the checkbox is <code>[ ]</code>.</li>
+<li><code>a</code>, <code>title</code>, <code>text</code>, and literals form the task text. Adjacent fields are separated by a space; literals are inserted as written.</li>
+<li>Selected metadata fields are written after the task text in canonical TMD form, such as <code>[ due:: 2026-12-30 ]</code>, regardless of where they appear in the projection.</li>
+<li>A selected <code>id</code> is written as the trailing <code>^id</code>.</li>
+<li>A missing metadata field is omitted.</li>
+<li>If the projection begins with <code>ROWNUM</code>, the output is a numbered task list starting at 1.</li>
+</ol>
+<p><code>agenda</code> writes complete original tasks, ordered by effective deadline and then by priority.</p>
+<h2 id="4-sources">4. Sources</h2>
+<pre><code class="language-sh">tmdq echo
+tmdq echo from search_dirs
+tmdq echo from '#project1'
+tmdq echo from notes.tmd, archive
+</code></pre>
+<ul>
+<li>Without <code>from</code>, or with <code>from search_dirs</code>, <code>tmdq</code> searches all TMD documents in the default search directories. Directory searches include <code>.tmd</code>, <code>.md</code>, and <code>.markdown</code> files, because TMD content may be stored in Markdown files.</li>
+<li><code>from '#project1'</code> finds documents containing <code>#project1</code>. Each tagged heading, task, or other node starts a search scope that includes that node and all its descendants.</li>
+<li>A file or directory path restricts the search to that path.</li>
+</ul>
+<p>Joins and aliases follow <a href="../mdq/#6-joins-and-aliases">mdq Section 6</a>. Each joined source contains only tasks:</p>
+<pre><code class="language-sh">tmdq select title a, title b from team.tmd a left join archive.tmd b on id a == id b
+</code></pre>
+<h2 id="5-fields-and-conditions">5. Fields and conditions</h2>
+<p><code>tmdq</code> supports all node predicates and fields defined by <code>mdq</code>, plus the following task fields.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>title</code></td>
+<td>Task text after the checkbox, without metadata, presentation attributes, or identifier.</td>
+</tr>
+<tr>
+<td><code>state</code></td>
+<td><code>open</code>, <code>done</code>, <code>closed</code>, or <code>cancelled</code>.</td>
+</tr>
+<tr>
+<td><code>id</code></td>
+<td>Task identifier without <code>^</code>.</td>
+</tr>
+<tr>
+<td><code>priority</code></td>
+<td>1 (highest) to 5 (lowest).</td>
+</tr>
+<tr>
+<td><code>tags</code></td>
+<td>Tags on the task and its ancestor headings.</td>
+</tr>
+<tr>
+<td><code>assignee</code></td>
+<td>Assignees on the task and its ancestor headings.</td>
+</tr>
+<tr>
+<td><code>private</code></td>
+<td>True if the task or an ancestor task is private.</td>
+</tr>
+<tr>
+<td><code>created</code>, <code>started</code>, <code>scheduled</code>, <code>due</code>, <code>completion</code>, <code>cancelled</code></td>
+<td>Corresponding lifecycle date.</td>
+</tr>
+<tr>
+<td><code>deadline</code></td>
+<td>Effective deadline: <code>due</code>, otherwise <code>scheduled</code>, otherwise the deadline derived from recurrence.</td>
+</tr>
+<tr>
+<td><code>repeat</code></td>
+<td>Recurrence rule.</td>
+</tr>
+<tr>
+<td><code>outline</code></td>
+<td>Dotted outline number.</td>
+</tr>
+<tr>
+<td><code>meta.KEY</code></td>
+<td>Custom metadata field.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Additional predicates:</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Predicate</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>#tag</code></td>
+<td>The task has the tag, directly or through an ancestor heading.</td>
+</tr>
+<tr>
+<td><code>@user</code></td>
+<td>The task is assigned to the user, directly or through an ancestor heading.</td>
+</tr>
+<tr>
+<td><code>^id</code></td>
+<td>The task has the given identifier.</td>
+</tr>
+<tr>
+<td><code>open</code>, <code>done</code>, <code>closed</code>, <code>cancelled</code></td>
+<td>The task has that state.</td>
+</tr>
+<tr>
+<td><code>overdue</code></td>
+<td>The task is open and its effective deadline is before today.</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>cancelled</code> is both a lifecycle date field and a state predicate. Used alone, it tests the cancelled state. Followed by a comparison operator, it refers to the cancellation date.</p>
+<pre><code class="language-sh">tmdq select title, due where @alice private due within 3d
+tmdq echo where '(' '#work' or '#home' ')' not done
+tmdq select title, priority where h1_index '&gt;' 3
+tmdq echo where priority '&lt;=' 2 due == tomorrow
+</code></pre>
+<p>More examples:</p>
+<pre><code class="language-sh">tmdq select rank priority, ellipsis 30 title, priority where open order by priority
+tmdq select title, parent where parent is not null
+tmdq select title, default &quot;'Unassigned'&quot; assignee where assignee is null
+tmdq select distinct assignee where open
+tmdq select assignee, total where open group by assignee having total '&gt;=' 2 order by total desc
+tmdq select title where priority in 1, 2 and title starts Review
+</code></pre>
+<p><code>due within 3d</code> matches due dates from today through the third following day, inclusive. A task without a due date does not match.</p>
+<h2 id="6-editing-tasks">6. Editing tasks</h2>
+<p>Editing actions use the same <code>&lt;action&gt; [arguments] [from ...] [where ...]</code> structure.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>check [STATE]</code></td>
+<td>Set the task state. The default is <code>done</code>.</td>
+</tr>
+<tr>
+<td><code>toggle</code></td>
+<td>Toggle between open and done.</td>
+</tr>
+<tr>
+<td><code>add TEXT</code></td>
+<td>Add a task to the selected document or under the selected task.</td>
+</tr>
+<tr>
+<td><code>remove</code></td>
+<td>Remove selected tasks and their descendants.</td>
+</tr>
+<tr>
+<td><code>rename TEXT</code></td>
+<td>Replace the task title.</td>
+</tr>
+<tr>
+<td><code>set FIELD=VALUE ...</code></td>
+<td>Set metadata. <code>FIELD=none</code> clears the field.</td>
+</tr>
+<tr>
+<td><code>tag TAG ...</code></td>
+<td>Add tags.</td>
+</tr>
+<tr>
+<td><code>untag TAG ...</code></td>
+<td>Remove tags.</td>
+</tr>
+<tr>
+<td><code>assign USER ...</code></td>
+<td>Add assignees.</td>
+</tr>
+<tr>
+<td><code>note TEXT</code></td>
+<td>Append a note.</td>
+</tr>
+<tr>
+<td><code>move --to PATH</code></td>
+<td>Move selected tasks to another document.</td>
+</tr>
+<tr>
+<td><code>copy --to PATH</code></td>
+<td>Copy selected tasks to another document.</td>
+</tr>
+<tr>
+<td><code>sort [FIELD]</code></td>
+<td>Sort sibling tasks in the document.</td>
+</tr>
+<tr>
+<td><code>archive --to PATH</code></td>
+<td>Move finished tasks to an archive document.</td>
+</tr>
+<tr>
+<td><code>edit</code></td>
+<td>Open selected tasks in an editor.</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-sh">tmdq check from notes.tmd where ^prepare
+tmdq set priority=1 due=tomorrow from notes.tmd where ^prepare
+tmdq add 'Write tests' from notes.tmd where ^prepare
+tmdq --multiple remove from '#project1' where cancelled
+tmdq undo
+</code></pre>
+<ul>
+<li>An editing action that targets existing tasks MUST have a <code>where</code> condition or a restricted <code>from</code> source, unless <code>--multiple</code> is given.</li>
+<li>If an edit selects more than one task, it fails unless <code>--multiple</code> is given.</li>
+<li>The <code>sort</code> action changes the order of sibling tasks stored in the document. Use the <code>order by</code> clause to change only the order of query results.</li>
+<li><code>sort</code> without a <code>where</code> condition treats each selected document as one target.</li>
+<li><code>add</code> without a <code>where</code> condition adds the task to the selected document, or under the heading or task selected by a tag source.</li>
+<li><code>--dry-run</code> shows proposed changes without writing documents.</li>
+<li>Editing actions do not accept joins.</li>
+<li>The engine determines all targets before writing. Each successful edit can be reversed with <code>tmdq undo</code>.</li>
+</ul>
+<h2 id="7-other-actions">7. Other actions</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tree</code></td>
+<td>Write documents as nested TMD task lists, without numbering. Each heading becomes a parent task. Its state is the common state of its displayed descendant tasks, or open if those states differ or there are no tasks. Unfiltered trees include headings without tasks. Previews can display numbering separately. The source document remains unchanged.</td>
+</tr>
+<tr>
+<td><code>grep PATTERN</code></td>
+<td>Search document lines.</td>
+</tr>
+<tr>
+<td><code>count</code></td>
+<td>Count matching tasks.</td>
+</tr>
+<tr>
+<td><code>export --format FORMAT</code></td>
+<td>Export matching tasks to Markdown, HTML, PDF, JSON, CSV, or iCalendar.</td>
+</tr>
+<tr>
+<td><code>convert FILE --to FORMAT</code></td>
+<td>Convert a document between TMD, ChronoArchive, and Parlang.</td>
+</tr>
+<tr>
+<td><code>new PATH</code></td>
+<td>Create a document.</td>
+</tr>
+<tr>
+<td><code>lint</code></td>
+<td>Check documents for errors. <code>--fix</code> applies safe fixes.</td>
+</tr>
+<tr>
+<td><code>undo</code></td>
+<td>Undo the most recent edit.</td>
+</tr>
+<tr>
+<td><code>index</code>, <code>paths</code></td>
+<td>Inspect the index and search paths.</td>
+</tr>
+<tr>
+<td><code>completion SHELL</code>, <code>help</code></td>
+<td>Print shell completions or help.</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>tree</code>, <code>grep</code>, <code>count</code>, <code>export</code>, and <code>lint</code> accept the same <code>from</code> and <code>where</code> clauses.</p>
+<h2 id="8-options-and-errors">8. Options and errors</h2>
+<p><code>tmdq</code> accepts the options of <code>mdq</code>, including <code>-I DIR</code> for additional search directories and <code>--gui</code> to show results in the <a href="../../reference/desktop/">tmdquery desktop application</a>, and the following:</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--multiple</code></td>
+<td>Allow an edit affecting multiple tasks.</td>
+</tr>
+<tr>
+<td><code>--dry-run</code></td>
+<td>Show proposed edits without writing.</td>
+</tr>
+<tr>
+<td><code>--index-db DB</code></td>
+<td>Use the specified SQLite index.</td>
+</tr>
+<tr>
+<td><code>--no-index</code></td>
+<td>Use a temporary in-memory index.</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>Write machine-readable JSON instead of TMD.</td>
+</tr>
+<tr>
+<td><code>--quiet</code></td>
+<td>Suppress messages about successful edits.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Exit status is 0 for success, 1 for an execution error, and 2 for invalid syntax. The query is parsed completely before documents are read or changed.</p>
+<h2 id="9-fragments-and-updates">9. Fragments and updates</h2>
+<p><code>tmdq</code> supports the <a href="../mdq/#11-fragments">fragments</a>, <a href="../mdq/#12-locating-documents">document locators</a>, <a href="../mdq/#13-writing-results-into-a-document">into clause</a>, and <a href="../mdq/#14-subqueries">subqueries</a> defined by <code>mdq</code>. It uses <code>tmdlocate</code> to locate documents.</p>
+<pre><code class="language-sh">tmdq select '{Italic *{a}*}' from notes.tmd
+tmdq update 'title={Italic *{title}*}' priority=2 from notes.tmd where ^prepare
+tmdq update '{Task {title}, level {level}}' from notes.tmd where ^prepare
+tmdq update 'note={Contains {count} subtasks}' from notes.tmd where ^prepare
+</code></pre>
+<p><code>update</code> evaluates every assignment against the original task before changing it. A fragment given by itself replaces the title. Assignments can change <code>title</code>, <code>state</code>, <code>tags</code>, <code>assignee</code>, and metadata fields; <code>note</code> appends a note. Setting a metadata field to <code>none</code> clears it. Editing several tasks requires <code>--multiple</code>.</p>
+<p><code>rename</code>, <code>note</code>, and <code>add</code> accept a single fragment as their text. <code>set</code> accepts fragments as metadata values. For example:</p>
+<pre><code class="language-sh">tmdq rename '{Review: {title}}' from notes.tmd where ^prepare
+tmdq set 'priority={priority}' from notes.tmd where ^prepare
+</code></pre>
+<h2 id="10-copying-selected-tasks-into-documents">10. Copying selected tasks into documents</h2>
+<pre><code class="language-sh">tmdq select tsk into 'locate(%roadmap)' from doc1.tmd tsk where tsk not in '(select a from locate(%roadmap))'
+</code></pre>
+<p>Selecting whole tasks copies each task with its state, metadata, and descendants. Identifiers are preserved unless the destination already contains one of them, in which case the copied block's identifiers are removed. Other projections create new tasks.</p>
+<p><code>copy</code>, <code>move</code>, and <code>archive</code> also accept <code>into &lt;destination&gt;</code>. Writes support <code>--dry-run</code> and can be reversed with <code>tmdq undo</code>.</p>
+
+</article>
+<div class="source-links">
+<a href="https://github.com/lenik/tmdspec/blob/master/doc/tmdq.md">View source on GitHub</a>
+<a href="https://github.com/lenik/tmdspec/edit/master/doc/tmdq.md">Edit this page</a></div>
+<nav class="pager" aria-label="Previous / Next">
+<a href="../mdq/"><span>Previous</span>mdq</a>
+<a class="next" href="../../guide/user/"><span>Next</span>User guide</a>
+</nav>
+</main>
+<aside class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="toc-2"><a href="#1-scope">1. Scope</a></li><li class="toc-2"><a href="#2-command-line">2. Command line</a></li><li class="toc-2"><a href="#3-reading-tasks">3. Reading tasks</a></li><li class="toc-3"><a href="#31-tmd-output">3.1 TMD output</a></li><li class="toc-2"><a href="#4-sources">4. Sources</a></li><li class="toc-2"><a href="#5-fields-and-conditions">5. Fields and conditions</a></li><li class="toc-2"><a href="#6-editing-tasks">6. Editing tasks</a></li><li class="toc-2"><a href="#7-other-actions">7. Other actions</a></li><li class="toc-2"><a href="#8-options-and-errors">8. Options and errors</a></li><li class="toc-2"><a href="#9-fragments-and-updates">9. Fragments and updates</a></li><li class="toc-2"><a href="#10-copying-selected-tasks-into-documents">10. Copying selected tasks into documents</a></li></ul></aside>
+</div>
+<footer class="site-footer">
+<span>tmdspec 1.4.0 · <a href="../../LICENSE.txt">AGPL-3.0-or-later</a></span>
+<nav aria-label="GitHub">
+<a href="https://github.com/lenik/tmdspec">GitHub</a>
+<a href="https://github.com/lenik/tmdspec/releases">Releases</a>
+<a href="https://github.com/lenik/tmdspec/issues">Issues</a>
+<a href="https://www.npmjs.com/package/tmdspec">npm</a>
+</nav>
+</footer>
+</body>
+</html>

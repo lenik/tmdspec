@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<!-- Copyright (C) 2026 Lenik <tmdcheck@bodz.net> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tmd-webview types — tmdspec</title>
+<meta name="description" content="tmd-webview types Import from tmd-webview/types. Source: packages/tmd-webview/src/types.ts. PreviewRenderPrefs TaskMark DisplaySettings TaskInfo RenderOptions RenderContext TaskCli">
+<link rel="canonical" href="https://lenik.github.io/tmdspec/zh-cn/api/webview/types/">
+<link rel="alternate" hreflang="en" href="https://lenik.github.io/tmdspec/api/webview/types/">
+<link rel="alternate" hreflang="zh-CN" href="https://lenik.github.io/tmdspec/zh-cn/api/webview/types/">
+<link rel="icon" href="../../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../../assets/base.css">
+<link rel="stylesheet" href="../../../../assets/switcher.css">
+<link rel="stylesheet" href="../../../../assets/style.css">
+<script type="module" src="../../../../assets/site.js"></script>
+</head>
+<body data-root="../../../../" data-locale="zh-cn">
+<a class="skip" href="#content">跳到正文</a>
+<header class="site-header">
+<a class="brand" href="../../../"><span class="brand-mark" aria-hidden="true">✓</span>tmdspec</a>
+<nav class="top-nav" aria-label="文档">
+<a href="../../../docs/">文档</a>
+<a href="../../../../playground/">演练场</a>
+<a href="../../../downloads/">下载</a>
+<a href="https://github.com/lenik/tmdspec">GitHub</a>
+</nav>
+<div class="preferences">
+<select id="locale" aria-label="语言">
+<option value="../../../../api/webview/types/">English</option>
+<option value="./" selected>简体中文</option>
+</select>
+<div id="theme-switcher"></div>
+</div>
+</header>
+<div class="layout">
+<aside class="sidebar">
+<details id="sidebar-menu" open>
+<summary>文档菜单</summary>
+<div class="search">
+<input id="search" type="search" placeholder="搜索文档" aria-label="搜索文档" autocomplete="off">
+<ul id="search-results" hidden></ul>
+</div>
+<nav aria-label="文档菜单"><div class="nav-group"><h2>概览</h2><ul><li><a href="../../../">首页</a></li><li><a href="../../../docs/">文档目录</a></li><li><a href="../../../downloads/">下载</a></li><li><a href="../../../license/">许可证</a></li></ul></div>
+<div class="nav-group"><h2>规范</h2><ul><li><a href="../../../spec/tmd/">TMD</a></li><li><a href="../../../spec/markdown/">Markdown</a></li><li><a href="../../../spec/mdq/">mdq</a></li><li><a href="../../../spec/tmdq/">tmdq</a></li></ul></div>
+<div class="nav-group"><h2>指南</h2><ul><li><a href="../../../guide/user/">用户指南</a></li><li><a href="../../../guide/developer/">开发者指南</a></li><li><a href="../../../reference/tmdq/">tmdq 命令参考</a></li><li><a href="../../../reference/desktop/">tmdquery 桌面应用</a></li><li><a href="../../../reference/tmd-core/">tmd-core (Rust)</a></li><li><a href="../../../reference/website/">构建本网站</a></li></ul></div>
+<div class="nav-group"><h2>软件包</h2><ul><li><a href="../../../packages/tmdspec/">tmdspec</a></li><li><a href="../../../packages/tmd-webview/">tmd-webview</a></li><li><a href="../../../packages/tmd-playground/">tmd-playground</a></li><li><a href="../../../packages/tmd-language/">tmd-language</a></li></ul></div>
+<div class="nav-group"><h2>编辑器</h2><ul><li><a href="../../../editors/eclipse/">Eclipse</a></li><li><a href="../../../editors/intellij/">IntelliJ IDEA</a></li><li><a href="../../../editors/vim/">Vim and Neovim</a></li><li><a href="../../../editors/kate/">Kate</a></li></ul></div>
+<div class="nav-group"><h2>API 参考</h2><ul><li><a href="../../">TypeScript API</a></li><li><a href="../../index/">tmdspec</a></li><li><a href="../../crypto-blocks/">tmdspec/crypto-blocks</a></li><li><a href="../../doc-ast/">tmdspec/doc-ast</a></li><li><a href="../../document/">tmdspec/document</a></li><li><a href="../../indent/">tmdspec/indent</a></li><li><a href="../../math-diagram/">tmdspec/math-diagram</a></li><li><a href="../../outline-edit/">tmdspec/outline-edit</a></li><li><a href="../../render/">tmdspec/render</a></li><li><a href="../../schedule/">tmdspec/schedule</a></li><li><a href="../../state-styles/">tmdspec/state-styles</a></li><li><a href="../../table/">tmdspec/table</a></li><li><a href="../../task-ext/">tmdspec/task-ext</a></li><li><a href="../../task-syntax/">tmdspec/task-syntax</a></li><li><a href="../../vpath/">tmdspec/vpath</a></li><li><a href="../../syntax/">tmdspec/syntax</a></li><li><a href="../../lint/">tmdspec/lint</a></li><li><a href="../../complete/">tmdspec/complete</a></li><li><a href="../badges/">tmd-webview badges</a></li><li><a href="../index/">tmd-webview index</a></li><li><a href="../media/">tmd-webview media</a></li><li><a href="../metadata/">tmd-webview metadata</a></li><li><a href="../renderer/">tmd-webview renderer</a></li><li><a href="./" aria-current="page">tmd-webview types</a></li></ul></div></nav>
+</details>
+</aside>
+<main id="content" tabindex="-1">
+<details class="mobile-toc"><summary>本页内容</summary><ul><li class="toc-2"><a href="#previewrenderprefs">PreviewRenderPrefs</a></li><li class="toc-2"><a href="#taskmark">TaskMark</a></li><li class="toc-2"><a href="#displaysettings">DisplaySettings</a></li><li class="toc-2"><a href="#taskinfo">TaskInfo</a></li><li class="toc-2"><a href="#renderoptions">RenderOptions</a></li><li class="toc-2"><a href="#rendercontext">RenderContext</a></li><li class="toc-2"><a href="#taskclickevent">TaskClickEvent</a></li><li class="toc-2"><a href="#webviewextension">WebviewExtension</a></li><li class="toc-2"><a href="#webviewoptions">WebviewOptions</a></li><li class="toc-2"><a href="#webviewdocument">WebviewDocument</a></li><li class="toc-2"><a href="#tmdwebview">TmdWebview</a></li><li class="toc-2"><a href="#tmdrenderer">TmdRenderer</a></li><li class="toc-2"><a href="#mountoptions">MountOptions</a></li></ul></details>
+<article class="prose" lang="en">
+<h1 id="tmd-webview-types">tmd-webview types</h1><p class="translation-note">此页面尚无中文译文，以下显示英文原文。</p>
+<p>Import from <code>tmd-webview/types</code>. Source: <a href="https://github.com/lenik/tmdspec/blob/master/packages/tmd-webview/src/types.ts">packages/tmd-webview/src/types.ts</a>.</p>
+<h2 id="previewrenderprefs">PreviewRenderPrefs</h2>
+<pre><code class="language-ts">export type PreviewRenderPrefs = {
+  strictMode?: boolean;
+  headingStyle?: string;
+  ulMarker?: string;
+  olStyle?: string;
+  inlineMath?: boolean;
+  subscript?: boolean;
+  superscript?: boolean;
+  highlight?: boolean;
+  diagrams?: boolean;
+  smartQuotes?: boolean;
+  smartDashes?: boolean;
+  codeLineNumbers?: boolean;
+  codeAutoWrap?: boolean;
+  mathLineBreak?: boolean;
+  mathPhysics?: boolean;
+  mathAutoNumber?: boolean;
+  preserveWhitespace?: boolean;
+};
+</code></pre>
+<h2 id="taskmark">TaskMark</h2>
+<pre><code class="language-ts">export type TaskMark = &quot;open&quot; | &quot;done&quot; | &quot;closed&quot; | &quot;cancelled&quot;;
+</code></pre>
+<h2 id="displaysettings">DisplaySettings</h2>
+<pre><code class="language-ts">export interface DisplaySettings {
+  lifecycle_display?: string;
+  schedule_display?: string;
+  show_full_datetime?: boolean;
+}
+</code></pre>
+<h2 id="taskinfo">TaskInfo</h2>
+<pre><code class="language-ts">export interface TaskInfo {
+  /** One-based line in the rendered source. */
+  line: number;
+  mark: TaskMark;
+  checked: boolean;
+  /** Hierarchical number when numbering is enabled, for example &quot;1.2&quot;. */
+  number?: string;
+  private: boolean;
+  schedule: Schedule | null;
+  extensions: TaskExtensions;
+  fields: TaskField[];
+  blockId: string;
+}
+</code></pre>
+<h2 id="renderoptions">RenderOptions</h2>
+<pre><code class="language-ts">export interface RenderOptions {
+  /** Parse TMD tasks and metadata. Defaults to true. */
+  tmd?: boolean;
+  prefs?: PreviewRenderPrefs;
+  /** Display hierarchical task numbers (1, 1.1, 1.1.1). Defaults to false. */
+  taskNumbering?: boolean;
+  /** Render document front matter, heading tags, and additional task fields. Defaults to true. */
+  metadata?: boolean;
+  /** One-based source line of the first line of this input. Defaults to 1. */
+  startLine?: number;
+  display?: DisplaySettings;
+}
+</code></pre>
+<h2 id="rendercontext">RenderContext</h2>
+<pre><code class="language-ts">export interface RenderContext {
+  source: string;
+  options: RenderOptions;
+}
+</code></pre>
+<h2 id="taskclickevent">TaskClickEvent</h2>
+<pre><code class="language-ts">export interface TaskClickEvent {
+  line: number;
+  mark: TaskMark;
+  element: HTMLElement;
+  event: MouseEvent;
+}
+</code></pre>
+<h2 id="webviewextension">WebviewExtension</h2>
+<p>Hooks for customizing an independent renderer. HTML returned by rendering
+hooks is inserted as HTML; extensions must escape untrusted content.</p>
+<pre><code class="language-ts">export interface WebviewExtension {
+  /** Register markdown-it plugins or override renderer rules after built-in setup. */
+  setup?: (md: MarkdownIt) =&gt; void;
+  /** Transform the source before parsing. Preserve line count to retain source line numbers. */
+  transformSource?: (source: string, context: RenderContext) =&gt; string;
+  /** Inspect or modify parsed tokens before HTML is generated. */
+  transformTokens?: (tokens: Token[], context: RenderContext) =&gt; void;
+  /** Supply display settings dynamically, for example from application state. */
+  getDisplaySettings?: () =&gt; DisplaySettings;
+  /** Return decrypted text for an encrypted task, if available. */
+  getDecryptedContent?: (token: string) =&gt; string | undefined;
+  /** Replace the HTML of an encrypted task. */
+  renderEncryptedTask?: (content: { plain?: string; token: string }, defaultRender: () =&gt; string) =&gt; string;
+  /** Customize task badges for tags, assignees, priorities, and time estimates. */
+  renderTaskBadges?: (extensions: TaskExtensions, line: number, defaultRender: () =&gt; string) =&gt; string;
+  /** Customize priority badges attached to headings and other blocks. */
+  renderPriorityBadge?: (priority: number, defaultRender: () =&gt; string) =&gt; string;
+  /** Customize the opening HTML of a task list item, including its controls and badges. */
+  renderTask?: (task: TaskInfo, html: string) =&gt; string;
+  /** Return HTML to override a fenced code block, or undefined to use the default. */
+  renderCodeBlock?: (code: { language: string; content: string; token: Token }) =&gt; string | undefined;
+  /** Transform the complete rendered HTML. */
+  transformHtml?: (html: string, context: RenderContext) =&gt; string;
+  /** Decorate a mounted DOM element after each render. */
+  afterRender?: (element: HTMLElement, context: RenderContext) =&gt; void;
+}
+</code></pre>
+<h2 id="webviewoptions">WebviewOptions</h2>
+<pre><code class="language-ts">export interface WebviewOptions extends RenderOptions {
+  extensions?: WebviewExtension[];
+  /** Allow dragging task list items. Defaults to false. */
+  draggableTasks?: boolean;
+  /** Called when the user activates a task checkbox in a mounted view. */
+  onTaskClick?: (task: TaskClickEvent) =&gt; void;
+}
+</code></pre>
+<h2 id="webviewdocument">WebviewDocument</h2>
+<pre><code class="language-ts">export type WebviewDocument = string | { readonly source: string };
+</code></pre>
+<h2 id="tmdwebview">TmdWebview</h2>
+<pre><code class="language-ts">export interface TmdWebview {
+  readonly element: HTMLElement;
+  /** Render a new document. Options are merged with the previous options. */
+  update(document: WebviewDocument, options?: RenderOptions): void;
+  /** Return the most recently supplied source without presentation changes. */
+  getSource(): string;
+  /** Convert the current DOM content back to Markdown. */
+  toMarkdown(): string;
+  /** Remove event listeners and clear the mounted content. */
+  destroy(): void;
+}
+</code></pre>
+<h2 id="tmdrenderer">TmdRenderer</h2>
+<pre><code class="language-ts">export interface TmdRenderer {
+  readonly markdown: MarkdownIt;
+  render(document: WebviewDocument, options?: RenderOptions): string;
+  renderBlock(block: string, startLine: number, options?: RenderOptions): string;
+  mount(element: HTMLElement, document?: WebviewDocument, options?: MountOptions): TmdWebview;
+  /** Create an independent renderer that adds extensions to this renderer's extensions. */
+  extend(options: WebviewOptions): TmdRenderer;
+}
+</code></pre>
+<h2 id="mountoptions">MountOptions</h2>
+<pre><code class="language-ts">export interface MountOptions extends RenderOptions {
+  onTaskClick?: (task: TaskClickEvent) =&gt; void;
+  /** Called when the user opens the context menu of a task. */
+  onTaskContextMenu?: (task: TaskClickEvent) =&gt; void;
+}
+</code></pre>
+
+</article>
+<div class="source-links">
+<a href="https://github.com/lenik/tmdspec/blob/master/packages/tmd-webview/src/types.ts">在 GitHub 上查看源代码</a>
+<a href="https://github.com/lenik/tmdspec/edit/master/packages/tmd-webview/src/types.ts">编辑此页面</a></div>
+<nav class="pager" aria-label="上一页 / 下一页">
+<span></span>
+<span></span>
+</nav>
+</main>
+<aside class="toc" aria-label="本页内容"><h2>本页内容</h2><ul><li class="toc-2"><a href="#previewrenderprefs">PreviewRenderPrefs</a></li><li class="toc-2"><a href="#taskmark">TaskMark</a></li><li class="toc-2"><a href="#displaysettings">DisplaySettings</a></li><li class="toc-2"><a href="#taskinfo">TaskInfo</a></li><li class="toc-2"><a href="#renderoptions">RenderOptions</a></li><li class="toc-2"><a href="#rendercontext">RenderContext</a></li><li class="toc-2"><a href="#taskclickevent">TaskClickEvent</a></li><li class="toc-2"><a href="#webviewextension">WebviewExtension</a></li><li class="toc-2"><a href="#webviewoptions">WebviewOptions</a></li><li class="toc-2"><a href="#webviewdocument">WebviewDocument</a></li><li class="toc-2"><a href="#tmdwebview">TmdWebview</a></li><li class="toc-2"><a href="#tmdrenderer">TmdRenderer</a></li><li class="toc-2"><a href="#mountoptions">MountOptions</a></li></ul></aside>
+</div>
+<footer class="site-footer">
+<span>tmdspec 1.4.0 · <a href="../../../../LICENSE.txt">AGPL-3.0-or-later</a></span>
+<nav aria-label="GitHub">
+<a href="https://github.com/lenik/tmdspec">GitHub</a>
+<a href="https://github.com/lenik/tmdspec/releases">发行版本</a>
+<a href="https://github.com/lenik/tmdspec/issues">Issues</a>
+<a href="https://www.npmjs.com/package/tmdspec">npm</a>
+</nav>
+</footer>
+</body>
+</html>

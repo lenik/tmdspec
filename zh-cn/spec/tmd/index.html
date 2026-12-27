@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<!-- Copyright (C) 2026 Lenik <tmdcheck@bodz.net> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TMD Document Specification — tmdspec</title>
+<meta name="description" content="TMD Document Specification TMD (Todo Markdown) is a plain-text document format that extends Markdown with tasks, task metadata, schedules, and presentation attributes. This specifi">
+<link rel="canonical" href="https://lenik.github.io/tmdspec/zh-cn/spec/tmd/">
+<link rel="alternate" hreflang="en" href="https://lenik.github.io/tmdspec/spec/tmd/">
+<link rel="alternate" hreflang="zh-CN" href="https://lenik.github.io/tmdspec/zh-cn/spec/tmd/">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/base.css">
+<link rel="stylesheet" href="../../../assets/switcher.css">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script type="module" src="../../../assets/site.js"></script>
+</head>
+<body data-root="../../../" data-locale="zh-cn">
+<a class="skip" href="#content">跳到正文</a>
+<header class="site-header">
+<a class="brand" href="../../"><span class="brand-mark" aria-hidden="true">✓</span>tmdspec</a>
+<nav class="top-nav" aria-label="文档">
+<a href="../../docs/">文档</a>
+<a href="../../../playground/">演练场</a>
+<a href="../../downloads/">下载</a>
+<a href="https://github.com/lenik/tmdspec">GitHub</a>
+</nav>
+<div class="preferences">
+<select id="locale" aria-label="语言">
+<option value="../../../spec/tmd/">English</option>
+<option value="./" selected>简体中文</option>
+</select>
+<div id="theme-switcher"></div>
+</div>
+</header>
+<div class="layout">
+<aside class="sidebar">
+<details id="sidebar-menu" open>
+<summary>文档菜单</summary>
+<div class="search">
+<input id="search" type="search" placeholder="搜索文档" aria-label="搜索文档" autocomplete="off">
+<ul id="search-results" hidden></ul>
+</div>
+<nav aria-label="文档菜单"><div class="nav-group"><h2>概览</h2><ul><li><a href="../../">首页</a></li><li><a href="../../docs/">文档目录</a></li><li><a href="../../downloads/">下载</a></li><li><a href="../../license/">许可证</a></li></ul></div>
+<div class="nav-group"><h2>规范</h2><ul><li><a href="./" aria-current="page">TMD</a></li><li><a href="../markdown/">Markdown</a></li><li><a href="../mdq/">mdq</a></li><li><a href="../tmdq/">tmdq</a></li></ul></div>
+<div class="nav-group"><h2>指南</h2><ul><li><a href="../../guide/user/">用户指南</a></li><li><a href="../../guide/developer/">开发者指南</a></li><li><a href="../../reference/tmdq/">tmdq 命令参考</a></li><li><a href="../../reference/desktop/">tmdquery 桌面应用</a></li><li><a href="../../reference/tmd-core/">tmd-core (Rust)</a></li><li><a href="../../reference/website/">构建本网站</a></li></ul></div>
+<div class="nav-group"><h2>软件包</h2><ul><li><a href="../../packages/tmdspec/">tmdspec</a></li><li><a href="../../packages/tmd-webview/">tmd-webview</a></li><li><a href="../../packages/tmd-playground/">tmd-playground</a></li><li><a href="../../packages/tmd-language/">tmd-language</a></li></ul></div>
+<div class="nav-group"><h2>编辑器</h2><ul><li><a href="../../editors/eclipse/">Eclipse</a></li><li><a href="../../editors/intellij/">IntelliJ IDEA</a></li><li><a href="../../editors/vim/">Vim and Neovim</a></li><li><a href="../../editors/kate/">Kate</a></li></ul></div>
+<div class="nav-group"><h2>API 参考</h2><ul><li><a href="../../api/">TypeScript API</a></li></ul></div></nav>
+</details>
+</aside>
+<main id="content" tabindex="-1">
+<details class="mobile-toc"><summary>本页内容</summary><ul><li class="toc-2"><a href="#contents">Contents</a></li><li class="toc-2"><a href="#1-conventions">1. Conventions</a></li><li class="toc-2"><a href="#2-document-encoding-and-identification">2. Document encoding and identification</a></li><li class="toc-2"><a href="#3-document-structure">3. Document structure</a></li><li class="toc-3"><a href="#31-heading-icons">3.1 Heading icons</a></li><li class="toc-3"><a href="#32-code-and-tmd-extensions">3.2 Code and TMD extensions</a></li><li class="toc-3"><a href="#33-front-matter-and-comments">3.3 Front matter and comments</a></li><li class="toc-2"><a href="#4-tasks">4. Tasks</a></li><li class="toc-3"><a href="#41-task-lines">4.1 Task lines</a></li><li class="toc-3"><a href="#42-states">4.2 States</a></li><li class="toc-3"><a href="#43-nesting-and-continuation-content">4.3 Nesting and continuation content</a></li><li class="toc-2"><a href="#5-task-suffixes">5. Task suffixes</a></li><li class="toc-3"><a href="#51-order">5.1 Order</a></li><li class="toc-3"><a href="#52-parsing-procedure">5.2 Parsing procedure</a></li><li class="toc-3"><a href="#53-task-identifiers">5.3 Task identifiers</a></li><li class="toc-3"><a href="#54-inline-tags-and-assignees">5.4 Inline tags and assignees</a></li><li class="toc-2"><a href="#6-metadata-fields">6. Metadata fields</a></li><li class="toc-3"><a href="#61-syntax">6.1 Syntax</a></li><li class="toc-3"><a href="#62-field-reference">6.2 Field reference</a></li><li class="toc-3"><a href="#63-priority">6.3 Priority</a></li><li class="toc-3"><a href="#64-tags-assignees-and-contact-details">6.4 Tags, assignees, and contact details</a></li><li class="toc-3"><a href="#65-durations">6.5 Durations</a></li><li class="toc-3"><a href="#66-lifecycle-transitions">6.6 Lifecycle transitions</a></li><li class="toc-2"><a href="#7-dates-schedules-and-recurrence">7. Dates, schedules, and recurrence</a></li><li class="toc-3"><a href="#71-date-and-time-values">7.1 Date and time values</a></li><li class="toc-3"><a href="#72-resolving-a-schedule">7.2 Resolving a schedule</a></li><li class="toc-3"><a href="#73-recurrence">7.3 Recurrence</a></li><li class="toc-3"><a href="#74-derived-urgency">7.4 Derived urgency</a></li><li class="toc-2"><a href="#8-presentation-attributes">8. Presentation attributes</a></li><li class="toc-3"><a href="#81-syntax">8.1 Syntax</a></li><li class="toc-3"><a href="#82-meaning">8.2 Meaning</a></li><li class="toc-3"><a href="#83-attributes-on-other-blocks">8.3 Attributes on other blocks</a></li><li class="toc-2"><a href="#9-private-and-encrypted-tasks">9. Private and encrypted tasks</a></li><li class="toc-3"><a href="#91-private-tasks">9.1 Private tasks</a></li><li class="toc-3"><a href="#92-encrypted-tasks">9.2 Encrypted tasks</a></li><li class="toc-2"><a href="#10-inline-content-and-links">10. Inline content and links</a></li><li class="toc-3"><a href="#101-formatting">10.1 Formatting</a></li><li class="toc-3"><a href="#102-wiki-links">10.2 Wiki-links</a></li><li class="toc-3"><a href="#103-heading-anchors">10.3 Heading anchors</a></li><li class="toc-2"><a href="#11-images-and-media">11. Images and media</a></li><li class="toc-3"><a href="#111-images">11.1 Images</a></li><li class="toc-3"><a href="#112-audio-video-and-attachments">11.2 Audio, video, and attachments</a></li><li class="toc-2"><a href="#12-mathematics-diagrams-and-charts">12. Mathematics, diagrams, and charts</a></li><li class="toc-3"><a href="#121-mathematics">12.1 Mathematics</a></li><li class="toc-3"><a href="#122-diagrams">12.2 Diagrams</a></li><li class="toc-3"><a href="#123-charts">12.3 Charts</a></li><li class="toc-2"><a href="#13-document-directives">13. Document directives</a></li><li class="toc-2"><a href="#14-editing-and-serialization">14. Editing and serialization</a></li><li class="toc-2"><a href="#15-security-considerations">15. Security considerations</a></li><li class="toc-2"><a href="#16-conformance">16. Conformance</a></li><li class="toc-2"><a href="#appendix-a-example-document">Appendix A: Example document</a></li><li class="toc-2"><a href="#appendix-b-task-grammar">Appendix B: Task grammar</a></li><li class="toc-2"><a href="#appendix-c-reference-implementation-differences">Appendix C: Reference implementation differences</a></li></ul></details>
+<article class="prose" lang="en">
+<h1 id="tmd-document-specification">TMD Document Specification</h1><p class="translation-note">此页面尚无中文译文，以下显示英文原文。</p>
+<div class="web-intro"><blockquote>
+<p>New to TMD? Start with the <a href="../../guide/user/">user guide</a>, or experiment with documents in the <a href="../../../playground/">online playground</a>.</p>
+</blockquote>
+</div>
+<p><strong>TMD (Todo Markdown)</strong> is a plain-text document format that extends <a href="../markdown/">Markdown</a> with tasks, task metadata, schedules, and presentation attributes.</p>
+<p>This specification describes the strict TMD format implemented by tmdspec and TMDCheck. Appendix C lists remaining differences among implementations.</p>
+<h2 id="contents">Contents</h2>
+<ol>
+<li><a href="#1-conventions">Conventions</a></li>
+<li><a href="#2-document-encoding-and-identification">Document encoding and identification</a></li>
+<li><a href="#3-document-structure">Document structure</a></li>
+<li><a href="#4-tasks">Tasks</a></li>
+<li><a href="#5-task-suffixes">Task suffixes</a></li>
+<li><a href="#6-metadata-fields">Metadata fields</a></li>
+<li><a href="#7-dates-schedules-and-recurrence">Dates, schedules, and recurrence</a></li>
+<li><a href="#8-presentation-attributes">Presentation attributes</a></li>
+<li><a href="#9-private-and-encrypted-tasks">Private and encrypted tasks</a></li>
+<li><a href="#10-inline-content-and-links">Inline content and links</a></li>
+<li><a href="#11-images-and-media">Images and media</a></li>
+<li><a href="#12-mathematics-diagrams-and-charts">Mathematics, diagrams, and charts</a></li>
+<li><a href="#13-document-directives">Document directives</a></li>
+<li><a href="#14-editing-and-serialization">Editing and serialization</a></li>
+<li><a href="#15-security-considerations">Security considerations</a></li>
+<li><a href="#16-conformance">Conformance</a></li>
+</ol>
+<ul>
+<li><a href="#appendix-a-example-document">Appendix A: Example document</a></li>
+<li><a href="#appendix-b-task-grammar">Appendix B: Task grammar</a></li>
+<li><a href="#appendix-c-reference-implementation-differences">Appendix C: Reference implementation differences</a></li>
+</ul>
+<h2 id="1-conventions">1. Conventions</h2>
+<p>The key words MUST, MUST NOT, SHOULD, SHOULD NOT, and MAY are to be interpreted as described in RFC 2119 and RFC 8174 when they appear in uppercase.</p>
+<p>The grammar in this document uses the following notation:</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Notation</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&quot;text&quot;</code></td>
+<td>A case-sensitive literal</td>
+</tr>
+<tr>
+<td><code>A B</code></td>
+<td>A followed by B</td>
+</tr>
+<tr>
+<td><code>A / B</code></td>
+<td>A or B</td>
+</tr>
+<tr>
+<td><code>[ A ]</code></td>
+<td>Optional A</td>
+</tr>
+<tr>
+<td><code>*A</code></td>
+<td>Zero or more occurrences of A</td>
+</tr>
+<tr>
+<td><code>1*A</code></td>
+<td>One or more occurrences of A</td>
+</tr>
+<tr>
+<td><code>( A )</code></td>
+<td>Grouping</td>
+</tr>
+<tr>
+<td><code>WSP</code></td>
+<td>One space (U+0020) or one horizontal tab (U+0009)</td>
+</tr>
+<tr>
+<td><code>SP</code></td>
+<td>One space (U+0020)</td>
+</tr>
+</tbody>
+</table></div>
+<p>A <strong>reader</strong> parses a TMD document. A <strong>writer</strong> creates or modifies one. A <strong>renderer</strong> presents a document to a user. TMD-specific syntax has one canonical form. Removed aliases and noncanonical spellings are errors. Readers MUST NOT interpret them as the corresponding canonical syntax. Standard Markdown alternatives described in <a href="../markdown/">Markdown Specification</a> remain supported.</p>
+<h2 id="2-document-encoding-and-identification">2. Document encoding and identification</h2>
+<ul>
+<li>A TMD document MUST be encoded as UTF-8. Writers SHOULD omit a byte order mark. Readers MAY accept and ignore a UTF-8 byte order mark at the beginning of a file.</li>
+<li>The preferred file extension is <code>.tmd</code>. The media type used by TMDCheck is <code>text/x-tmd</code>, a subtype of <code>text/markdown</code>.</li>
+<li>A document MAY also be stored with the extension <code>.md</code>, <code>.markdown</code>, <code>.mdown</code>, or <code>.mkd</code>. Applications MUST enable TMD extensions for <code>.tmd</code> files and MAY enable them for the other extensions. Extensions are matched case-insensitively.</li>
+<li>Lines are terminated by LF (<code>U+000A</code>) or CRLF (<code>U+000D U+000A</code>). New documents SHOULD use LF. The final line MAY end without a line terminator.</li>
+<li>An empty document is a valid TMD document. No header, version declaration, or task is required.</li>
+<li>Source line numbers, when exposed by an implementation, start at 1.</li>
+</ul>
+<p>Relative references to documents, media, and stylesheets are resolved against the directory containing the current document, unless stated otherwise. Paths SHOULD use <code>/</code> as the separator.</p>
+<h2 id="3-document-structure">3. Document structure</h2>
+<p>TMD documents use the Markdown syntax defined in <a href="../markdown/">Markdown Specification</a>, together with the extensions in this document. Where the two documents differ, this document takes precedence.</p>
+<h3 id="31-heading-icons">3.1 Heading icons</h3>
+<pre><code class="language-markdown">## ![Icon](icon.png) Release plan
+</code></pre>
+<p>An unsized image at the beginning of a heading, followed by heading text, is displayed as a section icon. The class <code>icon</code> explicitly selects this presentation. The class <code>no-icon</code>, or an explicit image size, makes the image a normal image.</p>
+<h3 id="32-code-and-tmd-extensions">3.2 Code and TMD extensions</h3>
+<p>For task extraction, <a href="../markdown/#51-fenced-code">fenced code blocks</a> are recognized at any indentation so that fences nested in lists are included. Content inside a fenced code block MUST NOT be interpreted as tasks or other TMD extensions.</p>
+<p>Authors who need to show task syntax as literal code SHOULD use fenced code, because indented task lines are also the normal representation of nested tasks.</p>
+<h3 id="33-front-matter-and-comments">3.3 Front matter and comments</h3>
+<p>A document MAY begin with a front matter block. The first line is <code>---</code>, and the block ends at the next line containing only <code>---</code>. Front matter content is document metadata and is excluded from the document outline. This specification defines no required front matter keys.</p>
+<p>Document directives use a special form of <a href="../markdown/#9-comments">HTML comment</a> (Section 13).</p>
+<h2 id="4-tasks">4. Tasks</h2>
+<h3 id="41-task-lines">4.1 Task lines</h3>
+<p>A task is a list item whose first line begins with a task marker:</p>
+<pre><code class="language-text">- [ ] Prepare the release
+</code></pre>
+<pre><code class="language-text">task-line   = *WSP *quote list-marker 1*WSP checkbox [ 1*WSP task-body ] *WSP
+quote       = &quot;&gt;&quot; *WSP
+list-marker = &quot;-&quot; / &quot;*&quot; / &quot;+&quot; / ( 1*DIGIT ( &quot;.&quot; / &quot;)&quot; ) )
+checkbox    = &quot;[&quot; state &quot;]&quot;
+</code></pre>
+<p>The list marker MUST be followed by at least one space or tab. The checkbox MUST be followed by whitespace or the end of the line. A task MAY appear inside any number of nested block quotes. An unrecognized marker, such as <code>- [y] Item</code>, is an error. A checkbox without a list marker does not define a TMD task.</p>
+<p>The task body is normally non-empty. An empty task is recognized, and a validator SHOULD report it unless the task is encrypted.</p>
+<h3 id="42-states">4.2 States</h3>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Marker</th>
+<th>State</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[ ]</code></td>
+<td>Open</td>
+<td>The task remains to be done.</td>
+</tr>
+<tr>
+<td><code>[x]</code></td>
+<td>Done</td>
+<td>The task was completed.</td>
+</tr>
+<tr>
+<td><code>[-]</code></td>
+<td>Closed</td>
+<td>The task is no longer pending and was closed without being marked done.</td>
+</tr>
+<tr>
+<td><code>[/]</code></td>
+<td>Cancelled</td>
+<td>The task was cancelled.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The checkbox alone determines the task state. Dates and other metadata do not change it. Done, closed, and cancelled tasks are all inactive.</p>
+<p>Each task has an independent state. Changing a parent task does not implicitly change its children, and changing a child does not implicitly change its parent. A validator MAY warn when a done task has open descendants.</p>
+<h3 id="43-nesting-and-continuation-content">4.3 Nesting and continuation content</h3>
+<p>Tasks may be nested to any depth. A following list item with greater indentation is a child of the nearest preceding open item with lesser indentation in the same block-quote context. Items with equal indentation are siblings. A child may be nested under an ordinary list item, and an ordinary list item may be nested under a task.</p>
+<pre><code class="language-markdown">- [ ] Prepare the release
+  - [x] Write release notes
+  - [ ] Run tests
+
+    Include the Windows build in this run.
+
+    - [ ] Check installation
+- [ ] Announce the release
+</code></pre>
+<p>Writers SHOULD indent each nesting level with two additional spaces, or with one additional tab, and SHOULD use one indentation character consistently throughout a document. For determining the task hierarchy, a space counts as one column and a tab counts as two columns.</p>
+<p>A task block consists of the task line and the following lines that belong to it: indented continuation paragraphs, nested items, and other indented content. Blank lines between such content do not end the block. The block ends before the next non-blank line that is indented no more than the task, leaves its block quote, or begins a heading. Trailing blank lines are outside the task block.</p>
+<p>Continuation lines are rendered as Markdown content of the task. Task suffixes are parsed only from the task's first line.</p>
+<h2 id="5-task-suffixes">5. Task suffixes</h2>
+<h3 id="51-order">5.1 Order</h3>
+<p>The body of a task consists of its text followed by an optional suffix:</p>
+<pre><code class="language-text">task text {.class #css-id key=value} [ key:: value ] ^task-id
+</code></pre>
+<pre><code class="language-markdown">- [ ] Ship release @alice #release {.highlight #launch} {color=#0a66c2} [ priority:: 1 ] [ due:: 2026-12-30 17:30 ] ^launch-task
+</code></pre>
+<p>Each suffix component is optional. When present, the components MUST occur in this order:</p>
+<ol>
+<li>Zero or more presentation attribute blocks, enclosed in braces.</li>
+<li>Zero or more metadata fields, enclosed in square brackets.</li>
+<li>At most one task identifier, beginning with <code>^</code>.</li>
+</ol>
+<p>Writers SHOULD separate components with a single space. Readers MUST accept adjacent attribute blocks and adjacent metadata fields, and a metadata field immediately following an attribute block. The first attribute block MUST be separated from preceding task text by whitespace, except that it may begin the task body. Likewise, the first metadata field MUST be separated from preceding task text by whitespace unless it immediately follows an attribute block. A task identifier MUST be separated from preceding content by whitespace.</p>
+<h3 id="52-parsing-procedure">5.2 Parsing procedure</h3>
+<p>A reader parses the task body from right to left:</p>
+<ol>
+<li>If the body ends with a valid task identifier, remove it and record it.</li>
+<li>While the remainder ends with a valid metadata field, remove that field.</li>
+<li>While the remainder ends with a valid presentation attribute block, remove that block.</li>
+<li>The remaining text is the task text.</li>
+</ol>
+<p>Removed fields and attribute blocks retain their original left-to-right order.</p>
+<p>A malformed trailing construct is an error. A recovering reader may leave it in the task text for editing. Braces and metadata-like brackets in the middle of the task text are ordinary task text.</p>
+<pre><code class="language-markdown">- [ ] Keep [ priority:: 1 ] and {.highlight} in the middle of this sentence
+- [ ] Review ![Diagram](diagram.png){width=320}
+- [ ] Review ![Diagram](diagram.png){width=320} {.highlight}
+</code></pre>
+<p>In the second example, <code>{width=320}</code> is attached directly to the image and applies to that image. In the third, <code>{.highlight}</code> is separated by whitespace and applies to the task.</p>
+<p>Task metadata fields and task identifiers apply only to task lines. Presentation attributes may also appear on other blocks as described in Section 8.3.</p>
+<h3 id="53-task-identifiers">5.3 Task identifiers</h3>
+<pre><code class="language-text">task-id = &quot;^&quot; 1*( ALPHA / DIGIT / &quot;_&quot; / &quot;-&quot; )
+</code></pre>
+<p>The trailing <code>^id</code> is the only way to specify a task identifier.</p>
+<p>Task identifiers are case-sensitive and MUST be unique within a document. They provide stable references across edits; line numbers are only positional references. A reader MUST report an error when an operation addresses a duplicated identifier. When copying a task, a writer SHOULD remove the copied identifier or assign a new unique one.</p>
+<p>A task identifier is distinct from a CSS identifier written as <code>{#name}</code>.</p>
+<h3 id="54-inline-tags-and-assignees">5.4 Inline tags and assignees</h3>
+<p>The task text MAY contain tags and assignees:</p>
+<pre><code class="language-text">inline-tag      = &quot;#&quot; ( ALPHA / &quot;_&quot; ) *label-char
+inline-assignee = &quot;@&quot; ( ALPHA / DIGIT ) *label-char
+label-char      = ALPHA / DIGIT / &quot;.&quot; / &quot;_&quot; / &quot;-&quot;
+</code></pre>
+<p>The sigil is recognized unless the preceding character is an ASCII letter, digit, <code>_</code>, <code>.</code>, <code>/</code>, <code>-</code>, or the same sigil. Thus <code>alice@example.com</code> and <code>https://example.com/#section</code> do not create labels. Labels are matched greedily, so punctuation that is itself a label character, such as a final period, becomes part of the label.</p>
+<pre><code class="language-markdown">- [ ] Review API @alice #backend #api.v2
+</code></pre>
+<p>Inline labels are combined with labels declared in metadata fields. The combined list contains field labels first, in source order, followed by inline labels. Exact duplicates are removed. Queries SHOULD match tags and assignees case-insensitively.</p>
+<h2 id="6-metadata-fields">6. Metadata fields</h2>
+<h3 id="61-syntax">6.1 Syntax</h3>
+<pre><code class="language-text">field     = &quot;[&quot; *WSP field-key *WSP &quot;::&quot; *WSP [ field-value ] *WSP &quot;]&quot;
+field-key = ( ALPHA / &quot;_&quot; ) *( ALPHA / DIGIT / &quot;_&quot; / &quot;-&quot; )
+</code></pre>
+<p>The canonical form is <code>[ key:: value ]</code>. Compact forms such as <code>[key::value]</code> are also accepted.</p>
+<p>Field keys MUST be lowercase. Values are trimmed of surrounding whitespace. A predefined field MUST have a non-empty value. Writers MUST NOT include <code>[</code>, <code>]</code>, or line breaks in a field value.</p>
+<p>A metadata field MUST begin at the start of the task body or be preceded by whitespace, <code>}</code>, or <code>]</code>.</p>
+<p>Readers MUST accept unknown fields as custom metadata. Custom fields have no predefined meaning. Renderers MAY hide metadata fields or display selected fields as badges.</p>
+<p>Each single-valued field MUST occur at most once. Only <code>tags</code>, <code>assignee</code>, and <code>spent</code> MAY be repeated. A reader MUST reject invalid fields. An editor MAY recover the document to allow corrections, preserving the original source.</p>
+<h3 id="62-field-reference">6.2 Field reference</h3>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Value and meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>priority</code></td>
+<td>Priority from 1 (highest) to 5 (lowest).</td>
+</tr>
+<tr>
+<td><code>tags</code></td>
+<td>List of tags.</td>
+</tr>
+<tr>
+<td><code>assignee</code></td>
+<td>List of assignees.</td>
+</tr>
+<tr>
+<td><code>fullname</code></td>
+<td>Display name of the most recently declared assignee field.</td>
+</tr>
+<tr>
+<td><code>email</code></td>
+<td>Email address of the most recently declared assignee field.</td>
+</tr>
+<tr>
+<td><code>est</code></td>
+<td>Estimated effort as a duration.</td>
+</tr>
+<tr>
+<td><code>spent</code></td>
+<td>Recorded effort as a duration. Multiple values are added together.</td>
+</tr>
+<tr>
+<td><code>created</code></td>
+<td>Time the task was created.</td>
+</tr>
+<tr>
+<td><code>started</code></td>
+<td>Beginning of the task's planned time range.</td>
+</tr>
+<tr>
+<td><code>scheduled</code></td>
+<td>Time at which work on the task is planned.</td>
+</tr>
+<tr>
+<td><code>due</code></td>
+<td>Deadline or end of the planned time range.</td>
+</tr>
+<tr>
+<td><code>completion</code></td>
+<td>Time the task was completed.</td>
+</tr>
+<tr>
+<td><code>cancelled</code></td>
+<td>Time the task was cancelled.</td>
+</tr>
+<tr>
+<td><code>repeat</code></td>
+<td>Recurrence rule.</td>
+</tr>
+<tr>
+<td><code>enc</code></td>
+<td>Encrypted task text (Section 9.2).</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="63-priority">6.3 Priority</h3>
+<p>The only valid priority values are <code>1</code>, <code>2</code>, <code>3</code>, <code>4</code>, and <code>5</code>, where <code>1</code> is the highest priority. A task without a priority is unprioritized.</p>
+<h3 id="64-tags-assignees-and-contact-details">6.4 Tags, assignees, and contact details</h3>
+<pre><code class="language-markdown">- [ ] Review contract [ assignee:: alice, bob ] [ fullname:: Bob Chen ] [ email:: bob@example.com ] [ tags:: legal, review ]
+</code></pre>
+<ul>
+<li>Tag and assignee fields contain comma-separated names without leading <code>#</code> or <code>@</code>. Each name MUST be non-empty and contain no whitespace.</li>
+<li>Repeated tag and assignee fields accumulate values.</li>
+<li><code>fullname</code> and <code>email</code> describe the last assignee declared by a preceding assignee field. They SHOULD be written immediately after that field.</li>
+</ul>
+<h3 id="65-durations">6.5 Durations</h3>
+<p>A duration consists of one or more components in the order days (<code>d</code>), hours (<code>h</code>), and minutes (<code>m</code>). Each component is a non-negative integer or decimal number followed by its unit. Components MAY be separated by whitespace. Units MUST be lowercase.</p>
+<pre><code class="language-markdown">- [ ] Draft proposal [ est:: 1h30m ] [ spent:: 45m ] [ spent:: 0.5h ]
+</code></pre>
+<p>One day represents 8 working hours. The total is rounded to the nearest minute and MUST be greater than zero.</p>
+<h3 id="66-lifecycle-transitions">6.6 Lifecycle transitions</h3>
+<p>The checkbox remains authoritative even when lifecycle fields are absent. When a writer automatically records lifecycle changes, it SHOULD use the current local date and time and apply these rules:</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Changes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Create a task</td>
+<td>Add <code>created</code> if absent.</td>
+</tr>
+<tr>
+<td>Change to done</td>
+<td>Ensure <code>created</code>; remove <code>cancelled</code>; add <code>completion</code> if absent.</td>
+</tr>
+<tr>
+<td>Change to cancelled</td>
+<td>Ensure <code>created</code>; remove <code>completion</code>; add <code>cancelled</code> if absent.</td>
+</tr>
+<tr>
+<td>Change to open</td>
+<td>Ensure <code>created</code>; remove <code>completion</code> and <code>cancelled</code>.</td>
+</tr>
+<tr>
+<td>Change to closed</td>
+<td>Ensure <code>created</code>; retain existing completion and cancellation fields.</td>
+</tr>
+</tbody>
+</table></div>
+<p>A task MUST NOT contain both <code>completion</code> and <code>cancelled</code>. Existing <code>created</code> values SHOULD be preserved. Lifecycle timestamps are optional in manually authored documents.</p>
+<h2 id="7-dates-schedules-and-recurrence">7. Dates, schedules, and recurrence</h2>
+<h3 id="71-date-and-time-values">7.1 Date and time values</h3>
+<p>Every lifecycle field accepts one of three forms:</p>
+<pre><code class="language-text">point = date / time / ( date SP time )
+date  = 4DIGIT &quot;-&quot; 2DIGIT &quot;-&quot; 2DIGIT
+time  = 2DIGIT &quot;:&quot; 2DIGIT
+</code></pre>
+<ul>
+<li><code>date</code> MUST be a valid Gregorian calendar date.</li>
+<li><code>time</code> uses the 24-hour clock. Hours range from 00 to 23 and minutes from 00 to 59.</li>
+<li>A date and a time MUST be separated by a single space.</li>
+<li>All values are local civil times. The format does not store a time zone offset.</li>
+</ul>
+<p>Examples: <code>2026-12-30</code>, <code>17:30</code>, <code>2026-12-30 17:30</code>.</p>
+<h3 id="72-resolving-a-schedule">7.2 Resolving a schedule</h3>
+<p>The effective deadline is <code>due</code> if present; otherwise it is <code>scheduled</code>.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Resolved meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Date only, used as a start</td>
+<td>The beginning of that day, 00:00.</td>
+</tr>
+<tr>
+<td>Date only, used as a deadline</td>
+<td>The end of that day.</td>
+</tr>
+<tr>
+<td>Time only, used as a start</td>
+<td>That time on the date of the effective deadline, or today if the deadline has no date.</td>
+</tr>
+<tr>
+<td>Time only, used as a deadline</td>
+<td>That time on the start date, or today if the start has no date.</td>
+</tr>
+<tr>
+<td>Date and time</td>
+<td>That date and time.</td>
+</tr>
+</tbody>
+</table></div>
+<p>&quot;Today&quot; is the current local date when the document is evaluated. Time-only values therefore change meaning from day to day unless another endpoint supplies a date.</p>
+<pre><code class="language-markdown">- [ ] Full range [ started:: 2026-12-30 09:00 ] [ due:: 2026-12-30 11:30 ]
+- [ ] Same-day end [ started:: 2026-12-30 09:00 ] [ due:: 11:30 ]
+- [ ] Today [ started:: 10:00 ] [ due:: 18:00 ]
+- [ ] All-day range [ started:: 2026-12-30 ] [ due:: 2027-01-02 ]
+</code></pre>
+<p>Authors SHOULD ensure that the end of a range is not earlier than its start. A range that crosses midnight SHOULD specify both dates.</p>
+<h3 id="73-recurrence">7.3 Recurrence</h3>
+<pre><code class="language-text">recurrence = &quot;every&quot; SP frequency [ SP ( time / ( time SP &quot;..&quot; SP time ) ) ]
+</code></pre>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Frequency</th>
+<th>Form</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Daily</td>
+<td><code>day</code></td>
+<td>Every day.</td>
+</tr>
+<tr>
+<td>Day interval</td>
+<td><code>Nd</code></td>
+<td>Every N days, where N is at least 2.</td>
+</tr>
+<tr>
+<td>Weekdays</td>
+<td><code>weekdays</code></td>
+<td>Monday through Friday.</td>
+</tr>
+<tr>
+<td>Weekends</td>
+<td><code>weekends</code></td>
+<td>Saturday and Sunday.</td>
+</tr>
+<tr>
+<td>Selected days</td>
+<td>For example <code>mon,wed,fri</code></td>
+<td>The listed days of each week.</td>
+</tr>
+<tr>
+<td>Weekly</td>
+<td><code>week</code></td>
+<td>Weekly, on the current day of the week.</td>
+</tr>
+<tr>
+<td>Week interval</td>
+<td><code>Nw</code></td>
+<td>Every N weeks, where N is at least 2.</td>
+</tr>
+<tr>
+<td>Monthly</td>
+<td><code>month</code></td>
+<td>The first day of each month.</td>
+</tr>
+<tr>
+<td>Day of month</td>
+<td><code>1</code> through <code>31</code></td>
+<td>The specified day of each month.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Weekday names are <code>sun</code>, <code>mon</code>, <code>tue</code>, <code>wed</code>, <code>thu</code>, <code>fri</code>, and <code>sat</code>. Multiple distinct weekdays are separated by commas without whitespace. Recurrence keywords are lowercase and case-sensitive.</p>
+<pre><code class="language-markdown">- [ ] Daily standup [ repeat:: every weekdays 09:00 ]
+- [ ] Design review [ repeat:: every mon,wed 10:00 .. 11:30 ]
+- [ ] Pay rent [ repeat:: every 1 ]
+- [ ] Water plants [ repeat:: every 3d 18:00 ]
+</code></pre>
+<p>A single trailing time is the deadline of the occurrence. A time range supplies both a start and a deadline. Without a time, the occurrence lasts the whole day.</p>
+<p>The occurrence is calculated from the current local time:</p>
+<ol>
+<li>Consider the occurrence on the current day or, for weekly and monthly rules, the next matching day in the current period.</li>
+<li>An occurrence remains current until 15 minutes after its deadline, or until 15 minutes after 23:59 if it has no time.</li>
+<li>Once that point has passed, advance to the next occurrence.</li>
+<li>A day-interval or week-interval rule that advances from today advances by its interval from the current day.</li>
+<li>A monthly day that does not exist in a given month falls on the last day of that month.</li>
+</ol>
+<p>A recurrence supplies a deadline only if no explicit deadline has been read, and supplies a start only if it defines a range and no explicit start has been read. An explicit <code>due</code> or <code>started</code> value overrides the corresponding recurrence-derived value regardless of field order. Writers SHOULD avoid combining a recurrence with explicit start or due fields.</p>
+<p>Recurrence is evaluated without rewriting the document. It does not itself change the task state.</p>
+<h3 id="74-derived-urgency">7.4 Derived urgency</h3>
+<p>A renderer MAY classify an open task by the difference between its effective deadline and the current time. The following conditions are evaluated in order, and the first match applies:</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Classification</th>
+<th>Condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unscheduled</td>
+<td>No effective deadline.</td>
+</tr>
+<tr>
+<td>Due now</td>
+<td>The deadline is within 15 minutes before or after now, inclusive.</td>
+</tr>
+<tr>
+<td>Overdue</td>
+<td>The deadline passed more than 15 minutes ago.</td>
+</tr>
+<tr>
+<td>Urgent</td>
+<td>The deadline is within 1 hour.</td>
+</tr>
+<tr>
+<td>Due soon</td>
+<td>The deadline is within 3 hours.</td>
+</tr>
+<tr>
+<td>Active</td>
+<td>The current time is between the start and the deadline.</td>
+</tr>
+<tr>
+<td>Today</td>
+<td>The deadline is later today.</td>
+</tr>
+<tr>
+<td>Tomorrow</td>
+<td>The deadline is tomorrow.</td>
+</tr>
+<tr>
+<td>This week</td>
+<td>The deadline is on or before the end of the coming Sunday.</td>
+</tr>
+<tr>
+<td>Upcoming</td>
+<td>The deadline is later.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Urgency is derived information and is independent of priority.</p>
+<h2 id="8-presentation-attributes">8. Presentation attributes</h2>
+<h3 id="81-syntax">8.1 Syntax</h3>
+<pre><code class="language-text">attributes = &quot;{&quot; *WSP attribute *( 1*WSP attribute ) *WSP &quot;}&quot;
+attribute  = &quot;.&quot; css-name / &quot;#&quot; css-name / ( css-name &quot;=&quot; attribute-value )
+css-name   = ( ALPHA / &quot;_&quot; ) *( ALPHA / DIGIT / &quot;_&quot; / &quot;-&quot; )
+</code></pre>
+<ul>
+<li><code>.name</code> adds a CSS class.</li>
+<li><code>#name</code> sets a CSS identifier.</li>
+<li><code>name=value</code> sets a presentation property.</li>
+</ul>
+<p>An unquoted value is a non-empty sequence containing no whitespace, quotation marks, or braces. A value MAY be enclosed in matching double or single quotation marks to include spaces. Attribute names MUST be lowercase; class and identifier names preserve their case.</p>
+<pre><code class="language-markdown">- [ ] Highlight this task {.highlight .important #notice color=#0a66c2}
+- [ ] Quoted value {style=&quot;color: #333; font-weight: bold&quot;}
+</code></pre>
+<p>Multiple attribute blocks are merged from left to right. Classes accumulate without duplicates. The last CSS identifier and the last value of each property win. If any token in a block is invalid, the block is an error.</p>
+<h3 id="82-meaning">8.2 Meaning</h3>
+<p>The following properties are applied as CSS styles:</p>
+<p><code>color</code>, <code>background</code>, <code>background-color</code>, <code>opacity</code>, <code>font-weight</code>, <code>font-style</code>, <code>text-decoration</code>, <code>border</code>, <code>border-color</code>, <code>border-radius</code>, <code>width</code>, <code>height</code>, <code>max-width</code>, <code>max-height</code>, <code>float</code>, <code>clear</code>, <code>margin</code>, <code>margin-top</code>, <code>margin-right</code>, <code>margin-bottom</code>, <code>margin-left</code>, <code>shape-outside</code>, <code>shape-margin</code>, and <code>shape-image-threshold</code>.</p>
+<p>The <code>style</code> attribute contains a semicolon-separated list of CSS declarations. Only declarations using the properties above are applied. A purely numeric value for <code>width</code>, <code>height</code>, <code>max-width</code>, or <code>max-height</code> is interpreted as pixels.</p>
+<p>The class <code>private</code> marks a task as private (Section 9). Other classes, such as <code>highlight</code>, <code>rounded</code>, <code>shadow</code>, <code>border</code>, <code>left</code>, <code>center</code>, and <code>right</code>, receive their appearance from the renderer's theme or the document stylesheet. A writer SHOULD preserve unknown classes and attributes when saving, even if the renderer does not display them.</p>
+<h3 id="83-attributes-on-other-blocks">8.3 Attributes on other blocks</h3>
+<p>A heading, paragraph, or paragraph within a block quote MAY end with one or more presentation attribute blocks. These apply to that block; for a paragraph directly inside a block quote, they also apply to the quote. On such blocks, classes and identifiers affect rendering, and <code>priority</code> with a value from 1 to 5 displays a priority.</p>
+<pre><code class="language-markdown">## Release notes {.highlight}
+
+This paragraph is emphasized. {#intro priority=2}
+</code></pre>
+<p>Metadata fields and trailing task identifiers on non-task blocks remain ordinary Markdown text.</p>
+<h2 id="9-private-and-encrypted-tasks">9. Private and encrypted tasks</h2>
+<h3 id="91-private-tasks">9.1 Private tasks</h3>
+<p>A task with the class <code>private</code> is private. Renderers SHOULD hide private tasks by default and MAY provide a way to reveal them. Hiding a parent task also hides its rendered descendants.</p>
+<pre><code class="language-markdown">- [ ] Personal reminder {.private}
+</code></pre>
+<p>Privacy is a display property. The task remains readable in the source file.</p>
+<h3 id="92-encrypted-tasks">9.2 Encrypted tasks</h3>
+<p>An encrypted task stores its text in an <code>enc</code> field and SHOULD also carry <code>{.private}</code>:</p>
+<pre><code class="language-markdown">- [ ] {.private} [ enc:: &lt;base64 payload&gt; ] ^private-note
+</code></pre>
+<p>The payload MUST be standard Base64 (RFC 4648), with padding. The decoded bytes are:</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Length</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>1 byte</td>
+<td>Version, equal to <code>0x01</code>.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>16 bytes</td>
+<td>Random salt.</td>
+</tr>
+<tr>
+<td>17</td>
+<td>12 bytes</td>
+<td>Random nonce for AES-GCM.</td>
+</tr>
+<tr>
+<td>29</td>
+<td>Remaining bytes</td>
+<td>AES-256-GCM ciphertext followed by a 16-byte authentication tag.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The key is derived from the UTF-8 encoding of the user's passphrase using PBKDF2 with HMAC-SHA-256, the stored salt, 200,000 iterations, and a 32-byte output. The plaintext is the UTF-8 encoding of the task text. No additional authenticated data is used. Writers MUST generate a fresh salt and nonce for each encryption.</p>
+<p>A reader MUST reject an unsupported version, a truncated payload, or a payload that fails authentication, and MUST preserve the encrypted source in that case. Unlocking a task for display does not change the stored document. Permanent decryption replaces the <code>enc</code> field with the plaintext task text.</p>
+<p>Encryption covers only the task text. The task state, presentation attributes, other metadata fields, task identifier, and continuation content remain in plaintext. Writers SHOULD avoid placing confidential information in those parts.</p>
+<h2 id="10-inline-content-and-links">10. Inline content and links</h2>
+<h3 id="101-formatting">10.1 Formatting</h3>
+<p>In addition to <a href="../markdown/#7-inline-formatting">Markdown inline formatting</a>, TMD supports the following syntax:</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Syntax</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>==highlighted==</code></td>
+<td>Highlight</td>
+</tr>
+<tr>
+<td><code>H~2~O</code></td>
+<td>Subscript</td>
+</tr>
+<tr>
+<td><code>2^10^</code></td>
+<td>Superscript</td>
+</tr>
+<tr>
+<td><code>&lt;u&gt;underlined&lt;/u&gt;</code></td>
+<td>Underline</td>
+</tr>
+<tr>
+<td><code>&lt;span style=&quot;color:#d93025&quot;&gt;red&lt;/span&gt;</code></td>
+<td>Colored text</td>
+</tr>
+</tbody>
+</table></div>
+<p>Highlight, subscript, and superscript content is confined to one line and begins with a non-whitespace character. Highlight content also ends with a non-whitespace character.</p>
+<p>A colored <code>&lt;span&gt;</code> supports the <code>color</code> and <code>background-color</code> properties. A renderer MAY disable highlight, subscript, or superscript individually.</p>
+<p>A renderer MAY apply smart punctuation: straight quotes become typographic quotes, <code>--</code> becomes an en dash, <code>---</code> becomes an em dash, and <code>...</code> becomes an ellipsis. Smart punctuation affects only rendering.</p>
+<p>TMD inline extensions are not applied inside code spans.</p>
+<h3 id="102-wiki-links">10.2 Wiki-links</h3>
+<pre><code class="language-text">wiki-link = &quot;[[&quot; [ file ] [ &quot;#&quot; fragment ] [ &quot;|&quot; label ] &quot;]]&quot;
+</code></pre>
+<p>At least one of <code>file</code> and <code>fragment</code> MUST be present. A wiki-link cannot span lines or contain nested square brackets.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Example</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[[roadmap]]</code></td>
+<td>Link to the document named <code>roadmap</code>.</td>
+</tr>
+<tr>
+<td><code>[[roadmap|Project roadmap]]</code></td>
+<td>Link with a custom label.</td>
+</tr>
+<tr>
+<td><code>[[roadmap#release-plan]]</code></td>
+<td>Link to a heading in another document.</td>
+</tr>
+<tr>
+<td><code>[[#release-plan]]</code></td>
+<td>Link to a heading in the current document.</td>
+</tr>
+<tr>
+<td><code>[[notes/roadmap.tmd]]</code></td>
+<td>Link to an explicit path and file.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The displayed label is the text after the first <code>|</code>, or the complete target if no label is given. Inside a table, the separator is written <code>\|</code>.</p>
+<p>To resolve a file:</p>
+<ol>
+<li>Look in the directory of the current document.</li>
+<li>If not found, search the project root and then its subdirectories, up to four levels deep, visiting subdirectories in sorted order and skipping hidden directories and build or dependency directories.</li>
+<li>In each directory, try the exact path first, then append <code>.tmd</code>, <code>.md</code>, <code>.html</code>, and <code>.txt</code>, in that order.</li>
+</ol>
+<p>A renderer SHOULD report an unresolved link when the user follows it. Resolved wiki-links MAY be used to build backlinks between documents.</p>
+<h3 id="103-heading-anchors">10.3 Heading anchors</h3>
+<p>A heading anchor is generated from the rendered heading text by converting it to lowercase, removing characters other than Unicode letters, numbers, whitespace, and hyphens, replacing whitespace with hyphens, collapsing repeated hyphens, and removing leading and trailing hyphens. If the result is empty, the anchor is <code>section-</code> followed by the heading's section number. Repeated anchors receive suffixes <code>-2</code>, <code>-3</code>, and so on.</p>
+<p>A fragment resolves first to a matching heading section number, such as <code>2.1</code>, then to a heading anchor, then to the anchor generated by applying the same conversion to the fragment.</p>
+<h2 id="11-images-and-media">11. Images and media</h2>
+<h3 id="111-images">11.1 Images</h3>
+<p>Images use <a href="../markdown/#82-images">Markdown image syntax</a> and MAY be followed immediately by presentation attribute blocks:</p>
+<pre><code class="language-markdown">![Architecture](images/architecture.png){width=640 height=360 .rounded}
+![Banner](images/banner.png){width=50%}
+</code></pre>
+<p>Image dimensions may be unitless pixels or numbers followed by <code>px</code>, <code>%</code>, <code>em</code>, <code>rem</code>, <code>vw</code>, <code>vh</code>, <code>ch</code>, <code>cm</code>, <code>mm</code>, <code>in</code>, or <code>pt</code>.</p>
+<p>An HTML <code>&lt;img&gt;</code> element MAY also be used, with <code>src</code>, <code>alt</code>, <code>title</code>, <code>width</code>, <code>height</code>, <code>class</code>, <code>id</code>, and a restricted <code>style</code> attribute.</p>
+<h3 id="112-audio-video-and-attachments">11.2 Audio, video, and attachments</h3>
+<pre><code class="language-html">&lt;audio controls src=&quot;notes/recording.wav&quot;&gt;&lt;/audio&gt;
+&lt;video controls src=&quot;notes/demo.mp4&quot; width=&quot;640&quot;&gt;&lt;/video&gt;
+</code></pre>
+<p>Audio and video elements use a double-quoted <code>src</code> and optional double-quoted <code>width</code> and <code>height</code>, and have a matching closing tag. A renderer displays playback controls.</p>
+<p>A Markdown link whose text is <code>🔊</code> and whose destination is a <code>.wav</code> file represents a voice recording. Other attachments are ordinary Markdown links.</p>
+<p>Media files are external to the TMD document. A writer storing new attachments SHOULD place them in a relative directory; the default TMDCheck directory is named after the document without its extension.</p>
+<h2 id="12-mathematics-diagrams-and-charts">12. Mathematics, diagrams, and charts</h2>
+<p>A renderer that does not support one of the features in this section SHOULD display its source as text or code.</p>
+<h3 id="121-mathematics">12.1 Mathematics</h3>
+<p>Inline mathematics is enclosed in single dollar signs on one line. The content MUST be non-empty and MUST NOT begin or end with whitespace. A dollar sign preceded by a backslash does not open inline mathematics.</p>
+<pre><code class="language-markdown">The equation $E = mc^2$ relates energy and mass.
+
+$$
+\sum_{i=1}^{n} i = \frac{n(n+1)}{2}
+$$
+</code></pre>
+<p>Display mathematics is a block delimited by <code>$$</code>. It may occupy one line, <code>$$ a + b $$</code>, or several lines. An unclosed display block is processed as ordinary Markdown.</p>
+<p>Mathematical content uses TeX notation. In display mathematics, <code>\\</code> may introduce a line break. Renderers MAY number display equations and MAY support physics macros, including <code>\dv</code>, <code>\pdv</code>, <code>\bra</code>, <code>\ket</code>, <code>\braket</code>, <code>\abs</code>, <code>\norm</code>, and <code>\grad</code>.</p>
+<h3 id="122-diagrams">12.2 Diagrams</h3>
+<p>The first word of a fence's information string selects a diagram type and is case-sensitive.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Information string</th>
+<th>Diagram</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mermaid</code></td>
+<td>Mermaid flowchart, or a sequence diagram if the first content line is <code>sequenceDiagram</code>.</td>
+</tr>
+<tr>
+<td><code>sequence</code></td>
+<td>Sequence diagram.</td>
+</tr>
+<tr>
+<td><code>flowchart</code></td>
+<td>Flowchart.js-style diagram.</td>
+</tr>
+<tr>
+<td><code>chart</code></td>
+<td>Line or bar chart.</td>
+</tr>
+</tbody>
+</table></div>
+<p>A Mermaid flowchart begins with <code>flowchart</code>, optionally followed by a direction. <code>LR</code> and <code>RL</code> select a horizontal layout; other directions select a vertical layout. Each edge occupies one line:</p>
+<pre><code class="language-markdown">```mermaid
+flowchart LR
+  A[Draft] --&gt; B{Approved?}
+  B --&gt;|yes| C(Publish)
+  B -.-&gt; D((Archive))
+```
+</code></pre>
+<p>Nodes are rectangles <code>A[label]</code>, rounded rectangles <code>A(label)</code>, diamonds <code>A{label}</code>, or circles <code>A((label))</code>. Edges are <code>--&gt;</code>, <code>---</code>, <code>-.-&gt;</code>, and <code>==&gt;</code>. <code>-.-&gt;</code> is dashed. An optional edge label is written between vertical bars after the edge. Lines beginning with <code>%%</code> are comments.</p>
+<p>A sequence diagram contains messages of the form <code>Sender -&gt; Receiver: Message</code>:</p>
+<pre><code class="language-markdown">```sequence
+participant Editor as Document editor
+User -&gt; Editor: Save document
+Editor --&gt;&gt; User: Saved
+```
+</code></pre>
+<p>Arrows beginning with <code>--</code> are dashed. Participants are created in order of declaration or first appearance.</p>
+<p>A <code>flowchart</code> block defines nodes as <code>id=&gt;type: label</code> and connects them with <code>-&gt;</code>. The types <code>start</code> and <code>end</code> produce rounded nodes, and <code>condition</code> produces a diamond. A parenthesized label after a node in a connection labels that edge, as in <code>check(yes)-&gt;publish</code>.</p>
+<h3 id="123-charts">12.3 Charts</h3>
+<p>A chart contains an optional <code>type: line</code> or <code>type: bar</code> line followed by a Markdown table. The default type is line. The first column supplies category labels, and each remaining column supplies a series of finite, non-negative numbers.</p>
+<pre><code class="language-markdown">```chart
+type: bar
+
+| State | Tasks |
+| --- | ---: |
+| Open | 4 |
+| Completed | 7 |
+```
+</code></pre>
+<p>There must be at least one data row, and every row must have the same number of cells as the header. A bar chart plots the first numeric series. If a diagram or chart cannot be rendered, the renderer SHOULD display the original code block.</p>
+<h2 id="13-document-directives">13. Document directives</h2>
+<p>A document MAY contain directives that set its initial presentation:</p>
+<pre><code class="language-html">&lt;!-- tmd: mode=preview; sidebar=outline; order=due; numbering=source; css=style.css --&gt;
+</code></pre>
+<p>Directives are recognized within the first 30 lines of the document. The comment body begins with <code>tmd:</code>. Authors SHOULD place directives on the first line and MUST place them outside code blocks.</p>
+<p>The remainder consists of <code>key=value</code> assignments separated by semicolons. Keys are lowercase. A value MAY be surrounded by matching quotes, but cannot contain whitespace, semicolons, or commas. Unknown keys, duplicate keys, and invalid values are errors.</p>
+<p>Boolean values are <code>true</code> and <code>false</code>.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Values</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mode</code></td>
+<td><code>preview</code>, <code>split</code>, <code>source</code>, <code>kanban</code></td>
+</tr>
+<tr>
+<td><code>sidebar</code></td>
+<td><code>tree</code>, <code>folder</code>, <code>places</code>, <code>outline</code>, <code>none</code></td>
+</tr>
+<tr>
+<td><code>sidebar_compact</code></td>
+<td>Boolean; compact sidebar</td>
+</tr>
+<tr>
+<td><code>outline_numbering</code></td>
+<td>Boolean; number entries in the outline</td>
+</tr>
+<tr>
+<td><code>order</code></td>
+<td><code>default</code>, or <code>due</code>, <code>start</code>, <code>priority</code>, <code>alpha</code>, <code>state</code>, each optionally followed by <code>-desc</code></td>
+</tr>
+<tr>
+<td><code>group</code></td>
+<td><code>none</code>, or <code>due</code>, <code>priority</code>, <code>tag</code>, <code>state</code>, each optionally followed by <code>-desc</code></td>
+</tr>
+<tr>
+<td><code>group_header</code></td>
+<td>Boolean; show group headings</td>
+</tr>
+<tr>
+<td><code>numbering</code></td>
+<td><code>none</code>, <code>source</code>, <code>sequence</code></td>
+</tr>
+<tr>
+<td><code>restart</code></td>
+<td>Boolean; restart numbering for each list</td>
+</tr>
+<tr>
+<td><code>reversed</code></td>
+<td>Boolean; reverse numbering</td>
+</tr>
+<tr>
+<td><code>prefixed</code></td>
+<td>Boolean; show hierarchical numbers such as <code>1.2.</code></td>
+</tr>
+<tr>
+<td><code>look</code></td>
+<td><code>box</code>, <code>round</code>, <code>diamond</code>, <code>plain</code>, <code>badge</code>, <code>square</code>, <code>pill</code>, <code>check</code>, <code>ring</code>, <code>flag</code></td>
+</tr>
+<tr>
+<td><code>css</code></td>
+<td>Relative path to a document stylesheet</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>order</code>, <code>group</code>, <code>numbering</code>, <code>restart</code>, and <code>reversed</code> accept a level suffix from <code>.1</code> to <code>.9</code>, for example <code>order.2=priority</code>. Level 1 refers to top-level tasks. A level-specific setting overrides the corresponding document-wide setting for that level.</p>
+<p><code>numbering=source</code> numbers tasks according to source order. <code>numbering=sequence</code> numbers them in displayed order.</p>
+<p>A stylesheet path MUST NOT contain <code>..</code>. It is resolved relative to the document directory.</p>
+<p>Directives affect presentation only. Ordering and grouping MUST NOT change the order of tasks in the source. Document directives override application defaults and saved user preferences.</p>
+<h2 id="14-editing-and-serialization">14. Editing and serialization</h2>
+<ul>
+<li>A writer that reads and saves a document without changes SHOULD reproduce the original source exactly.</li>
+<li>A writer performing a local edit SHOULD preserve all unrelated text, including line endings, whitespace, unknown fields, and custom attributes.</li>
+<li>When adding or changing task metadata, a writer MUST maintain the canonical suffix order and keep any task identifier at the end of the line.</li>
+<li>Deleting, moving, or copying a task as a structural operation applies to the entire task block, including its descendants.</li>
+<li>A writer SHOULD save files atomically so that an interrupted write does not leave a partial document.</li>
+<li>Conversion to another format MAY lose information. ChronoArchive (<code>.car</code>) and Parlang (<code>.par</code>) are separate formats that TMDCheck can convert to and from TMD.</li>
+</ul>
+<p>Templates MAY use placeholders such as <code>{{date}}</code>, <code>{{time}}</code>, <code>{{weekday}}</code>, <code>{{week}}</code>, and <code>{{title}}</code>. These are expanded when a document is created from a template. They have no special meaning when reading an existing TMD document.</p>
+<h2 id="15-security-considerations">15. Security considerations</h2>
+<p>TMD documents may contain untrusted content. Renderers MUST NOT execute scripts from a document. By default, raw HTML should be displayed as text, except for the restricted elements defined in this specification: <code>&lt;u&gt;</code>, colored <code>&lt;span&gt;</code>, <code>&lt;br&gt;</code>, <code>&lt;img&gt;</code>, <code>&lt;audio&gt;</code>, and <code>&lt;video&gt;</code>.</p>
+<p>Renderers MUST reject executable URLs, such as <code>javascript:</code> URLs, in links and media. They SHOULD restrict inline styles to the properties listed in this specification and reject values that execute code. Loading remote media or stylesheets can disclose information to a remote server; implementations MAY restrict such loading.</p>
+<p>Applications that export or share a document SHOULD account for private tasks explicitly. Hiding a private task does not remove it from the source, and encrypted tasks protect only the content stored in <code>enc</code>.</p>
+<h2 id="16-conformance">16. Conformance</h2>
+<p>A <strong>conforming core reader</strong>:</p>
+<ol>
+<li>Reads UTF-8 documents with LF or CRLF line endings.</li>
+<li>Recognizes all task states and list forms in Section 4.</li>
+<li>Ignores task syntax inside fenced code blocks.</li>
+<li>Parses task suffixes, identifiers, tags, assignees, and the metadata fields in Sections 5 through 7.</li>
+<li>Preserves or exposes unknown custom metadata without rejecting the document.</li>
+<li>Rejects removed aliases, malformed TMD extensions, and invalid predefined values.</li>
+</ol>
+<p>A <strong>conforming writer</strong> produces canonical syntax and follows Section 14.</p>
+<p>A <strong>conforming full renderer</strong> is a conforming core reader and additionally renders the content defined in the <a href="../markdown/">Markdown Specification</a> and the extensions in Sections 8 through 13. Encryption support is optional; a reader without encryption support MUST retain encrypted fields unchanged.</p>
+<p>A malformed TMD extension invalidates the document. A reader intended for editing MAY recover the document so that the user can correct it. A validator reports duplicate task identifiers, invalid dates, invalid priorities, and other syntax errors. Empty tasks and unclosed Markdown blocks are warnings.</p>
+<h2 id="appendix-a-example-document">Appendix A: Example document</h2>
+<pre><code class="language-markdown">&lt;!-- tmd: mode=preview; sidebar=outline; order=default; look=box --&gt;
+
+# Release plan
+
+See [[roadmap#release|the roadmap]] for background.
+
+## Tasks
+
+- [ ] Prepare release @alice #release {.highlight} [ priority:: 1 ] [ est:: 2h ] [ started:: 2026-12-30 09:00 ] [ due:: 12:00 ] ^prepare-release
+  - [x] Write changelog [ completion:: 2026-12-29 16:20 ] ^changelog
+  - [ ] Verify installation packages [ assignee:: bob ] [ tags:: packaging, test ]
+
+    Test both a fresh installation and an upgrade.
+
+- [ ] Weekly review [ repeat:: every fri 15:00 .. 16:00 ] ^weekly-review
+- [-] Update old installer
+- [/] Translate announcement [ cancelled:: 2026-12-28 11:00 ]
+- [ ] Discuss budget {.private}
+
+![Release timeline](release/timeline.png){width=600 .center}
+
+| Milestone | Owner |
+| --- | --- |
+| Build | [[team\|Build team]] |
+
+```markdown
+- [ ] This line is an example and is not a task.
+```
+</code></pre>
+<h2 id="appendix-b-task-grammar">Appendix B: Task grammar</h2>
+<p>The following grammar describes canonical task lines. <code>ALPHA</code> is an ASCII letter and <code>DIGIT</code> is an ASCII decimal digit. The right-to-left parsing procedure in Section 5.2 determines how an existing line is divided into these components.</p>
+<pre><code class="language-text">task-line       = *WSP *quote list-marker 1*WSP checkbox
+                  [ 1*WSP task-body ]
+quote           = &quot;&gt;&quot; *WSP
+list-marker     = &quot;-&quot; / &quot;*&quot; / &quot;+&quot; / ( 1*DIGIT ( &quot;.&quot; / &quot;)&quot; ) )
+checkbox        = &quot;[ ]&quot; / &quot;[x]&quot; / &quot;[-]&quot; / &quot;[/]&quot;
+
+task-body       = task-text [ 1*WSP suffix ] / suffix
+suffix          = attribute-list [ 1*WSP field-list ] [ 1*WSP task-id ]
+                  / field-list [ 1*WSP task-id ]
+                  / task-id
+
+attribute-list  = attributes *( 1*WSP attributes )
+attributes      = &quot;{&quot; attribute *( 1*WSP attribute ) &quot;}&quot;
+attribute       = &quot;.&quot; css-name / &quot;#&quot; css-name
+                  / css-name &quot;=&quot; attribute-value
+css-name        = ( ALPHA / &quot;_&quot; ) *( ALPHA / DIGIT / &quot;_&quot; / &quot;-&quot; )
+
+field-list      = field *( 1*WSP field )
+field           = &quot;[ &quot; field-key &quot;:: &quot; field-value &quot; ]&quot;
+field-key       = ( ALPHA / &quot;_&quot; ) *( ALPHA / DIGIT / &quot;_&quot; / &quot;-&quot; )
+
+task-id         = &quot;^&quot; 1*( ALPHA / DIGIT / &quot;_&quot; / &quot;-&quot; )
+</code></pre>
+<p><code>task-text</code> is single-line Markdown content. <code>attribute-value</code> is defined in Section 8.1. <code>field-value</code> is a single-line value without square brackets.</p>
+<h2 id="appendix-c-reference-implementation-differences">Appendix C: Reference implementation differences</h2>
+<p>This informative appendix records remaining differences among implementations.</p>
+<ul>
+<li><strong>Quoted attributes.</strong> The desktop preview and TypeScript parser support quoted attribute values containing spaces. The Rust core splits attribute blocks on whitespace and may leave such a block in the task text.</li>
+<li><strong>Indentation.</strong> The Rust outline counts a tab as two columns. The desktop preview counts a tab as four columns when adjusting nested lists for rendering. Consistent use of spaces avoids ambiguity.</li>
+<li><strong>Front matter and comments.</strong> The Rust outline skips front matter, but the core task extractor still extracts task lines from front matter and from multiline HTML comments. Authors should avoid task lines in those regions.</li>
+<li><strong>Inline labels in code.</strong> The core task extractor also collects tag and assignee tokens that appear inside inline code in the task text.</li>
+<li><strong>Non-task block styles.</strong> The desktop preview consumes trailing attribute blocks on headings and paragraphs, applies their classes and identifiers, and displays a priority if specified; other style properties on these blocks are not applied by that preview.</li>
+<li><strong>Directives in code.</strong> The directive scanner examines the first 30 lines without excluding fenced code. Place actual directives at the beginning of the document.</li>
+</ul>
+
+</article>
+<div class="source-links">
+<a href="https://github.com/lenik/tmdspec/blob/master/doc/SPEC.md">在 GitHub 上查看源代码</a>
+<a href="https://github.com/lenik/tmdspec/edit/master/doc/SPEC.md">编辑此页面</a></div>
+<nav class="pager" aria-label="上一页 / 下一页">
+<a href="../../downloads/"><span>上一页</span>下载</a>
+<a class="next" href="../markdown/"><span>下一页</span>Markdown</a>
+</nav>
+</main>
+<aside class="toc" aria-label="本页内容"><h2>本页内容</h2><ul><li class="toc-2"><a href="#contents">Contents</a></li><li class="toc-2"><a href="#1-conventions">1. Conventions</a></li><li class="toc-2"><a href="#2-document-encoding-and-identification">2. Document encoding and identification</a></li><li class="toc-2"><a href="#3-document-structure">3. Document structure</a></li><li class="toc-3"><a href="#31-heading-icons">3.1 Heading icons</a></li><li class="toc-3"><a href="#32-code-and-tmd-extensions">3.2 Code and TMD extensions</a></li><li class="toc-3"><a href="#33-front-matter-and-comments">3.3 Front matter and comments</a></li><li class="toc-2"><a href="#4-tasks">4. Tasks</a></li><li class="toc-3"><a href="#41-task-lines">4.1 Task lines</a></li><li class="toc-3"><a href="#42-states">4.2 States</a></li><li class="toc-3"><a href="#43-nesting-and-continuation-content">4.3 Nesting and continuation content</a></li><li class="toc-2"><a href="#5-task-suffixes">5. Task suffixes</a></li><li class="toc-3"><a href="#51-order">5.1 Order</a></li><li class="toc-3"><a href="#52-parsing-procedure">5.2 Parsing procedure</a></li><li class="toc-3"><a href="#53-task-identifiers">5.3 Task identifiers</a></li><li class="toc-3"><a href="#54-inline-tags-and-assignees">5.4 Inline tags and assignees</a></li><li class="toc-2"><a href="#6-metadata-fields">6. Metadata fields</a></li><li class="toc-3"><a href="#61-syntax">6.1 Syntax</a></li><li class="toc-3"><a href="#62-field-reference">6.2 Field reference</a></li><li class="toc-3"><a href="#63-priority">6.3 Priority</a></li><li class="toc-3"><a href="#64-tags-assignees-and-contact-details">6.4 Tags, assignees, and contact details</a></li><li class="toc-3"><a href="#65-durations">6.5 Durations</a></li><li class="toc-3"><a href="#66-lifecycle-transitions">6.6 Lifecycle transitions</a></li><li class="toc-2"><a href="#7-dates-schedules-and-recurrence">7. Dates, schedules, and recurrence</a></li><li class="toc-3"><a href="#71-date-and-time-values">7.1 Date and time values</a></li><li class="toc-3"><a href="#72-resolving-a-schedule">7.2 Resolving a schedule</a></li><li class="toc-3"><a href="#73-recurrence">7.3 Recurrence</a></li><li class="toc-3"><a href="#74-derived-urgency">7.4 Derived urgency</a></li><li class="toc-2"><a href="#8-presentation-attributes">8. Presentation attributes</a></li><li class="toc-3"><a href="#81-syntax">8.1 Syntax</a></li><li class="toc-3"><a href="#82-meaning">8.2 Meaning</a></li><li class="toc-3"><a href="#83-attributes-on-other-blocks">8.3 Attributes on other blocks</a></li><li class="toc-2"><a href="#9-private-and-encrypted-tasks">9. Private and encrypted tasks</a></li><li class="toc-3"><a href="#91-private-tasks">9.1 Private tasks</a></li><li class="toc-3"><a href="#92-encrypted-tasks">9.2 Encrypted tasks</a></li><li class="toc-2"><a href="#10-inline-content-and-links">10. Inline content and links</a></li><li class="toc-3"><a href="#101-formatting">10.1 Formatting</a></li><li class="toc-3"><a href="#102-wiki-links">10.2 Wiki-links</a></li><li class="toc-3"><a href="#103-heading-anchors">10.3 Heading anchors</a></li><li class="toc-2"><a href="#11-images-and-media">11. Images and media</a></li><li class="toc-3"><a href="#111-images">11.1 Images</a></li><li class="toc-3"><a href="#112-audio-video-and-attachments">11.2 Audio, video, and attachments</a></li><li class="toc-2"><a href="#12-mathematics-diagrams-and-charts">12. Mathematics, diagrams, and charts</a></li><li class="toc-3"><a href="#121-mathematics">12.1 Mathematics</a></li><li class="toc-3"><a href="#122-diagrams">12.2 Diagrams</a></li><li class="toc-3"><a href="#123-charts">12.3 Charts</a></li><li class="toc-2"><a href="#13-document-directives">13. Document directives</a></li><li class="toc-2"><a href="#14-editing-and-serialization">14. Editing and serialization</a></li><li class="toc-2"><a href="#15-security-considerations">15. Security considerations</a></li><li class="toc-2"><a href="#16-conformance">16. Conformance</a></li><li class="toc-2"><a href="#appendix-a-example-document">Appendix A: Example document</a></li><li class="toc-2"><a href="#appendix-b-task-grammar">Appendix B: Task grammar</a></li><li class="toc-2"><a href="#appendix-c-reference-implementation-differences">Appendix C: Reference implementation differences</a></li></ul></aside>
+</div>
+<footer class="site-footer">
+<span>tmdspec 1.4.0 · <a href="../../../LICENSE.txt">AGPL-3.0-or-later</a></span>
+<nav aria-label="GitHub">
+<a href="https://github.com/lenik/tmdspec">GitHub</a>
+<a href="https://github.com/lenik/tmdspec/releases">发行版本</a>
+<a href="https://github.com/lenik/tmdspec/issues">Issues</a>
+<a href="https://www.npmjs.com/package/tmdspec">npm</a>
+</nav>
+</footer>
+</body>
+</html>

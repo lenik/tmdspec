@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<!-- Copyright (C) 2026 Lenik <tmdcheck@bodz.net> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tmdq command-line utility — tmdspec</title>
+<meta name="description" content="tmdq command-line utility tmdq queries, edits, converts, exports, and lints TMD documents using the Rust SDK, and provides an agenda of upcoming tasks. The tmdq specification defin">
+<link rel="canonical" href="https://lenik.github.io/tmdspec/reference/tmdq/">
+<link rel="alternate" hreflang="en" href="https://lenik.github.io/tmdspec/reference/tmdq/">
+<link rel="alternate" hreflang="zh-CN" href="https://lenik.github.io/tmdspec/zh-cn/reference/tmdq/">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/base.css">
+<link rel="stylesheet" href="../../assets/switcher.css">
+<link rel="stylesheet" href="../../assets/style.css">
+<script type="module" src="../../assets/site.js"></script>
+</head>
+<body data-root="../../" data-locale="en">
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="../../"><span class="brand-mark" aria-hidden="true">✓</span>tmdspec</a>
+<nav class="top-nav" aria-label="Documentation">
+<a href="../../docs/">Documentation</a>
+<a href="../../playground/">Playground</a>
+<a href="../../downloads/">Downloads</a>
+<a href="https://github.com/lenik/tmdspec">GitHub</a>
+</nav>
+<div class="preferences">
+<select id="locale" aria-label="Language">
+<option value="./" selected>English</option>
+<option value="../../zh-cn/reference/tmdq/">简体中文</option>
+</select>
+<div id="theme-switcher"></div>
+</div>
+</header>
+<div class="layout">
+<aside class="sidebar">
+<details id="sidebar-menu" open>
+<summary>Documentation menu</summary>
+<div class="search">
+<input id="search" type="search" placeholder="Search documentation" aria-label="Search documentation" autocomplete="off">
+<ul id="search-results" hidden></ul>
+</div>
+<nav aria-label="Documentation menu"><div class="nav-group"><h2>Overview</h2><ul><li><a href="../../">Home</a></li><li><a href="../../docs/">Documentation</a></li><li><a href="../../downloads/">Downloads</a></li><li><a href="../../license/">License</a></li></ul></div>
+<div class="nav-group"><h2>Specifications</h2><ul><li><a href="../../spec/tmd/">TMD</a></li><li><a href="../../spec/markdown/">Markdown</a></li><li><a href="../../spec/mdq/">mdq</a></li><li><a href="../../spec/tmdq/">tmdq</a></li></ul></div>
+<div class="nav-group"><h2>Guides</h2><ul><li><a href="../../guide/user/">User guide</a></li><li><a href="../../guide/developer/">Developer guide</a></li><li><a href="./" aria-current="page">tmdq command reference</a></li><li><a href="../desktop/">tmdquery desktop</a></li><li><a href="../tmd-core/">tmd-core (Rust)</a></li><li><a href="../website/">Building this website</a></li></ul></div>
+<div class="nav-group"><h2>Packages</h2><ul><li><a href="../../packages/tmdspec/">tmdspec</a></li><li><a href="../../packages/tmd-webview/">tmd-webview</a></li><li><a href="../../packages/tmd-playground/">tmd-playground</a></li><li><a href="../../packages/tmd-language/">tmd-language</a></li></ul></div>
+<div class="nav-group"><h2>Editors</h2><ul><li><a href="../../editors/eclipse/">Eclipse</a></li><li><a href="../../editors/intellij/">IntelliJ IDEA</a></li><li><a href="../../editors/vim/">Vim and Neovim</a></li><li><a href="../../editors/kate/">Kate</a></li></ul></div>
+<div class="nav-group"><h2>API reference</h2><ul><li><a href="../../api/">TypeScript API</a></li></ul></div></nav>
+</details>
+</aside>
+<main id="content" tabindex="-1">
+<details class="mobile-toc"><summary>On this page</summary><ul><li class="toc-2"><a href="#queries">Queries</a></li><li class="toc-2"><a href="#actions">Actions</a></li><li class="toc-2"><a href="#examples">Examples</a></li><li class="toc-2"><a href="#search-paths-and-index">Search paths and index</a></li></ul></details>
+<article class="prose">
+<h1 id="tmdq-command-line-utility">tmdq command-line utility</h1>
+<p><code>tmdq</code> queries, edits, converts, exports, and lints TMD documents using the <a href="../tmd-core/">Rust SDK</a>, and provides an agenda of upcoming tasks.</p>
+<pre><code class="language-text">tmdq &lt;action&gt; [action arguments] [from &lt;source&gt; ...] [where &lt;condition&gt; ...] [order by &lt;field&gt; ...] [limit &lt;n&gt;]
+</code></pre>
+<p>The <a href="../../spec/tmdq/">tmdq specification</a> defines the complete syntax. <code>tmdq</code> is a variant of <a href="../../spec/mdq/">mdq</a>, which queries all Markdown AST nodes.</p>
+<pre><code class="language-bash">cargo build --release -p tmdq
+cargo install --path crates/tmdq
+</code></pre>
+<p>Meson builds and installs <code>mdq</code> and <code>tmdq</code> when configured with <code>-Dtmdq=true</code>.</p>
+<h2 id="queries">Queries</h2>
+<p>Pass each part of a query as a separate command-line argument. Quote or escape only the arguments that the shell interprets specially.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Selects</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No <code>from</code>, or <code>from search_dirs</code></td>
+<td>All documents in the default search directories</td>
+</tr>
+<tr>
+<td><code>from notes.tmd</code>, <code>from ./docs</code></td>
+<td>A document or directory</td>
+</tr>
+<tr>
+<td><code>from %project1</code> or <code>from '#project1'</code></td>
+<td>Nodes tagged <code>project1</code> and all their descendants</td>
+</tr>
+<tr>
+<td><code>from a.tmd, b.tmd</code></td>
+<td>The union of several sources</td>
+</tr>
+</tbody>
+</table></div>
+<p>Conditions include <code>'#work'</code>, <code>@alice</code>, <code>^launch-task</code>, <code>open</code>, <code>done</code>, <code>private</code>, <code>overdue</code>, and comparisons such as <code>due within 3d</code> or <code>priority == 1</code>. Combine conditions with <code>and</code>, <code>or</code>, and <code>not</code>; <code>and</code> can be omitted between adjacent conditions. <code>echo</code> and <code>select</code> also support <code>[left|right|full] join</code>.</p>
+<h2 id="actions">Actions</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>echo</code>, <code>select \*</code></td>
+<td>Write complete original tasks</td>
+</tr>
+<tr>
+<td><code>select &lt;field&gt;, ...</code></td>
+<td>Write selected fields as TMD tasks; start with <code>ROWNUM</code> for a numbered list</td>
+</tr>
+<tr>
+<td><code>agenda [days &lt;n&gt;]</code></td>
+<td>Write overdue tasks and tasks due within the given number of days (default 7)</td>
+</tr>
+<tr>
+<td><code>describe &lt;action&gt; ...</code></td>
+<td>Estimate the cost of a query without executing it; add <code>--json</code> for JSON output</td>
+</tr>
+<tr>
+<td><code>tree</code></td>
+<td>Show documents, headings, and tasks as a numbered tree</td>
+</tr>
+<tr>
+<td><code>grep PATTERN</code></td>
+<td>Search document lines</td>
+</tr>
+<tr>
+<td><code>count</code></td>
+<td>Count matching tasks</td>
+</tr>
+<tr>
+<td><code>check [STATE]</code>, <code>toggle</code></td>
+<td>Change task state to <code>open</code>, <code>done</code>, <code>closed</code>, or <code>cancelled</code>, or toggle between open and done</td>
+</tr>
+<tr>
+<td><code>add TEXT</code></td>
+<td>Add a task to a document or under a selected task</td>
+</tr>
+<tr>
+<td><code>remove</code>, <code>rename</code>, <code>note</code></td>
+<td>Remove tasks, rename them, or append notes</td>
+</tr>
+<tr>
+<td><code>set FIELD=VALUE</code>, <code>tag</code>, <code>untag</code>, <code>assign</code></td>
+<td>Change metadata, tags, and assignees</td>
+</tr>
+<tr>
+<td><code>move</code>, <code>copy</code>, <code>sort</code>, <code>archive</code></td>
+<td>Reorganize tasks within and between documents</td>
+</tr>
+<tr>
+<td><code>edit</code></td>
+<td>Open selected documents in an editor</td>
+</tr>
+<tr>
+<td><code>export --format FORMAT</code></td>
+<td>Export to Markdown, HTML, PDF, JSON, CSV, or iCalendar</td>
+</tr>
+<tr>
+<td><code>convert FILE --to FORMAT</code></td>
+<td>Convert between TMD, ChronoArchive (<code>.car</code>), and Parlang (<code>.par</code>)</td>
+</tr>
+<tr>
+<td><code>new PATH</code></td>
+<td>Create a document</td>
+</tr>
+<tr>
+<td><code>lint</code></td>
+<td>Check for duplicate IDs and inconsistent tasks</td>
+</tr>
+<tr>
+<td><code>index</code>, <code>paths</code></td>
+<td>Inspect the index and search paths</td>
+</tr>
+<tr>
+<td><code>undo</code></td>
+<td>Undo the most recent CLI edit</td>
+</tr>
+<tr>
+<td><code>completion</code>, <code>help</code></td>
+<td>Print completion scripts for bash, zsh, or fish, or show help</td>
+</tr>
+</tbody>
+</table></div>
+<p>Run <code>tmdq help &lt;action&gt;</code> for the options of an action.</p>
+<h2 id="examples">Examples</h2>
+<pre><code class="language-bash">tmdq echo
+tmdq select title, due where @alice and private and due within 3d
+tmdq select state, &quot;'Task: '&quot;, title from '#project1' where done
+tmdq agenda days 7
+
+tmdq check from ./project1.tmd where ^launch-task
+tmdq --multiple check cancelled from '#project1' where open
+tmdq add &quot;new task&quot; --due tomorrow from ./doc1.tmd
+
+tmdq --dry-run remove from ./doc1.tmd where ^launch-task
+tmdq move --to ./other.tmd from ./doc1.tmd where ^launch-task
+tmdq undo
+</code></pre>
+<p>Adding a task to a document inserts a root task after the document's last task. Adding a task with a <code>where</code> condition creates a subtask under the selected task.</p>
+<p>An editing command fails when more than one target matches. Use <code>--multiple</code> to edit several targets. <code>--dry-run</code> shows the changes without writing them.</p>
+<h2 id="search-paths-and-index">Search paths and index</h2>
+<p><code>tmdq</code> combines the current project directory, the default search directories, the directories in <code>TMDPATH</code>, and any directories added with <code>-I DIR</code>. If none of these is available, it searches the current directory.</p>
+<p>Set default search directories under <strong>Preferences → General</strong>, or write one directory per line to <code>~/.config/tmdcheck/search.dirs</code> (or <code>$XDG_CONFIG_HOME/tmdcheck/search.dirs</code>). Paths may begin with <code>~/</code>. Blank lines and lines beginning with <code>#</code> are ignored. <code>TMDPATH</code> is a list of directories separated by colons on Linux and macOS. A project is detected from <code>.tmdcheck</code> or <code>.git</code>; <code>-C DIR</code> selects a project directory explicitly.</p>
+<p>The SQLite index defaults to <code>~/.cache/tmdcheck/index-&lt;hash&gt;.db</code>, or the corresponding directory under <code>XDG_CACHE_HOME</code>. The hash identifies the normalized current directory, project directory, and search paths, independent of their order. Override the location with <code>--index-db DB</code> or <code>TMD_INDEX_DB</code>.</p>
+<p>Every command synchronizes the index automatically. Directory modification times determine whether a directory must be listed again, and file metadata determines whether a document must be read again. <code>tmdq index --status</code> shows the result of the synchronization, and <code>tmdq index --rebuild</code> rebuilds the index.</p>
+
+</article>
+<div class="source-links">
+<a href="https://github.com/lenik/tmdspec/blob/master/crates/tmdq/README.md">View source on GitHub</a>
+<a href="https://github.com/lenik/tmdspec/edit/master/crates/tmdq/README.md">Edit this page</a></div>
+<nav class="pager" aria-label="Previous / Next">
+<a href="../../guide/developer/"><span>Previous</span>Developer guide</a>
+<a class="next" href="../desktop/"><span>Next</span>tmdquery desktop</a>
+</nav>
+</main>
+<aside class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="toc-2"><a href="#queries">Queries</a></li><li class="toc-2"><a href="#actions">Actions</a></li><li class="toc-2"><a href="#examples">Examples</a></li><li class="toc-2"><a href="#search-paths-and-index">Search paths and index</a></li></ul></aside>
+</div>
+<footer class="site-footer">
+<span>tmdspec 1.4.0 · <a href="../../LICENSE.txt">AGPL-3.0-or-later</a></span>
+<nav aria-label="GitHub">
+<a href="https://github.com/lenik/tmdspec">GitHub</a>
+<a href="https://github.com/lenik/tmdspec/releases">Releases</a>
+<a href="https://github.com/lenik/tmdspec/issues">Issues</a>
+<a href="https://www.npmjs.com/package/tmdspec">npm</a>
+</nav>
+</footer>
+</body>
+</html>

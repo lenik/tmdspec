@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<!-- Copyright (C) 2026 Lenik <tmdcheck@bodz.net> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TMD for Visual Studio Code — tmdspec</title>
+<meta name="description" content="TMD for Visual Studio Code Editor support for TMD (Todo Markdown) .tmd files. Requires VS Code 1.75 or later. The extension is plain JavaScript and has no runtime dependencies. Ins">
+<link rel="canonical" href="https://lenik.github.io/tmdspec/zh-cn/packages/tmd-language/">
+<link rel="alternate" hreflang="en" href="https://lenik.github.io/tmdspec/packages/tmd-language/">
+<link rel="alternate" hreflang="zh-CN" href="https://lenik.github.io/tmdspec/zh-cn/packages/tmd-language/">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/base.css">
+<link rel="stylesheet" href="../../../assets/switcher.css">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script type="module" src="../../../assets/site.js"></script>
+</head>
+<body data-root="../../../" data-locale="zh-cn">
+<a class="skip" href="#content">跳到正文</a>
+<header class="site-header">
+<a class="brand" href="../../"><span class="brand-mark" aria-hidden="true">✓</span>tmdspec</a>
+<nav class="top-nav" aria-label="文档">
+<a href="../../docs/">文档</a>
+<a href="../../../playground/">演练场</a>
+<a href="../../downloads/">下载</a>
+<a href="https://github.com/lenik/tmdspec">GitHub</a>
+</nav>
+<div class="preferences">
+<select id="locale" aria-label="语言">
+<option value="../../../packages/tmd-language/">English</option>
+<option value="./" selected>简体中文</option>
+</select>
+<div id="theme-switcher"></div>
+</div>
+</header>
+<div class="layout">
+<aside class="sidebar">
+<details id="sidebar-menu" open>
+<summary>文档菜单</summary>
+<div class="search">
+<input id="search" type="search" placeholder="搜索文档" aria-label="搜索文档" autocomplete="off">
+<ul id="search-results" hidden></ul>
+</div>
+<nav aria-label="文档菜单"><div class="nav-group"><h2>概览</h2><ul><li><a href="../../">首页</a></li><li><a href="../../docs/">文档目录</a></li><li><a href="../../downloads/">下载</a></li><li><a href="../../license/">许可证</a></li></ul></div>
+<div class="nav-group"><h2>规范</h2><ul><li><a href="../../spec/tmd/">TMD</a></li><li><a href="../../spec/markdown/">Markdown</a></li><li><a href="../../spec/mdq/">mdq</a></li><li><a href="../../spec/tmdq/">tmdq</a></li></ul></div>
+<div class="nav-group"><h2>指南</h2><ul><li><a href="../../guide/user/">用户指南</a></li><li><a href="../../guide/developer/">开发者指南</a></li><li><a href="../../reference/tmdq/">tmdq 命令参考</a></li><li><a href="../../reference/desktop/">tmdquery 桌面应用</a></li><li><a href="../../reference/tmd-core/">tmd-core (Rust)</a></li><li><a href="../../reference/website/">构建本网站</a></li></ul></div>
+<div class="nav-group"><h2>软件包</h2><ul><li><a href="../tmdspec/">tmdspec</a></li><li><a href="../tmd-webview/">tmd-webview</a></li><li><a href="../tmd-playground/">tmd-playground</a></li><li><a href="./" aria-current="page">tmd-language</a></li></ul></div>
+<div class="nav-group"><h2>编辑器</h2><ul><li><a href="../../editors/eclipse/">Eclipse</a></li><li><a href="../../editors/intellij/">IntelliJ IDEA</a></li><li><a href="../../editors/vim/">Vim and Neovim</a></li><li><a href="../../editors/kate/">Kate</a></li></ul></div>
+<div class="nav-group"><h2>API 参考</h2><ul><li><a href="../../api/">TypeScript API</a></li></ul></div></nav>
+</details>
+</aside>
+<main id="content" tabindex="-1">
+<details class="mobile-toc"><summary>本页内容</summary><ul><li class="toc-2"><a href="#installation">Installation</a></li><li class="toc-2"><a href="#usage">Usage</a></li><li class="toc-2"><a href="#settings">Settings</a></li><li class="toc-2"><a href="#tests">Tests</a></li></ul></details>
+<article class="prose" lang="en">
+<h1 id="tmd-for-visual-studio-code">TMD for Visual Studio Code</h1><p class="translation-note">此页面尚无中文译文，以下显示英文原文。</p><section class="package-info" aria-label="tmd-language">
+<div><strong>tmd-language</strong> <span class="muted">1.4.0</span>
+<p>Syntax highlighting, folding, completion, snippets, and linting for Todo Markdown.</p></div>
+<div class="actions"><a class="button" href="https://github.com/lenik/tmdspec/tree/master/editors/vscode">GitHub</a><a class="button" href="https://github.com/lenik/tmdspec/releases">发行版本</a></div></section>
+<p>Editor support for TMD (Todo Markdown) <code>.tmd</code> files. Requires VS Code 1.75 or later. The extension is plain JavaScript and has no runtime dependencies.</p>
+<h2 id="installation">Installation</h2>
+<p>From this directory:</p>
+<pre><code class="language-sh">node scripts/package.js
+code --install-extension tmd-language-1.3.0.vsix
+</code></pre>
+<p>The packaging script uses <code>zip</code> when available and otherwise writes the archive with Node.js. It does not download anything. Pass an output path as the first argument to write the package elsewhere.</p>
+<p>For development, you can also copy or link this directory to <code>~/.vscode/extensions/lenik.tmd-language-1.3.0</code>.</p>
+<h2 id="usage">Usage</h2>
+<p>Open a <code>.tmd</code> file, or choose <strong>TMD (Todo Markdown)</strong> with <strong>Change Language Mode</strong>.</p>
+<ul>
+<li><strong>Highlighting:</strong> Markdown, tasks (<code>[ ]</code>, <code>[x]</code>, <code>[-]</code>, <code>[/]</code>), presentation attributes, trailing metadata and identifiers, tags, assignees, wiki links, highlights, directives, diagrams, math, and front matter. Invalid task states and obsolete aliases are marked as errors. Fenced code does not highlight tasks.</li>
+<li><strong>Folding:</strong> headings, nested tasks and lists, fenced code, front matter, display math, and comments.</li>
+<li><strong>Completion:</strong> press Ctrl+Space for task states, metadata and values, attributes, directives, tags, assignees, wiki links, and fence languages.</li>
+<li><strong>Snippets:</strong> type a prefix such as <code>task</code>, <code>fulltask</code>, <code>private</code>, <code>directive</code>, <code>mermaid</code>, <code>math</code>, or <code>frontmatter</code>. The full list is in <code>snippets/tmd.json</code>.</li>
+<li><strong>Linting:</strong> diagnostics run when a document opens, changes, or is saved, using the current unsaved content. Use the light bulb or Ctrl+. to apply a suggested fix or change a task's state.</li>
+</ul>
+<p>Commands in the Command Palette:</p>
+<ul>
+<li><strong>TMD: Lint Document</strong></li>
+<li><strong>TMD: Apply All Suggested Fixes</strong></li>
+<li><strong>TMD: Toggle Task Completion</strong></li>
+</ul>
+<p>Linting requires the <code>tmdspec</code> CLI (or <code>tmdlint</code>) on <code>PATH</code>. Highlighting, folding, snippets, and built-in completion work without it. The CLI is disabled in untrusted workspaces.</p>
+<h2 id="settings">Settings</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tmd.cliPath</code></td>
+<td><code>tmdspec</code></td>
+<td>Executable name or path. The default falls back to <code>tmdlint</code>. A <code>.js</code>, <code>.mjs</code>, or <code>.cjs</code> path is run with Node.js.</td>
+</tr>
+<tr>
+<td><code>tmd.lint.enabled</code></td>
+<td><code>true</code></td>
+<td>Enable diagnostics.</td>
+</tr>
+<tr>
+<td><code>tmd.lint.delay</code></td>
+<td><code>400</code></td>
+<td>Milliseconds to wait after an edit before linting.</td>
+</tr>
+<tr>
+<td><code>tmd.timeout</code></td>
+<td><code>10000</code></td>
+<td>CLI timeout in milliseconds.</td>
+</tr>
+<tr>
+<td><code>tmd.completion.useCli</code></td>
+<td><code>false</code></td>
+<td>Use <code>tmdspec complete</code>, falling back to built-in completion if the CLI fails.</td>
+</tr>
+</tbody>
+</table></div>
+<p>To use the CLI from a checkout of this repository, set <code>tmd.cliPath</code> to the absolute path of <code>bin/tmdspec.mjs</code>. CLI errors are written to the <strong>TMD</strong> output channel.</p>
+<h2 id="tests">Tests</h2>
+<pre><code class="language-sh">node --test test/*.test.js
+</code></pre>
+
+</article>
+<div class="source-links">
+<a href="https://github.com/lenik/tmdspec/blob/master/editors/vscode/README.md">在 GitHub 上查看源代码</a>
+<a href="https://github.com/lenik/tmdspec/edit/master/editors/vscode/README.md">编辑此页面</a></div>
+<nav class="pager" aria-label="上一页 / 下一页">
+<a href="../tmd-playground/"><span>上一页</span>tmd-playground</a>
+<a class="next" href="../../editors/eclipse/"><span>下一页</span>Eclipse</a>
+</nav>
+</main>
+<aside class="toc" aria-label="本页内容"><h2>本页内容</h2><ul><li class="toc-2"><a href="#installation">Installation</a></li><li class="toc-2"><a href="#usage">Usage</a></li><li class="toc-2"><a href="#settings">Settings</a></li><li class="toc-2"><a href="#tests">Tests</a></li></ul></aside>
+</div>
+<footer class="site-footer">
+<span>tmdspec 1.4.0 · <a href="../../../LICENSE.txt">AGPL-3.0-or-later</a></span>
+<nav aria-label="GitHub">
+<a href="https://github.com/lenik/tmdspec">GitHub</a>
+<a href="https://github.com/lenik/tmdspec/releases">发行版本</a>
+<a href="https://github.com/lenik/tmdspec/issues">Issues</a>
+<a href="https://www.npmjs.com/package/tmdspec">npm</a>
+</nav>
+</footer>
+</body>
+</html>

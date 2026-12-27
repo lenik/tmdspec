@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<!-- Copyright (C) 2026 Lenik <tmdcheck@bodz.net> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mdq Specification — tmdspec</title>
+<meta name="description" content="mdq Specification Status: Draft. mdq is a command-line query language for Markdown. It traverses the abstract syntax tree (AST) of each selected document, tests every node against ">
+<link rel="canonical" href="https://lenik.github.io/tmdspec/zh-cn/spec/mdq/">
+<link rel="alternate" hreflang="en" href="https://lenik.github.io/tmdspec/spec/mdq/">
+<link rel="alternate" hreflang="zh-CN" href="https://lenik.github.io/tmdspec/zh-cn/spec/mdq/">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/base.css">
+<link rel="stylesheet" href="../../../assets/switcher.css">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script type="module" src="../../../assets/site.js"></script>
+</head>
+<body data-root="../../../" data-locale="zh-cn">
+<a class="skip" href="#content">跳到正文</a>
+<header class="site-header">
+<a class="brand" href="../../"><span class="brand-mark" aria-hidden="true">✓</span>tmdspec</a>
+<nav class="top-nav" aria-label="文档">
+<a href="../../docs/">文档</a>
+<a href="../../../playground/">演练场</a>
+<a href="../../downloads/">下载</a>
+<a href="https://github.com/lenik/tmdspec">GitHub</a>
+</nav>
+<div class="preferences">
+<select id="locale" aria-label="语言">
+<option value="../../../spec/mdq/">English</option>
+<option value="./" selected>简体中文</option>
+</select>
+<div id="theme-switcher"></div>
+</div>
+</header>
+<div class="layout">
+<aside class="sidebar">
+<details id="sidebar-menu" open>
+<summary>文档菜单</summary>
+<div class="search">
+<input id="search" type="search" placeholder="搜索文档" aria-label="搜索文档" autocomplete="off">
+<ul id="search-results" hidden></ul>
+</div>
+<nav aria-label="文档菜单"><div class="nav-group"><h2>概览</h2><ul><li><a href="../../">首页</a></li><li><a href="../../docs/">文档目录</a></li><li><a href="../../downloads/">下载</a></li><li><a href="../../license/">许可证</a></li></ul></div>
+<div class="nav-group"><h2>规范</h2><ul><li><a href="../tmd/">TMD</a></li><li><a href="../markdown/">Markdown</a></li><li><a href="./" aria-current="page">mdq</a></li><li><a href="../tmdq/">tmdq</a></li></ul></div>
+<div class="nav-group"><h2>指南</h2><ul><li><a href="../../guide/user/">用户指南</a></li><li><a href="../../guide/developer/">开发者指南</a></li><li><a href="../../reference/tmdq/">tmdq 命令参考</a></li><li><a href="../../reference/desktop/">tmdquery 桌面应用</a></li><li><a href="../../reference/tmd-core/">tmd-core (Rust)</a></li><li><a href="../../reference/website/">构建本网站</a></li></ul></div>
+<div class="nav-group"><h2>软件包</h2><ul><li><a href="../../packages/tmdspec/">tmdspec</a></li><li><a href="../../packages/tmd-webview/">tmd-webview</a></li><li><a href="../../packages/tmd-playground/">tmd-playground</a></li><li><a href="../../packages/tmd-language/">tmd-language</a></li></ul></div>
+<div class="nav-group"><h2>编辑器</h2><ul><li><a href="../../editors/eclipse/">Eclipse</a></li><li><a href="../../editors/intellij/">IntelliJ IDEA</a></li><li><a href="../../editors/vim/">Vim and Neovim</a></li><li><a href="../../editors/kate/">Kate</a></li></ul></div>
+<div class="nav-group"><h2>API 参考</h2><ul><li><a href="../../api/">TypeScript API</a></li></ul></div></nav>
+</details>
+</aside>
+<main id="content" tabindex="-1">
+<details class="mobile-toc"><summary>本页内容</summary><ul><li class="toc-2"><a href="#1-command-line">1. Command line</a></li><li class="toc-2"><a href="#2-actions">2. Actions</a></li><li class="toc-2"><a href="#3-sources">3. Sources</a></li><li class="toc-2"><a href="#4-ast-traversal">4. AST traversal</a></li><li class="toc-3"><a href="#41-node-predicates">4.1 Node predicates</a></li><li class="toc-3"><a href="#42-node-fields">4.2 Node fields</a></li><li class="toc-3"><a href="#43-computed-functions">4.3 Computed functions</a></li><li class="toc-2"><a href="#5-conditions">5. Conditions</a></li><li class="toc-2"><a href="#6-joins-and-aliases">6. Joins and aliases</a></li><li class="toc-2"><a href="#7-grouping-ordering-and-limits">7. Grouping, ordering, and limits</a></li><li class="toc-3"><a href="#71-grouping">7.1 Grouping</a></li><li class="toc-3"><a href="#72-ordering-and-limits">7.2 Ordering and limits</a></li><li class="toc-2"><a href="#8-output">8. Output</a></li><li class="toc-2"><a href="#9-options-and-errors">9. Options and errors</a></li><li class="toc-2"><a href="#10-cost-analysis">10. Cost analysis</a></li><li class="toc-2"><a href="#11-fragments">11. Fragments</a></li><li class="toc-2"><a href="#12-locating-documents">12. Locating documents</a></li><li class="toc-2"><a href="#13-writing-results-into-a-document">13. Writing results into a document</a></li><li class="toc-2"><a href="#14-subqueries">14. Subqueries</a></li></ul></details>
+<article class="prose" lang="en">
+<h1 id="mdq-specification">mdq Specification</h1><p class="translation-note">此页面尚无中文译文，以下显示英文原文。</p>
+<div class="web-intro"><blockquote>
+<p><a href="../../../playground/">Try mdq in the online playground</a>. Select <strong>mdq</strong> as the query language.</p>
+</blockquote>
+</div>
+<p><strong>Status:</strong> Draft.</p>
+<p><code>mdq</code> is a command-line query language for <a href="../markdown/">Markdown</a>. It traverses the abstract syntax tree (AST) of each selected document, tests every node against a condition, and writes the matching nodes as Markdown. <a href="../tmdq/">tmdq</a> uses the same language for tasks in TMD documents.</p>
+<h2 id="1-command-line">1. Command line</h2>
+<pre><code class="language-text">mdq &lt;action&gt; [from &lt;source&gt; ...] [where &lt;condition&gt; ...] [group by &lt;field&gt; ... [having &lt;condition&gt; ...]] [order by &lt;field&gt; ...] [limit &lt;n&gt;] [offset &lt;n&gt;]
+</code></pre>
+<p>Each part of a query is a separate command-line argument. The query as a whole is not enclosed in quotes.</p>
+<pre><code class="language-sh">mdq echo from notes.md where header level == 2
+mdq select text, level from ./docs where header
+mdq select ROWNUM, &quot;'hello, '&quot;, a, &quot;' length is '&quot;, len from names.md where item
+</code></pre>
+<p>Quote or escape only the individual arguments that the shell itself interprets:</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Argument</th>
+<th>Shell form</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>*</code></td>
+<td><code>\*</code></td>
+<td>Prevent filename expansion.</td>
+</tr>
+<tr>
+<td><code>#project1</code></td>
+<td><code>'#project1'</code> or <code>%project1</code></td>
+<td><code>#</code> at the beginning of a word starts a shell comment. <code>%project1</code> is equivalent and can be written without quotes.</td>
+</tr>
+<tr>
+<td><code>&lt;</code>, <code>&gt;</code>, <code>(</code>, <code>)</code></td>
+<td><code>'&lt;'</code>, <code>'&gt;'</code>, <code>'('</code>, <code>')'</code></td>
+<td>Prevent redirection and subshells.</td>
+</tr>
+<tr>
+<td><code>'hello'</code></td>
+<td><code>&quot;'hello'&quot;</code></td>
+<td>Preserve the single quotes that mark a literal.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Clauses MUST appear in the order shown above. Keywords and field names are lowercase, except <code>ROWNUM</code>. Each construct has one canonical spelling.</p>
+<h2 id="2-actions">2. Actions</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>echo</code></td>
+<td>Copy each matching node exactly as it appears in its source document.</td>
+</tr>
+<tr>
+<td><code>select *</code></td>
+<td>Same as <code>echo</code>.</td>
+</tr>
+<tr>
+<td><code>select &lt;field&gt;, &lt;field&gt;, ...</code></td>
+<td>Write one Markdown list item per matching node, composed from the listed fields.</td>
+</tr>
+<tr>
+<td><code>select distinct &lt;field&gt;, ...</code></td>
+<td>Write each distinct combination of selected values once.</td>
+</tr>
+<tr>
+<td><code>describe &lt;action&gt; ...</code></td>
+<td>Estimate the cost of the following query without executing its joins. See <a href="#10-cost-analysis">Cost analysis</a>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Projection fields are separated by commas. A comma MAY be attached to the preceding field or written as a separate argument. Commas inside a literal do not separate fields.</p>
+<h2 id="3-sources">3. Sources</h2>
+<pre><code class="language-text">from &lt;source&gt; [&lt;alias&gt;] [ [left / right / full] join &lt;source&gt; [&lt;alias&gt;] [on &lt;condition&gt;] ] ...
+</code></pre>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No <code>from</code> clause</td>
+<td>Search the default search directories.</td>
+</tr>
+<tr>
+<td><code>search_dirs</code></td>
+<td>Search the default search directories explicitly.</td>
+</tr>
+<tr>
+<td>A file path</td>
+<td>Read that document.</td>
+</tr>
+<tr>
+<td>A directory path</td>
+<td>Read all supported documents in that directory and its subdirectories.</td>
+</tr>
+<tr>
+<td><code>#tag</code>, <code>%tag</code></td>
+<td>Find documents containing the tag, and search each tagged node and all of its descendants. Both spellings are equivalent.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The default search directories are the current project, the directories in <code>~/.config/tmdcheck/search.dirs</code> (or <code>$XDG_CONFIG_HOME/tmdcheck/search.dirs</code>), <code>TMDPATH</code>, and any <code>-I</code> directories. If none exists, the current directory is used.</p>
+<p><code>mdq</code> discovers <code>.md</code>, <code>.markdown</code>, and <code>.tmd</code> files in directories. Hidden files and directories are skipped unless <code>--hidden</code> is given. An explicitly named file is read regardless of its extension.</p>
+<p>Several sources separated by commas form a union. A node reached through more than one source is included once.</p>
+<p>For <code>from '#project1'</code>:</p>
+<ul>
+<li>A tagged heading selects that heading and its entire section, including subsections.</li>
+<li>A tagged list item or task selects that item and its descendants.</li>
+<li>A tagged paragraph selects that paragraph and its inline descendants.</li>
+<li>A tag declared for the whole document in front matter selects the whole document.</li>
+</ul>
+<p>Tags are matched case-insensitively.</p>
+<h2 id="4-ast-traversal">4. AST traversal</h2>
+<p><code>mdq</code> traverses every block and inline node in depth-first order, visiting a parent before its children. The document root itself is not returned. Headings define sections: the content following a heading belongs to that heading until the next heading of the same or a higher level.</p>
+<h3 id="41-node-predicates">4.1 Node predicates</h3>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Predicate</th>
+<th>Matches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>header</code></td>
+<td>ATX and setext headings.</td>
+</tr>
+<tr>
+<td><code>list</code></td>
+<td>Whole ordered and unordered lists, including lists of tasks.</td>
+</tr>
+<tr>
+<td><code>numbers</code></td>
+<td>Whole ordered lists.</td>
+</tr>
+<tr>
+<td><code>bullets</code></td>
+<td>Whole unordered lists, including unordered task lists.</td>
+</tr>
+<tr>
+<td><code>item</code></td>
+<td>Individual list items, including tasks.</td>
+</tr>
+<tr>
+<td><code>ordered</code></td>
+<td>Ordered lists and their individual items. Combine with <code>item</code> to select items of ordered lists.</td>
+</tr>
+<tr>
+<td><code>tasks</code></td>
+<td>Task list items.</td>
+</tr>
+<tr>
+<td><code>table</code></td>
+<td>Tables.</td>
+</tr>
+<tr>
+<td><code>paragraph</code></td>
+<td>Paragraphs.</td>
+</tr>
+<tr>
+<td><code>quote</code></td>
+<td>Block quotes.</td>
+</tr>
+<tr>
+<td><code>code</code></td>
+<td>Code blocks and inline code.</td>
+</tr>
+<tr>
+<td><code>italic</code></td>
+<td>Italic text.</td>
+</tr>
+<tr>
+<td><code>bold</code></td>
+<td>Bold text.</td>
+</tr>
+<tr>
+<td><code>underline</code></td>
+<td>Underlined text, written as <code>&lt;u&gt;...&lt;/u&gt;</code>.</td>
+</tr>
+<tr>
+<td><code>strike</code></td>
+<td>Strikethrough text.</td>
+</tr>
+<tr>
+<td><code>link</code></td>
+<td>Links and autolinks.</td>
+</tr>
+<tr>
+<td><code>image</code></td>
+<td>Images.</td>
+</tr>
+<tr>
+<td><code>rule</code></td>
+<td>Thematic breaks.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="42-node-fields">4.2 Node fields</h3>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>a</code></td>
+<td>The current node of the first source, or the alias given to that source. In a composed projection, its flattened text. A list node represents the list of its direct items.</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>The node type name.</td>
+</tr>
+<tr>
+<td><code>text</code></td>
+<td>Flattened plain text of the node and its descendants, without Markdown markup.</td>
+</tr>
+<tr>
+<td><code>len</code></td>
+<td>Number of Unicode characters in <code>text</code>.</td>
+</tr>
+<tr>
+<td><code>count</code></td>
+<td>Number of direct items in a list, number of direct subitems of a list item or task, or number of direct children of another node.</td>
+</tr>
+<tr>
+<td><code>innersrc</code></td>
+<td>Original source inside the node's delimiters, analogous to <code>innerHTML</code>.</td>
+</tr>
+<tr>
+<td><code>outersrc</code></td>
+<td>Original source of the whole node, including its delimiters, analogous to <code>outerHTML</code>.</td>
+</tr>
+<tr>
+<td><code>level</code></td>
+<td>Heading level for a heading; nesting level for a list or list item, starting at 1; otherwise 0.</td>
+</tr>
+<tr>
+<td><code>header_level</code></td>
+<td>Level of the closest heading whose section contains the node. A heading is its own closest heading. 0 before the first heading.</td>
+</tr>
+<tr>
+<td><code>index</code></td>
+<td>Zero-based position among the node's siblings, including siblings at the document root.</td>
+</tr>
+<tr>
+<td><code>h1_index</code> … <code>h6_index</code></td>
+<td>Zero-based index, within the document, of the closest heading of that level whose section contains the node. <code>null</code> if there is none.</td>
+</tr>
+<tr>
+<td><code>file</code></td>
+<td>Path of the containing document.</td>
+</tr>
+<tr>
+<td><code>line</code></td>
+<td>One-based source line.</td>
+</tr>
+<tr>
+<td><code>url</code></td>
+<td>Destination of a link or image; otherwise <code>null</code>.</td>
+</tr>
+<tr>
+<td><code>parent</code></td>
+<td>Text of the nearest enclosing list item or task; otherwise <code>null</code>.</td>
+</tr>
+<tr>
+<td><code>section</code></td>
+<td>Text of the nearest enclosing heading; otherwise <code>null</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>For example, given <code>### **Release** plan</code>, <code>outersrc</code> is <code>### **Release** plan</code>, <code>innersrc</code> is <code>**Release** plan</code>, and <code>text</code> is <code>Release plan</code>.</p>
+<p>Every field and predicate can take a source alias after a space. Without an alias, it applies to the first source: <code>count</code> and <code>count a</code> are equivalent when the first source is <code>a</code>; <code>title b</code> reads the title from source <code>b</code>. The parenthesized form, such as <code>title(b)</code>, is also supported.</p>
+<h3 id="43-computed-functions">4.3 Computed functions</h3>
+<p>A computed function is written as the function name, followed by its parameters and an optional value. If the value is omitted, the function applies to the current node. The value can itself be a function, so functions can be combined: <code>ellipsis 30 upper title</code>.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ellipsis n [value]</code></td>
+<td>Shorten the value to at most <code>n</code> Unicode characters.</td>
+</tr>
+<tr>
+<td><code>ellipsis n separator [value]</code></td>
+<td>Join a list with the quoted <code>separator</code>, then shorten the result to at most <code>n</code> characters. The default separator is <code>', '</code>.</td>
+</tr>
+<tr>
+<td><code>len [value]</code>, <code>count [value]</code></td>
+<td>Length of a value or number of elements in a list, such as <code>count tags</code>.</td>
+</tr>
+<tr>
+<td><code>rank [field]</code></td>
+<td>Rank the matching rows by <code>field</code> in ascending order. Equal values share a rank, and the next rank skips the tied positions: 1, 2, 2, 4.</td>
+</tr>
+<tr>
+<td><code>dense_rank [field]</code></td>
+<td>Like <code>rank</code>, without skipping ranks after ties: 1, 2, 2, 3.</td>
+</tr>
+<tr>
+<td><code>upper [value]</code>, <code>lower [value]</code></td>
+<td>Convert the value to uppercase or lowercase.</td>
+</tr>
+<tr>
+<td><code>trim [value]</code></td>
+<td>Remove whitespace from both ends.</td>
+</tr>
+<tr>
+<td><code>first [value]</code>, <code>last [value]</code></td>
+<td>First or last element of a list, or first or last word of text.</td>
+</tr>
+<tr>
+<td><code>reverse [value]</code></td>
+<td>Reverse the elements of a list or the characters of text.</td>
+</tr>
+<tr>
+<td><code>words [value]</code></td>
+<td>Split text into a list of words.</td>
+</tr>
+<tr>
+<td><code>concat [separator] [value]</code></td>
+<td>Join the elements of a list with the quoted separator. The default is <code>', '</code>.</td>
+</tr>
+<tr>
+<td><code>default fallback [value]</code></td>
+<td>Return the quoted fallback, or an integer fallback, when the value is missing or empty.</td>
+</tr>
+</tbody>
+</table></div>
+<p>If a string or a joined list is longer than <code>n</code> characters, <code>ellipsis</code> retains the first <code>n - 1</code> characters and appends the Unicode character <code>…</code>. If <code>n</code> is 0, the result is empty.</p>
+<p>In <code>tmdq</code>, applying <code>ellipsis</code>, <code>first</code>, <code>last</code>, <code>reverse</code>, or <code>concat</code> directly to a parent task uses its direct subtasks. Applying <code>ellipsis</code> to a task without subtasks shortens that task's text. Use <code>ellipsis 10 title</code> to shorten the title of any task.</p>
+<p>Ranks are calculated after filtering, before <code>limit</code>. If the query orders by the ranked field in descending order, the rank also uses descending order. Missing values rank last. <code>rank</code> without an argument uses the fields in <code>order by</code>; if there is no <code>order by</code>, <code>tmdq</code> ranks by priority and <code>mdq</code> ranks in result order.</p>
+<pre><code class="language-sh">mdq select count, ellipsis 30 from guide.md where list count '&gt;' 3
+mdq select count, ellipsis 30 &quot;' | '&quot; from guide.md where list
+mdq select ellipsis 20 upper text from guide.md where header
+mdq select first, last from guide.md where numbers
+tmdq select rank priority, title, priority order by rank priority
+tmdq select title, default &quot;'No date'&quot; due where open
+</code></pre>
+<p>Functions can also be written with parentheses: <code>ellipsis(30)</code>, <code>ellipsis(30, ' | ')</code>, <code>ellipsis(title, 30)</code>, and <code>rank(priority)</code>.</p>
+<h2 id="5-conditions">5. Conditions</h2>
+<pre><code class="language-sh">mdq echo where header level == 3
+mdq echo where header_level == 3
+</code></pre>
+<p>A condition is a predicate, a comparison, or a combination of conditions.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Form</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>header</code></td>
+<td>True when the node is a heading.</td>
+</tr>
+<tr>
+<td><code>field == value</code>, <code>field != value</code></td>
+<td>Equality and inequality.</td>
+</tr>
+<tr>
+<td><code>field &lt; value</code>, <code>field &lt;= value</code>, <code>field &gt; value</code>, <code>field &gt;= value</code></td>
+<td>Ordered comparison.</td>
+</tr>
+<tr>
+<td><code>field contains value</code></td>
+<td>Case-insensitive substring match.</td>
+</tr>
+<tr>
+<td><code>field starts value</code>, <code>field ends value</code></td>
+<td>Case-insensitive match of the beginning or end of the text. For a list, any element may match.</td>
+</tr>
+<tr>
+<td><code>field in value, value, ...</code></td>
+<td>The field equals one of the listed values. The values MAY be enclosed in parentheses.</td>
+</tr>
+<tr>
+<td><code>field between low and high</code></td>
+<td>The field is between <code>low</code> and <code>high</code>, inclusive.</td>
+</tr>
+<tr>
+<td><code>field not in ...</code>, <code>field not between ...</code></td>
+<td>Negate the membership or range condition.</td>
+</tr>
+<tr>
+<td><code>field is null</code>, <code>field is not null</code></td>
+<td>The field is missing or empty, or has a value.</td>
+</tr>
+<tr>
+<td><code>field within 3d</code></td>
+<td>A date from today through three days after today, inclusive.</td>
+</tr>
+<tr>
+<td><code>a and b</code></td>
+<td>Both conditions are true.</td>
+</tr>
+<tr>
+<td><code>a or b</code></td>
+<td>At least one condition is true.</td>
+</tr>
+<tr>
+<td><code>not a</code></td>
+<td>The condition is false.</td>
+</tr>
+<tr>
+<td><code>( a )</code></td>
+<td>Grouping.</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>and</code> MAY be omitted between two adjacent conditions when the boundary is unambiguous:</p>
+<pre><code class="language-sh">mdq echo where header level == 3
+mdq echo where tasks header_level == 2
+mdq echo where '(' header or table ')' not level == 1
+</code></pre>
+<p>The first query matches H3 headings. The second matches tasks located under an H2 heading. <code>header_level == 3</code> matches nodes under an H3, and does not match nodes whose closest heading is an H2 or H4.</p>
+<p>Additional condition examples:</p>
+<pre><code class="language-sh">mdq select text where header level in 1, 2
+mdq select text where link url starts https
+tmdq select title where priority between 1 and 3 due is not null
+</code></pre>
+<p>A tag condition MAY be written as <code>#tag</code> or <code>%tag</code>.</p>
+<p><code>not</code> has the highest precedence, followed by explicit and implicit <code>and</code>, followed by <code>or</code>. Parentheses override this order.</p>
+<p>The right-hand side of a comparison is:</p>
+<ul>
+<li>a literal if enclosed in single quotes;</li>
+<li>a number, a date (<code>YYYY-MM-DD</code>), <code>today</code>, <code>tomorrow</code>, <code>yesterday</code>, <code>true</code>, <code>false</code>, or <code>null</code>;</li>
+<li>another field if it names a field, a function call, or a source alias;</li>
+<li>otherwise, a bare string.</li>
+</ul>
+<p>A comparison with a missing value is false, except when comparing directly with <code>null</code>. Comparing incompatible types is an error. Unknown fields are errors.</p>
+<h2 id="6-joins-and-aliases">6. Joins and aliases</h2>
+<pre><code class="language-sh">mdq select text a, text b from people.md a join projects.md b
+mdq select text a, text b from people.md a left join projects.md b on text a == text b
+mdq select text a, text b from people.md a right join projects.md b on text a == text b
+mdq select text a, text b from people.md a full join projects.md b on text a == text b
+</code></pre>
+<ul>
+<li>An alias follows its source directly and represents the current node of that source. Aliases MUST be unique within a query and MUST NOT have the same name as a field or function.</li>
+<li>Sources without an explicit alias are named <code>a</code>, <code>b</code>, <code>c</code>, and so on, skipping names already used by explicit aliases.</li>
+<li>A join without <code>on</code> produces the Cartesian product of all nodes from the left and right sources.</li>
+<li>A join with <code>on</code> retains pairs for which the condition is true.</li>
+<li><code>left join</code> also retains each unmatched left node, with the right side set to <code>null</code>.</li>
+<li><code>right join</code> also retains each unmatched right node, with the left side set to <code>null</code>.</li>
+<li><code>full join</code> retains unmatched nodes from both sides.</li>
+<li>Joins associate from left to right. The <code>where</code> condition is evaluated after all joins.</li>
+<li>In a joined query, write the alias after the field, as in <code>title a</code> and <code>title b</code>, or use <code>title(a)</code> and <code>title(b)</code>. A field without an argument refers to the first source.</li>
+<li>The engine MAY build indexes, reorder evaluation, or apply conditions early, provided the result and its order remain equivalent.</li>
+</ul>
+<h2 id="7-grouping-ordering-and-limits">7. Grouping, ordering, and limits</h2>
+<h3 id="71-grouping">7.1 Grouping</h3>
+<p><code>group by</code> combines rows that have the same values for the listed fields. It is available with <code>select</code>. Groups initially appear in the order of their first matching row.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Aggregate</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>total</code></td>
+<td>Number of rows in the group.</td>
+</tr>
+<tr>
+<td><code>sum field</code></td>
+<td>Sum of the numeric values in the group.</td>
+</tr>
+<tr>
+<td><code>min field</code>, <code>max field</code></td>
+<td>Smallest or largest non-missing value in the group.</td>
+</tr>
+<tr>
+<td><code>collect field</code></td>
+<td>List of distinct values in the group, in their original order.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every selected and ordered expression in a grouped query MUST be a grouping field, an aggregate, or a function applied to one of these. <code>having</code> filters the groups after aggregation.</p>
+<pre><code class="language-sh">mdq select file, total from ./docs where header group by file order by total desc
+tmdq select assignee, total, ellipsis 60 collect title where open group by assignee having total '&gt;' 1
+tmdq select state, total, sum priority group by state
+</code></pre>
+<h3 id="72-ordering-and-limits">7.2 Ordering and limits</h3>
+<p><code>order by</code> accepts comma-separated fields, each optionally followed by <code>asc</code> or <code>desc</code>. The default direction is <code>asc</code>. Missing values come last.</p>
+<p>Without <code>order by</code>, results follow source order: documents in path order, and nodes in traversal order. <code>select distinct</code> removes duplicate selected values after ordering. <code>offset n</code> skips the first <code>n</code> results, and <code>limit n</code> then returns at most <code>n</code> results.</p>
+<pre><code class="language-sh">mdq select text from notes.md where header order by level desc, text
+mdq select distinct file from ./docs where link
+mdq select text from notes.md where item order by line limit 5 offset 5
+</code></pre>
+<h2 id="8-output">8. Output</h2>
+<p>The default output of a projection is a Markdown bullet list:</p>
+<pre><code class="language-sh">mdq select text, level from notes.md where header
+</code></pre>
+<pre><code class="language-markdown">- Release 2
+- Testing 2
+</code></pre>
+<p>If the projection begins with <code>ROWNUM</code>, the output is a numbered list starting at 1. <code>ROWNUM</code> supplies the list marker and is not repeated in the item text.</p>
+<p>Adjacent fields are separated by a space. Literals are inserted exactly as written, including any spaces they contain. No additional space is inserted next to a literal.</p>
+<pre><code class="language-markdown">1. hello, Tom length is 3
+2. hello, Lucy length is 4
+</code></pre>
+<p><code>echo</code> and <code>select *</code> copy each selected node's <code>outersrc</code> without adding a list marker. Separate copied nodes with a blank line if the copied source does not already end with one.</p>
+<p>For a projected multiline value, continuation lines are indented so that they remain inside the same list item. Missing values produce empty text. A query with no matches writes nothing and exits successfully.</p>
+<h2 id="9-options-and-errors">9. Options and errors</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-C DIR</code></td>
+<td>Use DIR as the project directory.</td>
+</tr>
+<tr>
+<td><code>-I DIR</code></td>
+<td>Add a search directory. Repeat the option to add several directories. The attached form <code>-IDIR</code> is also accepted.</td>
+</tr>
+<tr>
+<td><code>--gui</code></td>
+<td>Open the <a href="../../reference/desktop/">tmdquery desktop application</a> and show the results there.</td>
+</tr>
+<tr>
+<td><code>--hidden</code></td>
+<td>Include hidden files and directories.</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>Write the cost analysis of <code>describe</code> as JSON.</td>
+</tr>
+<tr>
+<td><code>--help</code></td>
+<td>Show help.</td>
+</tr>
+<tr>
+<td><code>--version</code></td>
+<td>Show the version.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Options MAY appear before or after the query.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Exit status</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Success.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>A document could not be read or is invalid.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Invalid command-line syntax or query.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The complete query is parsed before any document is read. <code>mdq</code> writes documents only when the query contains an explicit <a href="#13-writing-results-into-a-document">into clause</a>.</p>
+<h2 id="10-cost-analysis">10. Cost analysis</h2>
+<pre><code class="language-sh">mdq describe select text a, text b from guide.md a join people.md b
+mdq describe select text a, text b from guide.md a join people.md b on line a == line b --json
+</code></pre>
+<p><code>describe</code> reads the individual sources and estimates the number of rows and the cost of each scan, join, filter, and sort. It does not execute joins or modify documents. The default output is a Markdown table followed by a summary. With <code>--json</code>, the output contains <code>estimated_cost</code>, <code>estimated_rows</code>, <code>threshold</code>, <code>expensive</code>, <code>warnings</code>, and <code>steps</code>.</p>
+<p>The engine reports a hash join for equality between fields of different sources, a nested loop join for other join conditions, and a Cartesian product for a join without <code>on</code>. A <code>limit</code> reduces the estimated result size, but the engine still evaluates the joins before applying it.</p>
+<p>A query whose estimated cost exceeds 50,000 operations is marked as expensive. The <a href="../../packages/tmd-playground/">playground</a> asks for confirmation before executing such a query.</p>
+<h2 id="11-fragments">11. Fragments</h2>
+<p>A fragment writes Markdown text and inserts the values of expressions. Outer braces delimit the fragment, and inner braces delimit each expression:</p>
+<pre><code class="language-sh">mdq select '{Italic *{a}*}' from notes.md where paragraph
+mdq select '{some _text_ around {count} and {level} exprs.}' from notes.md where list
+</code></pre>
+<p>The shell quotes preserve the fragment as one argument. A fragment split across several arguments is joined with spaces. An expression can be a field, an alias, or a function, such as <code>{title}</code>, <code>{upper text}</code>, or <code>{ellipsis 20 text}</code>. A missing value inserts an empty string. Write <code>\{</code>, <code>\}</code>, and <code>\\</code> to include literal braces or a backslash.</p>
+<p>Fragments can be combined with other selected fields. <code>tmdq</code> also accepts fragments in <a href="../tmdq/#9-fragments-and-updates">updates</a>.</p>
+<h2 id="12-locating-documents">12. Locating documents</h2>
+<p><code>locate(...)</code> finds one document when its path is unknown. It can be used in <code>from</code>, in a join, and in <code>into</code>:</p>
+<pre><code class="language-sh">mdq select text from 'locate(%guide)' guide where paragraph
+mdq select a into 'locate(%archive)' from notes.md where header
+</code></pre>
+<p><code>mdq</code> calls <code>mdlocate</code>, and <code>tmdq</code> calls <code>tmdlocate</code>:</p>
+<pre><code class="language-text">mdlocate [options] [criterion ...]
+tmdlocate [options] [criterion ...]
+</code></pre>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-I DIR</code></td>
+<td>Add a search directory. Repeat to search several directories in order.</td>
+</tr>
+<tr>
+<td><code>-C DIR</code></td>
+<td>Use DIR as the current directory.</td>
+</tr>
+<tr>
+<td><code>-i FILE</code></td>
+<td>Search this input file. Repeat to search several files. Explicit input files restrict content searches to those files.</td>
+</tr>
+<tr>
+<td><code>--hidden</code></td>
+<td>Include hidden files and directories.</td>
+</tr>
+</tbody>
+</table></div>
+<p>If a single criterion names an existing file, the locator returns that file. Otherwise, it returns the first document that matches every criterion. Criteria are tags (<code>'#feature1'</code> or <code>%feature1</code>), assignees (<code>@user3</code>), task identifiers (<code>^id</code>), or text contained in the document. Tags and assignees are case-insensitive. Directories are searched in the given order, and entries within a directory are searched by name.</p>
+<p>The locator prints one path to standard output and exits with status 1 if no document matches.</p>
+<p>The query tools use the first <code>mdlocate</code> or <code>tmdlocate</code> executable on <code>PATH</code>. To customize document lookup, put a custom executable with the same name earlier on <code>PATH</code>. The query passes <code>-C</code>, each <code>-I</code>, and any input files with <code>-i</code>, followed by <code>--</code> and the criteria. A relative output path is resolved against the working directory passed with <code>-C</code>. If the custom locator fails, the query fails. If no locator is installed, the query uses the built-in lookup. The playground uses the built-in lookup within its selected documents.</p>
+<h2 id="13-writing-results-into-a-document">13. Writing results into a document</h2>
+<pre><code class="language-text">select &lt;fields&gt; into &lt;path | locate(...)&gt; [from ...]
+echo into &lt;path | locate(...)&gt; [from ...]
+</code></pre>
+<p><code>into</code> appends the results to the destination. An explicit path that does not exist creates a new document. A located destination must exist. Selecting a whole node, <code>*</code>, or using <code>echo</code> copies the original source of each node; a selected descendant is included only once when its ancestor is also selected. Other projections write the same list items as standard output.</p>
+<pre><code class="language-sh">mdq select '{*{text}*}' into summary.md from notes.md where header
+</code></pre>
+<p><code>describe</code> does not write to the destination. The limited <code>mdquery</code> desktop mode remains read-only.</p>
+<h2 id="14-subqueries">14. Subqueries</h2>
+<p><code>in</code> and <code>not in</code> can compare a field with the results of a parenthesized subquery:</p>
+<pre><code class="language-sh">mdq select text from notes.md where text not in '(select text from archive.md where header)'
+</code></pre>
+<p>A subquery selects exactly one field and is evaluated independently before the outer query. It cannot contain <code>into</code>. When both sides select whole nodes, TMD tasks match if they have the same identifier or the same title; other nodes match by their text.</p>
+
+</article>
+<div class="source-links">
+<a href="https://github.com/lenik/tmdspec/blob/master/doc/mdq.md">在 GitHub 上查看源代码</a>
+<a href="https://github.com/lenik/tmdspec/edit/master/doc/mdq.md">编辑此页面</a></div>
+<nav class="pager" aria-label="上一页 / 下一页">
+<a href="../markdown/"><span>上一页</span>Markdown</a>
+<a class="next" href="../tmdq/"><span>下一页</span>tmdq</a>
+</nav>
+</main>
+<aside class="toc" aria-label="本页内容"><h2>本页内容</h2><ul><li class="toc-2"><a href="#1-command-line">1. Command line</a></li><li class="toc-2"><a href="#2-actions">2. Actions</a></li><li class="toc-2"><a href="#3-sources">3. Sources</a></li><li class="toc-2"><a href="#4-ast-traversal">4. AST traversal</a></li><li class="toc-3"><a href="#41-node-predicates">4.1 Node predicates</a></li><li class="toc-3"><a href="#42-node-fields">4.2 Node fields</a></li><li class="toc-3"><a href="#43-computed-functions">4.3 Computed functions</a></li><li class="toc-2"><a href="#5-conditions">5. Conditions</a></li><li class="toc-2"><a href="#6-joins-and-aliases">6. Joins and aliases</a></li><li class="toc-2"><a href="#7-grouping-ordering-and-limits">7. Grouping, ordering, and limits</a></li><li class="toc-3"><a href="#71-grouping">7.1 Grouping</a></li><li class="toc-3"><a href="#72-ordering-and-limits">7.2 Ordering and limits</a></li><li class="toc-2"><a href="#8-output">8. Output</a></li><li class="toc-2"><a href="#9-options-and-errors">9. Options and errors</a></li><li class="toc-2"><a href="#10-cost-analysis">10. Cost analysis</a></li><li class="toc-2"><a href="#11-fragments">11. Fragments</a></li><li class="toc-2"><a href="#12-locating-documents">12. Locating documents</a></li><li class="toc-2"><a href="#13-writing-results-into-a-document">13. Writing results into a document</a></li><li class="toc-2"><a href="#14-subqueries">14. Subqueries</a></li></ul></aside>
+</div>
+<footer class="site-footer">
+<span>tmdspec 1.4.0 · <a href="../../../LICENSE.txt">AGPL-3.0-or-later</a></span>
+<nav aria-label="GitHub">
+<a href="https://github.com/lenik/tmdspec">GitHub</a>
+<a href="https://github.com/lenik/tmdspec/releases">发行版本</a>
+<a href="https://github.com/lenik/tmdspec/issues">Issues</a>
+<a href="https://www.npmjs.com/package/tmdspec">npm</a>
+</nav>
+</footer>
+</body>
+</html>

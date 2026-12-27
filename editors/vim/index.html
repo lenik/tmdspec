@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<!-- Copyright (C) 2026 Lenik <tmdcheck@bodz.net> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TMD for Vim and Neovim — tmdspec</title>
+<meta name="description" content="TMD for Vim and Neovim Syntax highlighting, folding, completion, templates, and linting for TMD (Todo Markdown) files. Installation From this directory: The installer copies the pl">
+<link rel="canonical" href="https://lenik.github.io/tmdspec/editors/vim/">
+<link rel="alternate" hreflang="en" href="https://lenik.github.io/tmdspec/editors/vim/">
+<link rel="alternate" hreflang="zh-CN" href="https://lenik.github.io/tmdspec/zh-cn/editors/vim/">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/base.css">
+<link rel="stylesheet" href="../../assets/switcher.css">
+<link rel="stylesheet" href="../../assets/style.css">
+<script type="module" src="../../assets/site.js"></script>
+</head>
+<body data-root="../../" data-locale="en">
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="../../"><span class="brand-mark" aria-hidden="true">✓</span>tmdspec</a>
+<nav class="top-nav" aria-label="Documentation">
+<a href="../../docs/">Documentation</a>
+<a href="../../playground/">Playground</a>
+<a href="../../downloads/">Downloads</a>
+<a href="https://github.com/lenik/tmdspec">GitHub</a>
+</nav>
+<div class="preferences">
+<select id="locale" aria-label="Language">
+<option value="./" selected>English</option>
+<option value="../../zh-cn/editors/vim/">简体中文</option>
+</select>
+<div id="theme-switcher"></div>
+</div>
+</header>
+<div class="layout">
+<aside class="sidebar">
+<details id="sidebar-menu" open>
+<summary>Documentation menu</summary>
+<div class="search">
+<input id="search" type="search" placeholder="Search documentation" aria-label="Search documentation" autocomplete="off">
+<ul id="search-results" hidden></ul>
+</div>
+<nav aria-label="Documentation menu"><div class="nav-group"><h2>Overview</h2><ul><li><a href="../../">Home</a></li><li><a href="../../docs/">Documentation</a></li><li><a href="../../downloads/">Downloads</a></li><li><a href="../../license/">License</a></li></ul></div>
+<div class="nav-group"><h2>Specifications</h2><ul><li><a href="../../spec/tmd/">TMD</a></li><li><a href="../../spec/markdown/">Markdown</a></li><li><a href="../../spec/mdq/">mdq</a></li><li><a href="../../spec/tmdq/">tmdq</a></li></ul></div>
+<div class="nav-group"><h2>Guides</h2><ul><li><a href="../../guide/user/">User guide</a></li><li><a href="../../guide/developer/">Developer guide</a></li><li><a href="../../reference/tmdq/">tmdq command reference</a></li><li><a href="../../reference/desktop/">tmdquery desktop</a></li><li><a href="../../reference/tmd-core/">tmd-core (Rust)</a></li><li><a href="../../reference/website/">Building this website</a></li></ul></div>
+<div class="nav-group"><h2>Packages</h2><ul><li><a href="../../packages/tmdspec/">tmdspec</a></li><li><a href="../../packages/tmd-webview/">tmd-webview</a></li><li><a href="../../packages/tmd-playground/">tmd-playground</a></li><li><a href="../../packages/tmd-language/">tmd-language</a></li></ul></div>
+<div class="nav-group"><h2>Editors</h2><ul><li><a href="../eclipse/">Eclipse</a></li><li><a href="../intellij/">IntelliJ IDEA</a></li><li><a href="./" aria-current="page">Vim and Neovim</a></li><li><a href="../kate/">Kate</a></li></ul></div>
+<div class="nav-group"><h2>API reference</h2><ul><li><a href="../../api/">TypeScript API</a></li></ul></div></nav>
+</details>
+</aside>
+<main id="content" tabindex="-1">
+<details class="mobile-toc"><summary>On this page</summary><ul><li class="toc-2"><a href="#installation">Installation</a></li><li class="toc-2"><a href="#usage">Usage</a></li><li class="toc-3"><a href="#commands">Commands</a></li><li class="toc-3"><a href="#snippets">Snippets</a></li><li class="toc-2"><a href="#configuration">Configuration</a></li></ul></details>
+<article class="prose">
+<h1 id="tmd-for-vim-and-neovim">TMD for Vim and Neovim</h1>
+<p>Syntax highlighting, folding, completion, templates, and linting for TMD (Todo Markdown) files.</p>
+<h2 id="installation">Installation</h2>
+<p>From this directory:</p>
+<pre><code class="language-sh">./install.sh          # Vim and Neovim
+./install.sh --vim    # Vim only
+./install.sh --nvim   # Neovim only
+./install.sh --uninstall
+</code></pre>
+<p>The installer copies the plugin into <code>~/.vim/pack/tmdspec/start/tmd</code> and <code>~/.local/share/nvim/site/pack/tmdspec/start/tmd</code>, respecting <code>XDG_DATA_HOME</code> for Neovim. Set <code>VIM_USER_DIR</code> to change the Vim destination.</p>
+<p>With a plugin manager, point it at this directory. You can also add the directory to your runtime path. Enable filetype detection and syntax highlighting in Vim:</p>
+<pre><code class="language-vim">filetype plugin indent on
+syntax on
+</code></pre>
+<h2 id="usage">Usage</h2>
+<p>Files ending in <code>.tmd</code>, in any letter case, use the <code>tmd</code> filetype. To use TMD for Markdown files as well, set <code>let g:tmd_markdown = 1</code> before opening them.</p>
+<p>Highlighting covers Markdown, canonical task states, attributes, metadata, identifiers, inline tags, assignees, wiki links, highlights, directives, diagrams, math, and front matter. Invalid states and obsolete aliases are marked as errors. Tasks inside fenced code are treated as code.</p>
+<p>Folding includes headings, nested tasks and lists, fenced code, front matter, display math, and comments. Folds start open. Use <code>zc</code> to close a fold, <code>zo</code> to open it, <code>zM</code> to close all folds, and <code>zR</code> to open all folds.</p>
+<p>In Insert mode, press <strong>Ctrl+X Ctrl+O</strong> for context-sensitive completion.</p>
+<h3 id="commands">Commands</h3>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>:TmdLint</code></td>
+<td>Lint the current buffer and show diagnostics. Default mapping: <code>&lt;LocalLeader&gt;l</code>.</td>
+</tr>
+<tr>
+<td><code>:TmdFix</code></td>
+<td>Apply suggested fixes to the current buffer.</td>
+</tr>
+<tr>
+<td><code>:TmdClear</code></td>
+<td>Clear diagnostics.</td>
+</tr>
+<tr>
+<td><code>:TmdToggle</code></td>
+<td>Toggle the current task between open and done. Default mapping: <code>&lt;LocalLeader&gt;x</code>.</td>
+</tr>
+<tr>
+<td><code>:TmdTemplate name</code></td>
+<td>Insert a template. Use Tab to list names, such as <code>task</code>, <code>directive</code>, <code>mermaid</code>, <code>math</code>, and <code>frontmatter</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Linting requires <code>tmdspec</code> or <code>tmdlint</code> on <code>PATH</code>. It runs automatically when a TMD buffer opens, is saved, changes in Normal mode, or leaves Insert mode. Unsaved content is linted directly. Vim displays signs and text properties; Neovim uses its built-in diagnostics. Results are also placed in the location list (<code>:lopen</code>).</p>
+<h3 id="snippets">Snippets</h3>
+<ul>
+<li><code>snippets/tmd.snippets</code>: vim-snippets / snipMate format.</li>
+<li><code>UltiSnips/tmd.snippets</code>: UltiSnips format.</li>
+</ul>
+<p>Both directories are included in the installed plugin. <code>:TmdTemplate</code> works without a snippet plugin.</p>
+<h2 id="configuration">Configuration</h2>
+<p>Set these variables in your Vim or Neovim configuration:</p>
+<pre><code class="language-vim">let g:tmd_cli = '/path/to/tmdspec'  &quot; Executable path; defaults to tmdspec, then tmdlint
+let g:tmd_lint_auto = 1             &quot; Set to 0 to disable automatic linting
+let g:tmd_lint_on_change = 1        &quot; Set to 0 to lint only on opening and saving
+let g:tmd_open_loclist = 1          &quot; Set to 0 to keep the location list closed after :TmdLint
+let g:tmd_folding = 1               &quot; Set to 0 to disable TMD folding
+let g:no_tmd_maps = 1               &quot; Disable default mappings
+</code></pre>
+<p>You can define your own mappings with <code>&lt;Plug&gt;(tmd-toggle)</code> and <code>&lt;Plug&gt;(tmd-lint)</code>.</p>
+
+</article>
+<div class="source-links">
+<a href="https://github.com/lenik/tmdspec/blob/master/editors/vim/README.md">View source on GitHub</a>
+<a href="https://github.com/lenik/tmdspec/edit/master/editors/vim/README.md">Edit this page</a></div>
+<nav class="pager" aria-label="Previous / Next">
+<a href="../intellij/"><span>Previous</span>IntelliJ IDEA</a>
+<a class="next" href="../kate/"><span>Next</span>Kate</a>
+</nav>
+</main>
+<aside class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="toc-2"><a href="#installation">Installation</a></li><li class="toc-2"><a href="#usage">Usage</a></li><li class="toc-3"><a href="#commands">Commands</a></li><li class="toc-3"><a href="#snippets">Snippets</a></li><li class="toc-2"><a href="#configuration">Configuration</a></li></ul></aside>
+</div>
+<footer class="site-footer">
+<span>tmdspec 1.4.0 · <a href="../../LICENSE.txt">AGPL-3.0-or-later</a></span>
+<nav aria-label="GitHub">
+<a href="https://github.com/lenik/tmdspec">GitHub</a>
+<a href="https://github.com/lenik/tmdspec/releases">Releases</a>
+<a href="https://github.com/lenik/tmdspec/issues">Issues</a>
+<a href="https://www.npmjs.com/package/tmdspec">npm</a>
+</nav>
+</footer>
+</body>
+</html>
