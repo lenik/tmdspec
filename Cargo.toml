@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/tmd-core", "crates/mdquery"]
+members = ["crates/tmd-core", "crates/mdquery", "crates/tmdquery"]
 resolver = "2"
 
 [profile.quick]
