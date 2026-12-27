@@ -1,0 +1,24 @@
+# Mobile release #mobile @alice
+
+## Planning #planning
+
+- [ ] Prepare the mobile release #release [ priority:: 1 ] [ due:: 2027-01-02 ] [ effort:: 8 ] ^mobile-release
+  - [ ] Collect accessibility requirements #accessibility [ priority:: 1 ] [ due:: 2026-12-26 ] [ effort:: 2 ] ^accessibility
+  - [ ] Review offline synchronization #sync @bob [ priority:: 2 ] [ due:: 2026-12-28 ] [ effort:: 3 ] ^sync
+  - [ ] Translate the onboarding screens #localization @carol [ priority:: 2 ] [ due:: 2026-12-29 ] [ effort:: 2 ] ^translation
+    - [ ] Translate navigation labels #localization @carol [ priority:: 3 ] ^labels
+    - [ ] Translate error messages #localization @carol [ priority:: 3 ] ^errors
+  - [ ] Prepare screenshots for the app store #marketing @bob [ priority:: 4 ] ^screenshots
+
+## Testing #testing
+
+- [ ] Run the regression suite #testing @bob [ priority:: 1 ] [ due:: 2026-12-27 ] [ effort:: 4 ] ^regression
+- [x] Test installation on a clean device #testing @alice [ priority:: 2 ] [ completion:: 2026-12-25 ] ^installation
+- [ ] Check the release checklist #testing @carol [ priority:: 3 ] [ scheduled:: 2026-12-30 ] ^checklist
+- [/] Support the legacy installer #testing @bob [ cancelled:: 2026-12-22 ] ^installer
+
+## Operations #operations
+
+- [ ] Review team progress #meeting @alice [ priority:: 3 ] [ repeat:: every mon 10:00 ] ^weekly
+- [ ] Renew signing credentials {.private} @alice [ priority:: 1 ] [ due:: 2026-12-29 ] ^credentials
+- [ ] Design the homepage #design @alice [ priority:: 2 ] [ due:: 2026-12-31 ] ^design

@@ -1,0 +1,627 @@
+[
+  {
+    "engine": "mdquery",
+    "name": "List headings",
+    "query": "select level, text from guide.md where header",
+    "category": "basic"
+  },
+  {
+    "engine": "mdquery",
+    "name": "Content under a third-level heading",
+    "query": "select type, text where header_level == 3",
+    "category": "basic"
+  },
+  {
+    "engine": "mdquery",
+    "name": "Numbered projection",
+    "query": "select ROWNUM, 'hello, ', a, ' length is ', len from people.md where item",
+    "category": "basic"
+  },
+  {
+    "engine": "mdquery",
+    "name": "Summarize long lists",
+    "query": "select count, ellipsis 30 from guide.md where list count > 3",
+    "category": "basic"
+  },
+  {
+    "engine": "mdquery",
+    "name": "Shorten text",
+    "query": "select ellipsis 30 from guide.md a where paragraph",
+    "category": "basic"
+  },
+  {
+    "engine": "mdquery",
+    "name": "Copy formatted text",
+    "query": "echo where italic or bold or underline or strike",
+    "category": "basic"
+  },
+  {
+    "engine": "mdquery",
+    "name": "Search a tagged section",
+    "query": "select text from %lists where item",
+    "category": "basic"
+  },
+  {
+    "engine": "mdquery",
+    "name": "Extract links and images",
+    "query": "select text, ' -> ', url where link or image",
+    "category": "basic"
+  },
+  {
+    "engine": "mdquery",
+    "name": "Copy tables",
+    "query": "select * where table",
+    "category": "basic"
+  },
+  {
+    "engine": "mdquery",
+    "name": "Union of documents",
+    "query": "select file, ':', line, ' ', text from guide.md, project.tmd where header level == 1",
+    "category": "basic"
+  },
+  {
+    "engine": "mdquery",
+    "name": "Join headings by level",
+    "query": "select innersrc a, ' / ', innersrc b from people.md a join project.tmd b on level a == level b where header a header b level a == 2 limit 10",
+    "category": "basic"
+  },
+  {
+    "engine": "mdquery",
+    "name": "Cartesian product of names",
+    "query": "select text a, ' / ', text b from people.md a join people.md b where item a item b limit 9",
+    "category": "complex"
+  },
+  {
+    "engine": "mdquery",
+    "name": "Describe a large query",
+    "query": "describe select text a, text b from large.md a join large.md b",
+    "category": "complex"
+  },
+  {
+    "engine": "mdquery",
+    "name": "Large query requiring confirmation",
+    "query": "select text a, text b from large.md a join large.md b limit 20",
+    "category": "complex"
+  },
+  {
+    "engine": "mdquery",
+    "name": "Find code blocks",
+    "query": "select ROWNUM, file, ':', line, ' ', ellipsis 40 from catalog.md where code",
+    "category": "basic",
+    "translations": {
+      "zh_CN": "查找代码块",
+      "zh_TW": "尋找程式碼區塊"
+    }
+  },
+  {
+    "engine": "mdquery",
+    "name": "Extract quoted text",
+    "query": "echo from catalog.md where quote",
+    "category": "basic",
+    "translations": {
+      "zh_CN": "提取引用内容",
+      "zh_TW": "擷取引用內容"
+    }
+  },
+  {
+    "engine": "mdquery",
+    "name": "Find external documentation links",
+    "query": "select text, ' -> ', url from catalog.md where link and url contains example.com order by text",
+    "category": "basic",
+    "translations": {
+      "zh_CN": "查找外部文档链接",
+      "zh_TW": "尋找外部文件連結"
+    }
+  },
+  {
+    "engine": "mdquery",
+    "name": "Summarize lists with a custom separator",
+    "query": "select count, ' items: ', ellipsis 45 ' → ' from catalog.md where list and count > 3 order by count desc",
+    "category": "basic",
+    "translations": {
+      "zh_CN": "使用自定义分隔符缩略列表",
+      "zh_TW": "使用自訂分隔符號縮略列表"
+    }
+  },
+  {
+    "engine": "mdquery",
+    "name": "Shorten Chinese and English paragraphs",
+    "query": "select file, ':', line, ' ', ellipsis 24 from catalog.md where paragraph and len > 24",
+    "category": "basic",
+    "translations": {
+      "zh_CN": "缩短中英文段落",
+      "zh_TW": "縮短中英文段落"
+    }
+  },
+  {
+    "engine": "mdquery",
+    "name": "Group conditions across sections",
+    "query": "select type, ': ', ellipsis 50 text from catalog.md where ( link or image or code ) and not ( header_level == 1 ) and ( h2_index == 0 or h2_index == 1 ) order by line limit 12",
+    "category": "complex",
+    "translations": {
+      "zh_CN": "组合多个章节中的筛选条件",
+      "zh_TW": "組合多個章節中的篩選條件"
+    }
+  },
+  {
+    "engine": "mdquery",
+    "name": "Rank lists by number of items",
+    "query": "select rank count, '. ', count, ' items — ', ellipsis 36 '; ' from catalog.md, guide.md where list order by count desc, file, line",
+    "category": "complex",
+    "translations": {
+      "zh_CN": "按项目数量对列表排名",
+      "zh_TW": "按項目數量對列表排名"
+    }
+  },
+  {
+    "engine": "mdquery",
+    "name": "Join headings with links",
+    "query": "select text a, ' → ', url b from people.md a join catalog.md b on text a == text b where header a and link b",
+    "category": "basic",
+    "translations": {
+      "zh_CN": "连接标题与链接",
+      "zh_TW": "連接標題與連結"
+    }
+  },
+  {
+    "engine": "mdquery",
+    "name": "Find unmatched headings with a full join",
+    "query": "select file a, ' ', text a, ' | ', file b, ' ', text b from guide.md a full join catalog.md b on text a == text b where ( header a or header b ) and ( text a == null or text b == null or text a == text b ) limit 20",
+    "category": "complex",
+    "translations": {
+      "zh_CN": "使用完全连接比较标题",
+      "zh_TW": "使用完全連接比較標題"
+    }
+  },
+  {
+    "engine": "mdquery",
+    "name": "Compare links and images across documents",
+    "query": "select type a, ': ', text a, ' ↔ ', type b, ': ', text b from guide.md a join catalog.md b on type a == type b where ( link a or image a ) and url b contains example.com order by line a, line b limit 8",
+    "category": "complex",
+    "translations": {
+      "zh_CN": "比较不同文档中的链接和图片",
+      "zh_TW": "比較不同文件中的連結和圖片"
+    }
+  },
+  {
+    "engine": "mdquery",
+    "name": "Three-way join of section headings",
+    "query": "select text a, ' | ', ellipsis 25 b, ' | ', ellipsis 25 c from people.md a join guide.md b on level a == level b join catalog.md c on level b == level c where header a and header b and header c and level a == 2 order by line a, line b, line c limit 8",
+    "category": "complex",
+    "translations": {
+      "zh_CN": "三路连接章节标题",
+      "zh_TW": "三路連接章節標題"
+    }
+  },
+  {
+    "engine": "mdquery",
+    "name": "Match lists across two documents",
+    "query": "select file a, ':', line a, ' ↔ ', file b, ':', line b, ' | ', count a, ' items | ', ellipsis 40 ' / ' b from guide.md a join catalog.md b on level a == level b where list a and list b and count a > 2 and count b > 3 order by line a, line b limit 8",
+    "category": "complex",
+    "translations": {
+      "zh_CN": "匹配两个文档中的列表",
+      "zh_TW": "比對兩個文件中的列表"
+    }
+  },
+  {
+    "engine": "mdquery",
+    "name": "Find long nodes within tagged sections",
+    "query": "select dense_rank len, ': ', type, ' (', len, ') ', ellipsis 32 text from %reference where ( paragraph or code or list ) and len > 20 order by len desc limit 10",
+    "category": "complex",
+    "translations": {
+      "zh_CN": "查找带标签章节中的长内容",
+      "zh_TW": "尋找帶標籤章節中的長內容"
+    },
+    "documents": [
+      "catalog.md"
+    ]
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Open tasks by priority",
+    "query": "select title, priority, due where open order by priority, due",
+    "category": "basic"
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Rank tasks by priority",
+    "query": "select rank priority, title, priority order by rank priority",
+    "category": "basic"
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Tasks in a tagged section",
+    "query": "echo from %website where @alice open",
+    "category": "basic"
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Private tasks due soon",
+    "query": "select title, due where @alice and private and due within 3d",
+    "category": "basic"
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Preserve task states",
+    "query": "select state, 'Task: ', title from project.tmd",
+    "category": "basic"
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Agenda for the next week",
+    "query": "agenda days 7",
+    "category": "basic"
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Task tree",
+    "query": "tree where open",
+    "category": "basic"
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Count completed tasks",
+    "query": "count where done",
+    "category": "basic"
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Search task text",
+    "query": "grep homepage --ignore-case",
+    "category": "basic"
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Left join with archived tasks",
+    "query": "select title a, ' / ', title b from project.tmd a left join archive.tmd b on id a == id b",
+    "category": "basic"
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Describe a task join",
+    "query": "describe select title a, title b from project.tmd a join home.tmd b",
+    "category": "basic"
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Complete a task",
+    "query": "check from project.tmd where ^wireframes",
+    "category": "basic"
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Change priority and due date",
+    "query": "set priority=1 due=tomorrow from project.tmd where ^design",
+    "category": "basic"
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Add a subtask",
+    "query": "add 'Write accessibility tests' from project.tmd where ^design",
+    "category": "basic"
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Add a tag to several tasks",
+    "query": "tag %urgent from %website where overdue --multiple",
+    "category": "basic"
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Remove cancelled tasks",
+    "query": "remove from project.tmd where cancelled --multiple",
+    "category": "basic"
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Sort tasks by title",
+    "query": "sort title from home.tmd",
+    "category": "basic"
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Archive completed tasks",
+    "query": "archive --to archive.tmd from home.tmd",
+    "category": "basic"
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Lint documents",
+    "query": "lint",
+    "category": "basic"
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Find unassigned tasks",
+    "query": "select title, priority from operations.tmd where assignee == null or assignee == ''",
+    "category": "basic",
+    "translations": {
+      "zh_CN": "查找未分配的任务",
+      "zh_TW": "尋找未指派的任務"
+    }
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Show recurring tasks",
+    "query": "select title, repeat from release.tmd where repeat != null",
+    "category": "basic",
+    "translations": {
+      "zh_CN": "显示重复任务",
+      "zh_TW": "顯示重複任務"
+    }
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Filter by custom metadata",
+    "query": "select title, meta.effort from release.tmd where meta.effort in '2', '3', '4' order by priority",
+    "category": "basic",
+    "translations": {
+      "zh_CN": "按自定义元数据筛选",
+      "zh_TW": "按自訂中繼資料篩選"
+    }
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Summarize nested task groups",
+    "query": "select ellipsis 32 title, ' | ', count, ' | ', ellipsis 80 ' / ' from release.tmd where count > 1 order by count desc",
+    "category": "basic",
+    "translations": {
+      "zh_CN": "汇总嵌套任务组",
+      "zh_TW": "彙總巢狀任務群組"
+    }
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Top open tasks with dense ranking",
+    "query": "select dense_rank priority, '. ', ellipsis 40 title, priority, due from release.tmd, operations.tmd where open and not private and ( @alice or @bob ) and ( due within 3d or overdue ) order by dense_rank priority, due limit 8",
+    "category": "complex",
+    "translations": {
+      "zh_CN": "列出最优先的未完成任务",
+      "zh_TW": "列出最優先的未完成任務"
+    }
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Join three task documents",
+    "query": "select title a, ' | ', title b, ' | ', title c from project.tmd a join release.tmd b on id a == id b left join archive.tmd c on id b == id c where open a and not private b",
+    "category": "complex",
+    "translations": {
+      "zh_CN": "连接三个任务文档",
+      "zh_TW": "連接三個任務文件"
+    }
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Find tasks missing from operations",
+    "query": "select title a, priority a from release.tmd a left join operations.tmd b on id a == id b where open a and id a != null and title b == null and not private a order by priority a",
+    "category": "complex",
+    "translations": {
+      "zh_CN": "查找运维文档中缺少的任务",
+      "zh_TW": "尋找維運文件中缺少的任務"
+    }
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Compare deadlines across teams",
+    "query": "select title a, ' ↔ ', title b from release.tmd a join operations.tmd b on priority a == priority b where open a and open b and due a != null and due b != null and due a <= due b and not private a order by priority a, due a limit 10",
+    "category": "complex",
+    "translations": {
+      "zh_CN": "比较不同团队的截止日期",
+      "zh_TW": "比較不同團隊的截止日期"
+    }
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Right join archived and current tasks",
+    "query": "select title a, ' | ', title b from project.tmd a right join archive.tmd b on id a == id b",
+    "category": "basic",
+    "translations": {
+      "zh_CN": "右连接当前任务和归档任务",
+      "zh_TW": "右連接目前任務和封存任務"
+    }
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Summarize tags of collaborative tasks",
+    "query": "select title, ': ', ellipsis 60 ' + ' tags, ' / ', ellipsis 20 assignee from release.tmd where open and count tags > 1 order by level desc, priority",
+    "category": "complex",
+    "translations": {
+      "zh_CN": "汇总协作任务的标签",
+      "zh_TW": "彙總協作任務的標籤"
+    }
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Show a limited-depth task tree",
+    "query": "tree --depth 4 from release.tmd where open",
+    "category": "basic",
+    "translations": {
+      "zh_CN": "显示限定深度的任务树",
+      "zh_TW": "顯示限定深度的任務樹"
+    }
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Search with surrounding context",
+    "query": "grep synchronization --ignore-case --context 1 from release.tmd, operations.tmd",
+    "category": "basic",
+    "translations": {
+      "zh_CN": "搜索并显示上下文",
+      "zh_TW": "搜尋並顯示上下文"
+    }
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Export filtered tasks as CSV",
+    "query": "export --format csv from release.tmd where open and not private and priority <= 2",
+    "category": "basic",
+    "translations": {
+      "zh_CN": "将筛选后的任务导出为 CSV",
+      "zh_TW": "將篩選後的任務匯出為 CSV"
+    }
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Escalate overdue and urgent tasks",
+    "query": "set priority=1 due=tomorrow from release.tmd where open and not private and ( overdue or ( %testing and due within 1d ) ) --multiple",
+    "category": "complex",
+    "translations": {
+      "zh_CN": "提高逾期和紧急任务的优先级",
+      "zh_TW": "提高逾期和緊急任務的優先順序"
+    }
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Copy selected tasks to another document",
+    "query": "copy --to operations.tmd from release.tmd where open and %localization and level == 2 --multiple",
+    "category": "complex",
+    "translations": {
+      "zh_CN": "将选定任务复制到其他文档",
+      "zh_TW": "將選定任務複製到其他文件"
+    }
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Assign unassigned work",
+    "query": "assign bob from operations.tmd where ^rollback",
+    "category": "basic",
+    "translations": {
+      "zh_CN": "分配未指定负责人的工作",
+      "zh_TW": "指派未指定負責人的工作"
+    }
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Add a note to a task",
+    "query": "note 'Check both online and offline behavior before release.' from release.tmd where ^sync",
+    "category": "basic",
+    "translations": {
+      "zh_CN": "为任务添加备注",
+      "zh_TW": "為任務新增備註"
+    }
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Describe a three-way task join",
+    "query": "describe select title a, title b, title c from release.tmd a join operations.tmd b on id a == id b left join project.tmd c on id b == id c where open a",
+    "category": "complex",
+    "translations": {
+      "zh_CN": "分析三路任务连接",
+      "zh_TW": "分析三路任務連接"
+    }
+  },
+  {
+    "engine": "mdquery",
+    "name": "Show individual list items",
+    "query": "select distinct text from guide.md where item and ordered",
+    "category": "basic"
+  },
+  {
+    "engine": "mdquery",
+    "name": "Combine text functions",
+    "query": "select ellipsis 35 upper concat ' / ' reverse from guide.md where list count > 2",
+    "category": "basic"
+  },
+  {
+    "engine": "mdquery",
+    "name": "Show first and last list items",
+    "query": "select first, ' → ', last from catalog.md, guide.md where list",
+    "category": "basic"
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Join tags with a separator",
+    "query": "select title, concat ' + ' tags from release.tmd where count tags > 1",
+    "category": "basic"
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Replace missing values",
+    "query": "select title, default 'No due date' due from release.tmd where open",
+    "category": "basic"
+  },
+  {
+    "engine": "mdquery",
+    "name": "Count words",
+    "query": "select count words text, ellipsis 50 text from catalog.md where paragraph or item order by count words text desc limit 8",
+    "category": "basic"
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Show unique values",
+    "query": "select distinct default 'Unassigned' assignee from operations.tmd, project.tmd",
+    "category": "basic"
+  },
+  {
+    "engine": "mdquery",
+    "name": "Paginate results",
+    "query": "select text from catalog.md where item order by line limit 3 offset 3",
+    "category": "basic"
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Select several priorities",
+    "query": "select title, priority from project.tmd where priority in 1, 2 order by priority",
+    "category": "basic"
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Filter by a range",
+    "query": "select title, due from release.tmd where due between 2026-12-27 and 2026-12-30 order by due",
+    "category": "basic"
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Find tasks without dates",
+    "query": "select title from release.tmd where due is null and open",
+    "category": "basic"
+  },
+  {
+    "engine": "mdquery",
+    "name": "Match the beginning of text",
+    "query": "select text from catalog.md where item and text starts 'Open'",
+    "category": "basic"
+  },
+  {
+    "engine": "mdquery",
+    "name": "Match the end of text",
+    "query": "select text, url from catalog.md where link and url ends 'install'",
+    "category": "basic"
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Show parent tasks",
+    "query": "select parent, ' → ', title from release.tmd where parent is not null",
+    "category": "basic"
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Show tasks with their sections",
+    "query": "select section, ' → ', title from project.tmd where open",
+    "category": "basic"
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Group tasks by assignee",
+    "query": "select default 'Unassigned' assignee, total from release.tmd, project.tmd where open group by assignee having total > 1 order by total desc",
+    "category": "complex"
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Group tasks by state",
+    "query": "select state, total, sum priority from release.tmd group by state order by total desc",
+    "category": "complex"
+  },
+  {
+    "engine": "mdquery",
+    "name": "Count nodes by document",
+    "query": "select file, type, total from guide.md, catalog.md where header or list or link group by file, type order by file, total desc",
+    "category": "complex"
+  },
+  {
+    "engine": "tmdquery",
+    "name": "Summarize grouped tasks",
+    "query": "select section, total, ellipsis 60 ' / ' collect title, min due, max due from release.tmd where not private group by section having total >= 2 order by total desc",
+    "category": "complex"
+  }
+]

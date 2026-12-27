@@ -10,6 +10,7 @@ const _ = loadTranslator();
 const HELP = `${_("Usage:")}
   tmdspec lint [options] [file-or-directory ...]
   tmdspec complete --stdin --line L --column C [--format json]
+  tmdspec playground [--port PORT]
   tmdlint [options] [file-or-directory ...]
 
 ${_("Lint TMD documents. Directories are searched recursively for .tmd files.")}
@@ -201,7 +202,18 @@ function main(argv) {
 }
 
 try {
-  process.exitCode = main(process.argv.slice(2));
+  const args = process.argv.slice(2);
+  const invoked = path.basename(process.argv[1] ?? "");
+  if (args[0] === "playground" && !/^tmdlint(?:\.|$)/.test(invoked)) {
+    const { spawn } = await import("node:child_process");
+    const { fileURLToPath } = await import("node:url");
+    const server = fileURLToPath(new URL("../playground/server.mjs", import.meta.url));
+    const child = spawn(process.execPath, [server, ...args.slice(1)], { stdio: "inherit" });
+    for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => child.kill(signal));
+    child.on("exit", (code) => { process.exitCode = code ?? 1; });
+  } else {
+    process.exitCode = main(args);
+  }
 } catch (error) {
   process.stderr.write(`tmdspec: ${error.message}\n`);
   if (error instanceof UsageError) process.stderr.write("Run 'tmdspec --help' for usage.\n");

@@ -1,0 +1,9 @@
+---
+tags: [personal]
+---
+# Home #home
+
+- [ ] Buy groceries #shopping @alice [ priority:: 2 ] [ due:: 2026-12-28 ] ^groceries
+- [ ] Water the plants @bob [ priority:: 4 ] [ due:: 2026-12-27 ] ^plants
+- [x] Clean the kitchen [ completion:: 2026-12-26 ] ^kitchen
+- [ ] Renew passport {.private} @alice [ priority:: 3 ] [ due:: 2027-01-20 ] ^passport

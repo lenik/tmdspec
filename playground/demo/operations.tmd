@@ -1,0 +1,13 @@
+# Operations #operations
+
+## Deployment
+
+- [ ] Deploy the mobile release #release #mobile @bob [ priority:: 1 ] [ due:: 2027-01-02 ] ^mobile-release
+- [ ] Verify offline synchronization #sync @bob [ priority:: 2 ] [ due:: 2026-12-30 ] ^sync
+- [ ] Monitor application errors #monitoring @carol [ priority:: 2 ] [ due:: 2026-12-28 ] ^monitoring
+- [x] Back up the production database #backup @alice [ completion:: 2026-12-26 ] ^backup
+
+## Review
+
+- [ ] Review accessibility requirements #accessibility @alice [ priority:: 3 ] ^accessibility
+- [ ] Document the rollback procedure #documentation [ priority:: 4 ] ^rollback

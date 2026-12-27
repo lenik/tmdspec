@@ -1,0 +1,16 @@
+# Website release #website
+
+## Development
+
+- [ ] Design the homepage #design @alice [ priority:: 2 ] [ due:: 2026-12-28 ] ^design
+  - [ ] Draw wireframes @alice [ priority:: 1 ] [ due:: 2026-12-27 ] ^wireframes
+  - [ ] Choose colors @bob [ priority:: 3 ] [ due:: 2027-01-05 ] ^colors
+- [ ] Implement navigation #development @bob [ priority:: 1 ] [ due:: 2026-12-25 ] ^navigation
+- [x] Set up the repository #development @alice [ priority:: 1 ] [ completion:: 2026-12-22 ] ^repository
+- [/] Support the old browser #development @bob [ cancelled:: 2026-12-23 ] ^legacy
+
+## Publishing
+
+- [ ] **Review** the release notes #review @alice [ priority:: 2 ] [ due:: 2026-12-29 ] ^review
+- [ ] Publish the website #release @carol [ priority:: 3 ] [ due:: 2027-01-10 ] ^publish
+- [ ] Discuss the budget @alice {.private} [ priority:: 2 ] [ due:: 2026-12-30 ] ^budget
