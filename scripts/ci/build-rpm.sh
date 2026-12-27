@@ -178,6 +178,10 @@ map_deb_to_rpm() {
     ninja-build) echo ninja-build ;;
     gettext|gettext-base) echo gettext ;;
     asciidoctor|ruby-asciidoctor) echo asciidoctor ;;
+    nodejs) echo nodejs ;;
+    npm) echo npm ;;
+    pandoc) echo pandoc ;;
+    texinfo) echo texinfo ;;
     # packaging-only / skip
     debhelper|debhelper-compat|dh-*|build-essential|fakeroot|equivs|dpkg-dev|devscripts) ;;
     *) ;;

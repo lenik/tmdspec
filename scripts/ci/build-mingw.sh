@@ -27,6 +27,29 @@ if [ -x /mingw64/bin/python3 ]; then
 elif [ -x /mingw64/bin/python ]; then
   export PYTHON=/mingw64/bin/python
 fi
+# MSYS2 shells may omit Windows tools installed on the runner.
+for d in "${CI_NODE_DIR:-}" "${CI_PANDOC_DIR:-}"; do
+  if [ -n "$d" ] && command -v cygpath >/dev/null 2>&1; then
+    export PATH="$(cygpath -u "$d"):$PATH"
+  fi
+done
+if ! command -v node >/dev/null 2>&1; then
+  for d in /c/hostedtoolcache/windows/node/*/x64 "/c/Program Files/nodejs"; do
+    if [ -x "$d/node.exe" ]; then
+      export PATH="$d:$PATH"
+      break
+    fi
+  done
+fi
+if ! command -v pandoc >/dev/null 2>&1; then
+  for d in /c/ProgramData/chocolatey/bin /c/hostedtoolcache/windows/pandoc/*; do
+    if [ -x "$d/pandoc.exe" ] || [ -x "$d/pandoc" ]; then
+      export PATH="$d:$PATH"
+      break
+    fi
+  done
+fi
+
 # Windows runners default to cp1252; PO/i18n sources are UTF-8.
 export PYTHONUTF8=1
 export PYTHONIOENCODING=utf-8

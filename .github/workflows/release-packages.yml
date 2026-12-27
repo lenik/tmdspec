@@ -311,11 +311,27 @@ jobs:
             mingw-w64-x86_64-gettext
             mingw-w64-x86_64-python
             mingw-w64-x86_64-python-setuptools
+            texinfo
             ruby
             rubygems
             zip
             make
             tar
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Record Windows build tool directories
+        shell: bash
+        run: |
+          echo "CI_NODE_DIR=$(cygpath -w "$(dirname "$(command -v node)")")" >> "$GITHUB_ENV"
+          if ! command -v pandoc >/dev/null 2>&1; then
+            choco install -y pandoc
+          fi
+          if command -v pandoc >/dev/null 2>&1; then
+            echo "CI_PANDOC_DIR=$(cygpath -w "$(dirname "$(command -v pandoc)")")" >> "$GITHUB_ENV"
+          elif [ -d /c/ProgramData/chocolatey/bin ]; then
+            echo 'CI_PANDOC_DIR=C:\ProgramData\chocolatey\bin' >> "$GITHUB_ENV"
+          fi
       - name: Build mingw + nuget (.gnu)
         run: |
           chmod +x scripts/ci/*.sh scripts/ci/pack-nuget.py || true

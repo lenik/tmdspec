@@ -25,6 +25,8 @@ tmdspec (1.4.0) unstable; urgency=medium
     default tmdquery language; align numbered tasks in previews.
   * Show TMD results in the playground preview by default and allow
     task toggling and context-menu editing synchronized with the source.
+  * Install Node.js and documentation tools for RPM and Windows package
+    builds, and allow Meson to configure without the zfr developer tool.
 
  -- Lenik (谢继雷) <lenik@bodz.net>  Sun, 27 Dec 2026 20:50:22 +0800
 

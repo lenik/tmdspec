@@ -25,7 +25,7 @@ project_author = 'Lenik'
 project_email = 'tmdspec@bodz.net'
 project_year = 2026
 
-node = find_program('node', required: true)
+node = find_program('node', 'nodejs', required: true)
 asciidoctor = find_program('asciidoctor', required: true)
 pandoc = find_program('pandoc', required: true)
 makeinfo = find_program('makeinfo', required: true)
@@ -202,6 +202,8 @@ if playground_probe.returncode() == 0
             'playground/src/highlight.ts',
             'playground/src/i18n.ts',
             'playground/src/main.tsx',
+            'playground/src/Splitter.tsx',
+            'playground/src/task-edit.ts',
             'playground/src/style.css',
             'playground/src/types.ts',
         ),
@@ -460,23 +462,26 @@ assert(pandoc.found())
 assert(makeinfo.found())
 
 
-run_target(
-    'posync',
-    command: [
-        find_program('zfr'),
-        'translate',
-        '--sync',
-        '-C', meson.project_source_root(),
-    ],
-)
+zfr = find_program('zfr', required: false)
+if zfr.found()
+    run_target(
+        'posync',
+        command: [
+            zfr,
+            'translate',
+            '--sync',
+            '-C', meson.project_source_root(),
+        ],
+    )
 
-run_target(
-    'look',
-    command: [
-        find_program('zfr'),
-        'build',
-        '--look',
-        '-C', meson.project_source_root(),
-        '-b', meson.project_build_root(),
-    ],
-)
+    run_target(
+        'look',
+        command: [
+            zfr,
+            'build',
+            '--look',
+            '-C', meson.project_source_root(),
+            '-b', meson.project_build_root(),
+        ],
+    )
+endif
