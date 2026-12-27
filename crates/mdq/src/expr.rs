@@ -32,6 +32,16 @@ pub enum Computed {
         op: String,
         target: Option<String>,
     },
+    Fragment {
+        source: String,
+        parts: Vec<Part>,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum Part {
+    Text(String),
+    Expr(String),
 }
 
 pub const TRANSFORMS: &[&str] = &[
@@ -56,6 +66,16 @@ pub fn encode(c: &Computed) -> String {
         Computed::Len { target, count } => json!(["len", target, count]),
         Computed::Transform { op, target, arg } => json!(["transform", op, target, arg]),
         Computed::Aggregate { op, target } => json!(["aggregate", op, target]),
+        Computed::Fragment { source, parts } => {
+            let parts: Vec<Json> = parts
+                .iter()
+                .map(|p| match p {
+                    Part::Text(t) => json!(["text", t]),
+                    Part::Expr(e) => json!(["expr", e]),
+                })
+                .collect();
+            json!(["fragment", source, parts])
+        }
     };
     format!("${v}")
 }
@@ -85,6 +105,21 @@ pub fn decode(s: &str) -> Option<Computed> {
             target: a.get(2)?.as_str()?.to_string(),
             arg: a.get(3)?.as_str().map(str::to_string),
         }),
+        "fragment" => {
+            let mut parts = Vec::new();
+            for p in a.get(2)?.as_array()? {
+                let value = p.get(1)?.as_str()?.to_string();
+                parts.push(match p.get(0)?.as_str()? {
+                    "text" => Part::Text(value),
+                    "expr" => Part::Expr(value),
+                    _ => return None,
+                });
+            }
+            Some(Computed::Fragment {
+                source: a.get(1)?.as_str()?.to_string(),
+                parts,
+            })
+        }
         "aggregate" => Some(Computed::Aggregate {
             op: a.get(1)?.as_str()?.to_string(),
             target: a.get(2)?.as_str().map(str::to_string),
@@ -97,12 +132,33 @@ pub fn is_rank(s: &str) -> bool {
     matches!(decode(s), Some(Computed::Rank { .. }))
 }
 
+pub fn contains_rank(s: &str) -> bool {
+    is_rank(s) || fragment_exprs(s).is_some_and(|parts| parts.iter().any(|p| contains_rank(p)))
+}
+
 pub fn target(s: &str) -> Option<String> {
     match decode(s)? {
         Computed::Ellipsis { target, .. }
         | Computed::Len { target, .. }
         | Computed::Transform { target, .. } => Some(target),
         Computed::Rank { target, .. } | Computed::Aggregate { target, .. } => target,
+        Computed::Fragment { .. } => None,
+    }
+}
+
+/// All expressions embedded in a fragment.
+pub fn fragment_exprs(s: &str) -> Option<Vec<String>> {
+    match decode(s)? {
+        Computed::Fragment { parts, .. } => Some(
+            parts
+                .into_iter()
+                .filter_map(|p| match p {
+                    Part::Expr(e) => Some(e),
+                    Part::Text(_) => None,
+                })
+                .collect(),
+        ),
+        _ => None,
     }
 }
 
@@ -213,6 +269,9 @@ fn default_arg(t: Option<&Token>) -> Result<String> {
 }
 
 pub fn contains_aggregate(s: &str) -> bool {
+    if let Some(parts) = fragment_exprs(s) {
+        return parts.iter().any(|p| contains_aggregate(p));
+    }
     let mut cur = s.to_string();
     while let Some(c) = decode(&cur) {
         if matches!(c, Computed::Aggregate { .. }) {
@@ -245,6 +304,9 @@ impl Rewriter<'_> {
     }
 
     fn starts_value(&self, t: Option<&Token>) -> bool {
+        if matches!(t, Some(Token::Fragment(_))) {
+            return true;
+        }
         let Some(w) = word(t) else {
             return false;
         };
@@ -373,6 +435,10 @@ impl Rewriter<'_> {
 
     /// Parse a function call or a node/field reference.
     fn expression(&self, t: &[Token], i: &mut usize) -> Result<String> {
+        if let Some(Token::Fragment(f)) = t.get(*i) {
+            *i += 1;
+            return crate::fragment::compile(f, self.aliases, self.tmd);
+        }
         let Some(name) = word(t.get(*i)) else {
             return Err("expected a field, function, or alias".into());
         };
@@ -621,6 +687,11 @@ pub fn rewrite(tokens: &[Token], aliases: &[String], tmd: bool) -> Result<Vec<To
             i += 1;
             continue;
         }
+        if let Token::Fragment(f) = t {
+            out.push(Token::Word(crate::fragment::compile(f, aliases, tmd)?));
+            i += 1;
+            continue;
+        }
         let Some(w) = word(Some(t)) else {
             out.push(t.clone());
             i += 1;
@@ -716,6 +787,18 @@ pub fn rewrite(tokens: &[Token], aliases: &[String], tmd: bool) -> Result<Vec<To
         i += 1;
     }
     Ok(out)
+}
+
+/// Rewrite a single expression embedded in a fragment.
+pub fn rewrite_expression(tokens: &[Token], aliases: &[String], tmd: bool) -> Result<Vec<Token>> {
+    if tokens.len() == 1 {
+        if let Token::Literal(_) = &tokens[0] {
+            return Ok(tokens.to_vec());
+        }
+    }
+    let r = Rewriter { aliases, tmd };
+    let value = r.sub(tokens)?;
+    Ok(vec![Token::Word(value)])
 }
 
 /// Shorten text to at most `limit` Unicode characters, including the ellipsis.

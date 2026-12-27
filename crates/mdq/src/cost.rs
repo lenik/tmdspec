@@ -48,6 +48,67 @@ impl Engine {
         q: &Query,
         mut load: impl FnMut(&str) -> Result<Vec<Ast>>,
     ) -> Result<Json> {
+        self.describe_dyn(q, &mut load)
+    }
+
+    fn describe_dyn(
+        &mut self,
+        q: &Query,
+        load: &mut dyn FnMut(&str) -> Result<Vec<Ast>>,
+    ) -> Result<Json> {
+        let previous = self.estimating;
+        self.estimating = true;
+        let result = self.describe_inner(q, &mut *load);
+        self.estimating = previous;
+        let mut plan = result?;
+
+        let mut subs = Vec::new();
+        for c in q
+            .condition
+            .iter()
+            .chain(q.having.iter())
+            .chain(q.sources.iter().filter_map(|s| s.on.as_ref()))
+        {
+            collect_query_subqueries(c, &mut subs);
+        }
+        for args in subs {
+            let sub = parse(&args, q.tmd)?;
+            let child = Engine::new().describe_dyn(&sub, &mut *load)?;
+            let extra = child["estimated_cost"].as_f64().unwrap_or(0.0);
+            let total = plan["estimated_cost"].as_f64().unwrap_or(0.0) + extra;
+            plan["estimated_cost"] = json!(total as u64);
+            if total > COST_THRESHOLD || child["expensive"].as_bool().unwrap_or(false) {
+                plan["expensive"] = json!(true);
+            }
+            if let Some(steps) = child["steps"].as_array() {
+                if let Some(all) = plan["steps"].as_array_mut() {
+                    all.extend(steps.iter().cloned());
+                }
+            }
+            if let Some(warnings) = child["warnings"].as_array() {
+                if let Some(all) = plan["warnings"].as_array_mut() {
+                    all.extend(warnings.iter().cloned());
+                }
+            }
+        }
+        if let Some(steps) = plan["steps"].as_array_mut() {
+            for step in steps {
+                if let Some(source) = step["source"].as_str() {
+                    if source.contains("$locate:") {
+                        let shown = display_sources(source);
+                        step["source"] = json!(shown);
+                    }
+                }
+            }
+        }
+        Ok(plan)
+    }
+
+    fn describe_inner(
+        &mut self,
+        q: &Query,
+        mut load: impl FnMut(&str) -> Result<Vec<Ast>>,
+    ) -> Result<Json> {
         self.validate_conditions(q)?;
         let outer = q.sources.iter().skip(1).any(|s| s.join != JoinKind::Inner);
         let mut cache: HashMap<String, Vec<usize>> = HashMap::new();
@@ -308,7 +369,7 @@ fn sampled_slots(q: &Query, c: &Cond, si: usize) -> bool {
     match c {
         Cond::And(a, b) | Cond::Or(a, b) => sampled_slots(q, a, si) && sampled_slots(q, b, si),
         Cond::Not(a) => sampled_slots(q, a, si),
-        Cond::Test(f) => valid(resolve_name(q, f).0),
+        Cond::Test(f) | Cond::Subquery(f, _) => valid(resolve_name(q, f).0),
         Cond::Tag(_) | Cond::Assignee(_) | Cond::Id(_) => valid(0),
         Cond::Compare(f, _, rhs) => {
             valid(resolve_name(q, f).0)
@@ -363,5 +424,39 @@ pub fn render(plan: &Json) -> String {
             out.push_str(&format!("- Warning: {}\n", w.as_str().unwrap_or("")));
         }
     }
+    out
+}
+
+fn collect_query_subqueries(c: &Cond, out: &mut Vec<Vec<String>>) {
+    match c {
+        Cond::And(a, b) | Cond::Or(a, b) => {
+            collect_query_subqueries(a, out);
+            collect_query_subqueries(b, out);
+        }
+        Cond::Not(a) => collect_query_subqueries(a, out),
+        Cond::Subquery(_, args) => out.push(args.clone()),
+        _ => {}
+    }
+}
+
+fn display_sources(source: &str) -> String {
+    let mut out = String::new();
+    let mut rest = source;
+    while let Some(i) = rest.find("$locate:") {
+        out.push_str(&rest[..i]);
+        let encoded = &rest[i + "$locate:".len()..];
+        let mut stream = serde_json::Deserializer::from_str(encoded).into_iter::<Vec<String>>();
+        match stream.next() {
+            Some(Ok(criteria)) => {
+                out.push_str(&crate::locate::display(&criteria));
+                rest = &encoded[stream.byte_offset()..];
+            }
+            _ => {
+                out.push_str(&rest[i..]);
+                return out;
+            }
+        }
+    }
+    out.push_str(rest);
     out
 }

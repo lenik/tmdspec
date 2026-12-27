@@ -313,7 +313,7 @@ Options MAY appear before or after the query.
 | 1 | A document could not be read or is invalid. |
 | 2 | Invalid command-line syntax or query. |
 
-The complete query is parsed before any document is read. `mdq` is read-only.
+The complete query is parsed before any document is read. `mdq` writes documents only when the query contains an explicit [into clause](#13-writing-results-into-a-document).
 
 ## 10. Cost analysis
 
@@ -327,3 +327,70 @@ mdq describe select text a, text b from guide.md a join people.md b on line a ==
 The engine reports a hash join for equality between fields of different sources, a nested loop join for other join conditions, and a Cartesian product for a join without `on`. A `limit` reduces the estimated result size, but the engine still evaluates the joins before applying it.
 
 A query whose estimated cost exceeds 50,000 operations is marked as expensive. The [playground](../playground/README.md) asks for confirmation before executing such a query.
+
+## 11. Fragments
+
+A fragment writes Markdown text and inserts the values of expressions. Outer braces delimit the fragment, and inner braces delimit each expression:
+
+```sh
+mdq select '{Italic *{a}*}' from notes.md where paragraph
+mdq select '{some _text_ around {count} and {level} exprs.}' from notes.md where list
+```
+
+The shell quotes preserve the fragment as one argument. A fragment split across several arguments is joined with spaces. An expression can be a field, an alias, or a function, such as `{title}`, `{upper text}`, or `{ellipsis 20 text}`. A missing value inserts an empty string. Write `\{`, `\}`, and `\\` to include literal braces or a backslash.
+
+Fragments can be combined with other selected fields. `tmdq` also accepts fragments in [updates](tmdq.md#9-fragments-and-updates).
+
+## 12. Locating documents
+
+`locate(...)` finds one document when its path is unknown. It can be used in `from`, in a join, and in `into`:
+
+```sh
+mdq select text from 'locate(%guide)' guide where paragraph
+mdq select a into 'locate(%archive)' from notes.md where header
+```
+
+`mdq` calls `mdlocate`, and `tmdq` calls `tmdlocate`:
+
+```text
+mdlocate [options] [criterion ...]
+tmdlocate [options] [criterion ...]
+```
+
+| Option | Meaning |
+| --- | --- |
+| `-I DIR` | Add a search directory. Repeat to search several directories in order. |
+| `-C DIR` | Use DIR as the current directory. |
+| `-i FILE` | Search this input file. Repeat to search several files. Explicit input files restrict content searches to those files. |
+| `--hidden` | Include hidden files and directories. |
+
+If a single criterion names an existing file, the locator returns that file. Otherwise, it returns the first document that matches every criterion. Criteria are tags (`'#feature1'` or `%feature1`), assignees (`@user3`), task identifiers (`^id`), or text contained in the document. Tags and assignees are case-insensitive. Directories are searched in the given order, and entries within a directory are searched by name.
+
+The locator prints one path to standard output and exits with status 1 if no document matches.
+
+The query tools use the first `mdlocate` or `tmdlocate` executable on `PATH`. To customize document lookup, put a custom executable with the same name earlier on `PATH`. The query passes `-C`, each `-I`, and any input files with `-i`, followed by `--` and the criteria. A relative output path is resolved against the working directory passed with `-C`. If the custom locator fails, the query fails. If no locator is installed, the query uses the built-in lookup. The playground uses the built-in lookup within its selected documents.
+
+## 13. Writing results into a document
+
+```text
+select <fields> into <path | locate(...)> [from ...]
+echo into <path | locate(...)> [from ...]
+```
+
+`into` appends the results to the destination. An explicit path that does not exist creates a new document. A located destination must exist. Selecting a whole node, `*`, or using `echo` copies the original source of each node; a selected descendant is included only once when its ancestor is also selected. Other projections write the same list items as standard output.
+
+```sh
+mdq select '{*{text}*}' into summary.md from notes.md where header
+```
+
+`describe` does not write to the destination. The limited `mdquery` desktop mode remains read-only.
+
+## 14. Subqueries
+
+`in` and `not in` can compare a field with the results of a parenthesized subquery:
+
+```sh
+mdq select text from notes.md where text not in '(select text from archive.md where header)'
+```
+
+A subquery selects exactly one field and is evaluated independently before the outer query. It cannot contain `into`. When both sides select whole nodes, TMD tasks match if they have the same identifier or the same title; other nodes match by their text.

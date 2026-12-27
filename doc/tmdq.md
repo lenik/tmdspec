@@ -213,3 +213,33 @@ tmdq undo
 | `--quiet` | Suppress messages about successful edits. |
 
 Exit status is 0 for success, 1 for an execution error, and 2 for invalid syntax. The query is parsed completely before documents are read or changed.
+
+## 9. Fragments and updates
+
+`tmdq` supports the [fragments](mdq.md#11-fragments), [document locators](mdq.md#12-locating-documents), [into clause](mdq.md#13-writing-results-into-a-document), and [subqueries](mdq.md#14-subqueries) defined by `mdq`. It uses `tmdlocate` to locate documents.
+
+```sh
+tmdq select '{Italic *{a}*}' from notes.tmd
+tmdq update 'title={Italic *{title}*}' priority=2 from notes.tmd where ^prepare
+tmdq update '{Task {title}, level {level}}' from notes.tmd where ^prepare
+tmdq update 'note={Contains {count} subtasks}' from notes.tmd where ^prepare
+```
+
+`update` evaluates every assignment against the original task before changing it. A fragment given by itself replaces the title. Assignments can change `title`, `state`, `tags`, `assignee`, and metadata fields; `note` appends a note. Setting a metadata field to `none` clears it. Editing several tasks requires `--multiple`.
+
+`rename`, `note`, and `add` accept a single fragment as their text. `set` accepts fragments as metadata values. For example:
+
+```sh
+tmdq rename '{Review: {title}}' from notes.tmd where ^prepare
+tmdq set 'priority={priority}' from notes.tmd where ^prepare
+```
+
+## 10. Copying selected tasks into documents
+
+```sh
+tmdq select tsk into 'locate(%roadmap)' from doc1.tmd tsk where tsk not in '(select a from locate(%roadmap))'
+```
+
+Selecting whole tasks copies each task with its state, metadata, and descendants. Identifiers are preserved unless the destination already contains one of them, in which case the copied block's identifiers are removed. Other projections create new tasks.
+
+`copy`, `move`, and `archive` also accept `into <destination>`. Writes support `--dry-run` and can be reversed with `tmdq undo`.

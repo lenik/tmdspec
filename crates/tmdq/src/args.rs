@@ -526,6 +526,7 @@ pub fn is_edit(command: &str) -> bool {
             | "add"
             | "remove"
             | "rename"
+            | "update"
             | "set"
             | "tag"
             | "untag"

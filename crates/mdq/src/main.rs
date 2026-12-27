@@ -20,7 +20,13 @@ Sources:
   search_dirs                  Default search directories
   <path>                       A document or directory
   %tag or '#tag'               Tagged nodes and their descendants
+  locate(criteria ...)         Find one document using mdlocate
   [left|right|full] join       Join another source; optional alias and on condition
+
+Fragments and destinations:
+  {text {expression}}          Insert expression values into Markdown text
+  select ... into DESTINATION  Append selected results to a document
+  FIELD [not] in (select ...)  Test membership in a subquery result
 
 Predicates:
   header, list, numbers, bullets, item, ordered, tasks, table, paragraph, quote,
@@ -130,7 +136,23 @@ fn main() {
         let rows = engine
             .execute(&q, |s| loader.load(s))
             .unwrap_or_else(|e| fail(1, e));
-        mdq::preview::render(&engine, &q, &rows).unwrap_or_else(|e| fail(1, e))
+        if let Some(dest) = &q.into {
+            let result = (|| -> Result<(), String> {
+                let path = mdq::into::destination(&loader.locate_context(), dest, false)?;
+                let before = mdq::into::read(&path)?;
+                let (after, count) =
+                    mdq::into::append(&engine, &q, &rows, before.as_deref().unwrap_or(""))?;
+                if count > 0 {
+                    mdq::into::write_markdown(&path, before.as_deref(), &after)?;
+                }
+                eprintln!("mdq: appended {count} item(s) to {}", path.display());
+                Ok(())
+            })();
+            result.unwrap_or_else(|e| fail(1, e));
+            String::new()
+        } else {
+            mdq::preview::render(&engine, &q, &rows).unwrap_or_else(|e| fail(1, e))
+        }
     };
     if let Err(e) = std::io::stdout().write_all(output.as_bytes()) {
         if e.kind() != std::io::ErrorKind::BrokenPipe {

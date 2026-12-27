@@ -9,12 +9,87 @@ function token(type: string, text: string): string {
   return type ? `<span class="tok-${type}">${esc(text)}</span>` : esc(text);
 }
 
-const ACTIONS = "echo|select|describe|agenda|check|toggle|add|remove|rename|set|tag|untag|assign|note|move|copy|sort|archive|tree|grep|count|export|lint";
-const CLAUSES = new Set(["from", "where", "group", "by", "having", "order", "limit", "offset", "distinct", "join", "left", "right", "full", "on", "and", "or", "not", "asc", "desc", "contains", "within", "in", "between", "is", "null", "starts", "ends", "ROWNUM", "search_dirs"]);
+const ACTIONS = "echo|select|update|describe|agenda|check|toggle|add|remove|rename|set|tag|untag|assign|note|move|copy|sort|archive|tree|grep|count|export|lint";
+const CLAUSES = new Set(["from", "into", "where", "group", "by", "having", "order", "limit", "offset", "distinct", "join", "left", "right", "full", "on", "and", "or", "not", "asc", "desc", "contains", "within", "in", "between", "is", "null", "starts", "ends", "ROWNUM", "search_dirs"]);
 const PREDICATES = new Set(["header", "list", "numbers", "bullets", "item", "ordered", "tasks", "table", "paragraph", "quote", "code", "italic", "bold", "underline", "strike", "link", "image", "rule", "open", "done", "closed", "cancelled", "private", "overdue"]);
 const ACTION_SET = new Set(ACTIONS.split("|"));
 
+function fragmentEnd(text: string, start: number): number {
+  let depth = 0;
+  for (let i = start; i < text.length; i++) {
+    if (text[i] === "\\" && i + 1 < text.length) {
+      i++;
+    } else if (text[i] === "{") {
+      depth++;
+    } else if (text[i] === "}" && --depth === 0) {
+      return i + 1;
+    }
+  }
+  return text.length;
+}
+
 export function highlightQuery(text: string): string {
+  let out = "";
+  let plain = "";
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === "'" || c === '"') {
+      let j = i + 1;
+      while (j < text.length) {
+        if (c === '"' && text[j] === "\\" && j + 1 < text.length) {
+          j += 2;
+          continue;
+        }
+        if (text[j] === c) {
+          if (c === "'" && text[j + 1] === "'") {
+            j += 2;
+            continue;
+          }
+          j++;
+          break;
+        }
+        j++;
+      }
+      plain += text.slice(i, j);
+      i = j - 1;
+      continue;
+    }
+    if (c !== "{") {
+      plain += c;
+      continue;
+    }
+    out += highlightPlainQuery(plain);
+    plain = "";
+    const end = fragmentEnd(text, i);
+    out += token("operator", "{");
+    let literal = "";
+    for (let j = i + 1; j < end; j++) {
+      if (j === end - 1 && text[j] === "}") {
+        out += token("string", literal) + token("operator", "}");
+        literal = "";
+      } else if (text[j] === "\\" && j + 1 < end) {
+        literal += text[j] + text[j + 1];
+        j++;
+      } else if (text[j] === "{") {
+        out += token("string", literal);
+        literal = "";
+        const inner = Math.min(fragmentEnd(text, j), end);
+        const closed = inner > j + 1 && text[inner - 1] === "}";
+        out += token("operator", "{");
+        out += highlightPlainQuery(text.slice(j + 1, closed ? inner - 1 : inner));
+        if (closed) out += token("operator", "}");
+        j = inner - 1;
+      } else {
+        literal += text[j];
+      }
+    }
+    out += token("string", literal);
+    i = end - 1;
+  }
+  return out + highlightPlainQuery(plain);
+}
+
+function highlightPlainQuery(text: string): string {
   const re = /'(?:[^']|'')*'?|"(?:\\.|[^"\\])*"?|--[\w-]+|[%#@^][\p{L}\p{N}_-]+|==|!=|<=|>=|[<>(),*=]|-?\d{4}-\d{2}-\d{2}|\d+d?|[\p{L}_][\p{L}\p{N}_.-]*|\s+|[\s\S]/gu;
   let out = "";
   for (const m of text.matchAll(re)) {
@@ -28,7 +103,7 @@ export function highlightQuery(text: string): string {
     else if (/^\d/.test(s)) type = "number";
     else if (CLAUSES.has(s)) type = "keyword";
     else if (ACTION_SET.has(s) || s === "mdq" || s === "tmdq") type = "action";
-    else if (PREDICATES.has(s) || ["title", "text", "len", "ellipsis", "rank", "dense_rank", "level", "priority", "parent", "section", "upper", "lower", "trim", "first", "last", "reverse", "words", "concat", "default", "total", "sum", "min", "max", "collect"].includes(s)) type = "field";
+    else if (PREDICATES.has(s) || ["locate", "title", "text", "len", "ellipsis", "rank", "dense_rank", "level", "priority", "parent", "section", "upper", "lower", "trim", "first", "last", "reverse", "words", "concat", "default", "total", "sum", "min", "max", "collect"].includes(s)) type = "field";
     out += token(type, s);
   }
   return out;

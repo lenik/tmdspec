@@ -117,7 +117,7 @@ test(
 cargo = find_program('cargo', required: get_option('tmdq'), disabler: true)
 if get_option('tmdq')
     rust_executables = []
-    foreach crate : ['mdq', 'tmdq']
+    foreach crate : ['mdq', 'tmdq', 'mdlocate', 'tmdlocate']
         rust_executables += custom_target(
             crate,
             output: host_machine.system() == 'windows' ? crate + '.exe' : crate,

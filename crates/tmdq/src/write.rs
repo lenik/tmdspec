@@ -422,7 +422,14 @@ fn remove_keep_children(doc: &Document, removed: &BTreeSet<usize>) -> Result<Str
     Ok(cs.into_iter().flatten().collect())
 }
 
+/// Evaluated fragment text for each destination: document index and optional task line.
+type AddTexts = BTreeMap<(usize, Option<usize>), Vec<String>>;
+
 fn add(ctx: &mut Context) -> Result<i32> {
+    add_inner(ctx, None)
+}
+
+fn add_inner(ctx: &mut Context, computed: Option<AddTexts>) -> Result<i32> {
     let a = ctx.args.clone();
     let mut texts: Vec<String> = Vec::new();
     if a.has("--stdin") {
@@ -579,7 +586,13 @@ fn add(ctx: &mut Context) -> Result<i32> {
             };
             // Later insertions occur only at or after this position, so earlier
             // original lines remain valid.
-            let mut ordered_texts = texts.clone();
+            let mut ordered_texts = match &computed {
+                Some(map) => map
+                    .get(&(di, target_line))
+                    .cloned()
+                    .ok_or("add: no fragment value for the selected target")?,
+                None => texts.clone(),
+            };
             if a.has("--first") || a.has("--before") {
                 ordered_texts.reverse();
             }
@@ -1511,4 +1524,218 @@ pub fn new_document(ctx: &mut Context) -> Result<i32> {
         }],
         1,
     )
+}
+
+pub(crate) fn select_into(
+    ctx: &mut Context,
+    engine: &mdq::query::Engine,
+    q: &mdq::query::Query,
+    rows: &[mdq::query::Row],
+    path: PathBuf,
+) -> Result<i32> {
+    let before = read_current(&path)?;
+    let (after, count) =
+        mdq::into::append(engine, q, rows, before.as_deref().unwrap_or("")).map_err(|e| e)?;
+    if count == 0 {
+        return commit(ctx, Vec::new(), 0);
+    }
+    commit(
+        ctx,
+        vec![Change {
+            path,
+            before,
+            after: Some(after),
+        }],
+        count,
+    )
+}
+
+fn document_for(ctx: &Context, engine: &mdq::query::Engine, doc: usize) -> Result<usize> {
+    let file = &engine.docs[doc].file;
+    ctx.docs
+        .iter()
+        .position(|d| &d.display == file)
+        .ok_or_else(|| format!("{file}: document is missing"))
+}
+
+pub(crate) fn update_fragments(
+    ctx: &mut Context,
+    engine: &mdq::query::Engine,
+    q: &mdq::query::Query,
+    rows: &[mdq::query::Row],
+) -> Result<i32> {
+    if q.action == "add" {
+        if ctx.args.has("--stdin") {
+            return Err("add: use either a fragment or --stdin".into());
+        }
+        let expression = &q.updates[0].1;
+        let dynamic = mdq::expr::fragment_exprs(expression).is_some_and(|e| !e.is_empty());
+        let mut map = AddTexts::new();
+        let selections = ctx.exact.clone().unwrap_or_default();
+        for t in targets(&selections) {
+            match t {
+                Target::Document(di) => {
+                    let mut values = Vec::new();
+                    if dynamic {
+                        let mut seen = BTreeSet::new();
+                        for row in rows {
+                            if let Some(r) = row.first().copied().flatten() {
+                                if document_for(ctx, engine, r.doc)? == di
+                                    && seen.insert((r.doc, r.node))
+                                {
+                                    values.push(engine.value(q, row, expression).display());
+                                }
+                            }
+                        }
+                    } else {
+                        values.push(engine.value(q, &Vec::new(), expression).display());
+                    }
+                    if values.is_empty() {
+                        return Err("add: no matching tasks for the fragment expressions".into());
+                    }
+                    map.insert((di, None), values);
+                }
+                Target::Node(di, n) => {
+                    let line = ctx.docs[di].nodes[n].line;
+                    let mut values = Vec::new();
+                    for row in rows {
+                        if let Some(r) = row.first().copied().flatten() {
+                            if document_for(ctx, engine, r.doc)? != di {
+                                continue;
+                            }
+                            let source_line = engine.node(r).line;
+                            let d = &ctx.docs[di];
+                            let matches = if ctx.args.has("--root") {
+                                source_line >= d.nodes[n].line && source_line <= d.nodes[n].end_line
+                            } else {
+                                source_line == line
+                            };
+                            if matches {
+                                values.push(engine.value(q, row, expression).display());
+                            }
+                        }
+                    }
+                    if values.is_empty() {
+                        return Err("add: no fragment value for the selected target".into());
+                    }
+                    map.insert((di, Some(line)), values);
+                }
+            }
+        }
+        return add_inner(ctx, Some(map));
+    }
+
+    // Evaluate every assignment against the original documents before editing.
+    let mut work: BTreeMap<usize, BTreeMap<usize, Vec<(String, String)>>> = BTreeMap::new();
+    for row in rows {
+        let Some(r) = row.first().copied().flatten() else {
+            continue;
+        };
+        let di = document_for(ctx, engine, r.doc)?;
+        let line = engine.node(r).line;
+        let values: Vec<(String, String)> = q
+            .updates
+            .iter()
+            .map(|(field, expression)| {
+                (
+                    field.strip_prefix("meta.").unwrap_or(field).to_string(),
+                    engine.value(q, row, expression).display(),
+                )
+            })
+            .collect();
+        work.entry(di).or_default().entry(line).or_insert(values);
+    }
+
+    let mut changes = Vec::new();
+    let mut affected = 0;
+    for (di, tasks) in work {
+        let d = &ctx.docs[di];
+        let mut doc = d.doc.clone();
+        for (line, values) in tasks.iter().rev() {
+            let line = *line;
+            // Rename first so that labels assigned in the same update are retained.
+            let mut ordered: Vec<&(String, String)> = values.iter().collect();
+            ordered.sort_by_key(|(field, _)| match field.as_str() {
+                "title" => 0,
+                "$note" | "note" => 2,
+                _ => 1,
+            });
+            for (field, value) in ordered {
+                let result = match field.as_str() {
+                    "title" => structure::rename(&mut doc, line, value),
+                    "$note" | "note" => {
+                        let nodes = tmd_core::outline::outline(&doc);
+                        let n = nodes
+                            .iter()
+                            .position(|n| n.line == line)
+                            .ok_or_else(|| format!("{}:{line}: task is missing", d.display))?;
+                        structure::add_note(&mut doc, n, value)
+                    }
+                    "state" => {
+                        let state = parse_state(value)?;
+                        tmd_core::apply(
+                            &mut doc,
+                            Edit::SetState {
+                                target: TaskRef::line(line),
+                                state,
+                            },
+                        )
+                        .map(|_| ())
+                    }
+                    "tags" | "assignee" => {
+                        let sigil = if field == "tags" { '#' } else { '@' };
+                        let task = doc
+                            .tasks
+                            .iter()
+                            .find(|t| t.line == line)
+                            .ok_or_else(|| format!("{}:{line}: task is missing", d.display))?
+                            .clone();
+                        let existing = if sigil == '#' {
+                            task.tags
+                        } else {
+                            task.assignees
+                        };
+                        let mut result = Ok(());
+                        for old in existing {
+                            if let Err(e) =
+                                structure::change_label(&mut doc, line, sigil, &old, false)
+                            {
+                                result = Err(e);
+                                break;
+                            }
+                        }
+                        if result.is_ok() && !clearable(value) {
+                            for label in value
+                                .split(|c: char| c == ',' || c.is_whitespace())
+                                .filter(|s| !s.is_empty())
+                            {
+                                if let Err(e) =
+                                    structure::change_label(&mut doc, line, sigil, label, true)
+                                {
+                                    result = Err(e);
+                                    break;
+                                }
+                            }
+                        }
+                        result
+                    }
+                    "id" => Err("update: task identifiers cannot be changed".into()),
+                    key => {
+                        structure::validate_field(key, None)?;
+                        let v = field_value(key, value)?;
+                        structure::validate_field(key, v.as_deref())?;
+                        structure::set_field(&mut doc, line, key, v.as_deref())
+                    }
+                };
+                result.map_err(|e| format!("{}:{line}: {e}", d.display))?;
+            }
+            affected += 1;
+        }
+        changes.push(Change {
+            path: d.path.clone(),
+            before: Some(d.doc.source.clone()),
+            after: Some(doc.source),
+        });
+    }
+    commit(ctx, changes, affected)
 }

@@ -105,18 +105,24 @@ pub enum Token {
     Word(String),
     Literal(String),
     Sym(String),
+    Fragment(String),
+    Subquery(String),
 }
 
 impl Token {
     pub fn is(&self, s: &str) -> bool {
         match self {
             Token::Word(w) | Token::Sym(w) => w == s,
-            Token::Literal(_) => false,
+            Token::Literal(_) | Token::Fragment(_) | Token::Subquery(_) => false,
         }
     }
     pub fn text(&self) -> &str {
         match self {
-            Token::Word(w) | Token::Sym(w) | Token::Literal(w) => w,
+            Token::Word(w)
+            | Token::Sym(w)
+            | Token::Literal(w)
+            | Token::Fragment(w)
+            | Token::Subquery(w) => w,
         }
     }
 }
@@ -131,6 +137,13 @@ pub fn tokenize(args: &[String]) -> Result<Vec<Token>> {
             let c = rest.chars().next().unwrap();
             if c.is_whitespace() {
                 i += c.len_utf8();
+                continue;
+            }
+            if c == '{' {
+                let end = crate::fragment::end(arg, i)
+                    .ok_or_else(|| format!("unterminated fragment: {arg}"))?;
+                out.push(Token::Fragment(arg[i..end].to_string()));
+                i = end;
                 continue;
             }
             if c == '\'' {
@@ -174,7 +187,7 @@ pub fn tokenize(args: &[String]) -> Result<Vec<Token>> {
             while i < arg.len() {
                 let ch = arg[i..].chars().next().unwrap();
                 if ch.is_whitespace()
-                    || matches!(ch, '=' | '<' | '>' | '(' | ')' | ',' | '*' | '\'')
+                    || matches!(ch, '=' | '<' | '>' | '(' | ')' | ',' | '*' | '\'' | '{')
                     || arg[i..].starts_with("!=")
                 {
                     break;
@@ -201,6 +214,7 @@ pub enum Cond {
     Assignee(String),
     Id(String),
     Compare(String, String, Operand),
+    Subquery(String, Vec<String>),
     And(Box<Cond>, Box<Cond>),
     Or(Box<Cond>, Box<Cond>),
     Not(Box<Cond>),
@@ -250,6 +264,9 @@ pub struct Query {
     pub group: Vec<String>,
     pub having: Option<Cond>,
     pub tmd: bool,
+    pub into: Option<String>,
+    /// Compiled assignments or text for editing actions that use fragments.
+    pub updates: Vec<(String, String)>,
 }
 
 pub const PREDICATES: &[&str] = &[
@@ -363,6 +380,12 @@ impl<'a> Parser<'a> {
     }
 
     fn field(&self, name: &str) -> Result<()> {
+        if let Some(parts) = expr::fragment_exprs(name) {
+            for p in parts {
+                self.field(&p)?;
+            }
+            return Ok(());
+        }
         if expr::decode(name).is_some() {
             return match expr::target(name) {
                 Some(t) => self.field(&t),
@@ -521,6 +544,27 @@ impl<'a> Parser<'a> {
         if !self.eat("in") {
             return Err("expected in or between".into());
         }
+        if let Some(Token::Subquery(source)) = self.peek().cloned() {
+            self.i += 1;
+            let args: Vec<String> =
+                serde_json::from_str(&source).map_err(|e| format!("invalid subquery: {e}"))?;
+            let sub = parse(&args, self.tmd)?;
+            if sub.into.is_some() {
+                return Err("a subquery cannot write into a document".into());
+            }
+            if let Projection::Fields(fields) = &sub.projection {
+                let count = fields
+                    .iter()
+                    .filter(|f| !matches!(f, Field::RowNum))
+                    .count();
+                if count != 1 {
+                    return Err("a subquery must select exactly one field".into());
+                }
+            } else if sub.sources.len() != 1 {
+                return Err("a subquery must select exactly one field".into());
+            }
+            return Ok(Cond::Subquery(w.into(), args));
+        }
         let grouped = self.eat("(");
         let mut result = self.comparison(w.into(), "==".into())?;
         while self.eat(",") {
@@ -577,7 +621,9 @@ impl<'a> Parser<'a> {
                     Operand::Word(v)
                 }
             }
-            Token::Sym(s) => return Err(format!("unexpected {s} after {w} {op}")),
+            Token::Sym(s) | Token::Fragment(s) | Token::Subquery(s) => {
+                return Err(format!("unexpected {s} after {w} {op}"))
+            }
         };
         let base = base_name(&w);
         if op == "within" && !is_date_field(base) {
@@ -635,7 +681,7 @@ pub(crate) fn public_field(w: &str, tmd: bool) -> bool {
 fn base_name(w: &str) -> &str {
     if let Some(c) = expr::decode(w) {
         return match c {
-            Computed::Ellipsis { .. } => "$ellipsis",
+            Computed::Ellipsis { .. } | Computed::Fragment { .. } => "$ellipsis",
             Computed::Rank { .. } => "$rank",
             Computed::Len { .. } => "len",
             Computed::Transform { op, target, .. } => {
@@ -728,6 +774,54 @@ fn check_type(field: &str, op: &str, v: &Value) -> Result<()> {
     }
 }
 
+fn token_argument(t: &Token) -> String {
+    match t {
+        Token::Literal(s) => format!("'{}'", s.replace('\'', "''")),
+        _ => t.text().to_string(),
+    }
+}
+
+/// Remove parenthesized subqueries used by `in`, retaining their arguments.
+fn extract_subqueries(tokens: Vec<Token>) -> Result<Vec<Token>> {
+    let mut out: Vec<Token> = Vec::new();
+    let mut i = 0;
+    while i < tokens.len() {
+        let starts = tokens[i].is("(")
+            && out
+                .last()
+                .is_some_and(|p| matches!(p, Token::Word(w) if w == "in"))
+            && tokens
+                .get(i + 1)
+                .is_some_and(|n| matches!(n, Token::Word(w) if w == "select" || w == "echo"));
+        if !starts {
+            out.push(tokens[i].clone());
+            i += 1;
+            continue;
+        }
+        let begin = i + 1;
+        let mut depth = 1;
+        i += 1;
+        while i < tokens.len() {
+            if tokens[i].is("(") {
+                depth += 1;
+            } else if tokens[i].is(")") {
+                depth -= 1;
+                if depth == 0 {
+                    break;
+                }
+            }
+            i += 1;
+        }
+        if depth != 0 {
+            return Err("missing closing parenthesis after subquery".into());
+        }
+        let args: Vec<String> = tokens[begin..i].iter().map(token_argument).collect();
+        out.push(Token::Subquery(serde_json::to_string(&args).unwrap()));
+        i += 1;
+    }
+    Ok(out)
+}
+
 /// Split off the action arguments before tokenizing the query clauses.
 /// Action arguments retain their original shell argument boundaries.
 pub fn parse(args: &[String], tmd: bool) -> Result<Query> {
@@ -754,8 +848,30 @@ pub fn parse(args: &[String], tmd: bool) -> Result<Query> {
         group: Vec::new(),
         having: None,
         tmd,
+        into: None,
+        updates: Vec::new(),
     };
 
+    let fragment_action = matches!(
+        action.as_str(),
+        "select"
+            | "echo"
+            | "update"
+            | "set"
+            | "rename"
+            | "note"
+            | "add"
+            | "copy"
+            | "move"
+            | "archive"
+    );
+    let merged;
+    let args = if fragment_action {
+        merged = crate::fragment::merge(args);
+        merged.as_slice()
+    } else {
+        args
+    };
     let mut start = 1;
     if action != "select" {
         while start < args.len()
@@ -763,12 +879,60 @@ pub fn parse(args: &[String], tmd: bool) -> Result<Query> {
                 args[start].as_str(),
                 "from" | "where" | "group" | "having" | "order" | "limit" | "offset" | "sort"
             )
+            && !(args[start] == "into"
+                && matches!(action.as_str(), "echo" | "copy" | "move" | "archive"))
         {
             q.action_args.push(args[start].clone());
             start += 1;
         }
     }
     let tokens = tokenize(&args[start..])?;
+    let tokens = extract_subqueries(tokens)?;
+    let tokens = crate::locate::rewrite(tokens)?;
+    let mut into = None;
+    let tokens = {
+        let mut rest = Vec::new();
+        let mut i = 0;
+        while i < tokens.len() {
+            if matches!(&tokens[i], Token::Word(w) if w == "into") {
+                if !matches!(
+                    action.as_str(),
+                    "select" | "echo" | "copy" | "move" | "archive"
+                ) {
+                    return Err(format!("{action} does not support into"));
+                }
+                if into.is_some() {
+                    return Err("duplicate into clause".into());
+                }
+                if rest.iter().any(clause) {
+                    return Err("into must appear before from and where".into());
+                }
+                let dest = tokens
+                    .get(i + 1)
+                    .ok_or_else(|| "into requires a destination".to_string())?;
+                match dest {
+                    Token::Word(w) | Token::Literal(w)
+                        if !w.is_empty() && !clause(dest) && w != "search_dirs" =>
+                    {
+                        if w.starts_with('#') || w.starts_with('%') {
+                            return Err(
+                                "into requires a document path or locate(...); use locate(#tag)"
+                                    .into(),
+                            );
+                        }
+                        into = Some(w.clone());
+                    }
+                    _ => return Err(format!("invalid into destination: {}", dest.text())),
+                }
+                i += 2;
+                continue;
+            }
+            rest.push(tokens[i].clone());
+            i += 1;
+        }
+        rest
+    };
+    q.into = into;
     if tokens.iter().any(|t| t.is("sort")) {
         return Err("use order by to order query results".into());
     }
@@ -840,7 +1004,9 @@ pub fn parse(args: &[String], tmd: bool) -> Result<Query> {
                         }
                         names.push(w);
                     }
-                    Token::Sym(s) => return Err(format!("expected a source, found {s}")),
+                    Token::Sym(s) | Token::Fragment(s) | Token::Subquery(s) => {
+                        return Err(format!("expected a source, found {s}"))
+                    }
                 }
                 p.i += 1;
                 if !p.eat(",") {
@@ -898,7 +1064,9 @@ pub fn parse(args: &[String], tmd: bool) -> Result<Query> {
                     .ok_or_else(|| "join requires a source".to_string())?;
                 match t {
                     Token::Word(w) | Token::Literal(w) => names.push(w),
-                    Token::Sym(s) => return Err(format!("expected a join source, found {s}")),
+                    Token::Sym(s) | Token::Fragment(s) | Token::Subquery(s) => {
+                        return Err(format!("expected a join source, found {s}"))
+                    }
                 }
                 p.i += 1;
                 if !p.eat(",") {
@@ -990,7 +1158,9 @@ pub fn parse(args: &[String], tmd: bool) -> Result<Query> {
                         p.field(w)?;
                         fields.push(Field::Node(w.clone()));
                     }
-                    Token::Sym(s) => return Err(format!("unexpected {s} in select")),
+                    Token::Sym(s) | Token::Fragment(s) | Token::Subquery(s) => {
+                        return Err(format!("unexpected {s} in select"))
+                    }
                 }
             }
             q.projection = Projection::Fields(fields);
@@ -1100,10 +1270,162 @@ pub fn parse(args: &[String], tmd: bool) -> Result<Query> {
             }
         }
     }
+    if tmd {
+        let aliases: Vec<String> = q
+            .sources
+            .iter()
+            .map(|s| s.alias.clone().unwrap_or_else(|| "a".into()))
+            .collect();
+        compile_updates(&mut q, &aliases)?;
+    } else if action == "update" {
+        return Err("mdq is read-only; use tmdq to update documents".into());
+    }
     if !tmd {
         check_md_conditions(&q)?;
     }
     Ok(q)
+}
+
+fn update_value(value: &str, aliases: &[String]) -> Result<String> {
+    let value = value.trim();
+    if value.starts_with('{') {
+        return crate::fragment::compile(value, aliases, true);
+    }
+    let text = if value.len() >= 2 && value.starts_with('\'') && value.ends_with('\'') {
+        value[1..value.len() - 1].replace("''", "'")
+    } else {
+        value.to_string()
+    };
+    Ok(expr::encode(&Computed::Fragment {
+        source: value.to_string(),
+        parts: vec![expr::Part::Text(text)],
+    }))
+}
+
+/// Split update assignments on commas or whitespace outside fragments and quotes.
+fn split_assignments(args: &[String]) -> Result<Vec<String>> {
+    let s = args.join(" ");
+    let mut parts = Vec::new();
+    let mut current = String::new();
+    let mut i = 0;
+    let mut quoted = false;
+    while i < s.len() {
+        let c = s[i..].chars().next().unwrap();
+        if c == '{' && !quoted {
+            let e = crate::fragment::end(&s, i)
+                .ok_or_else(|| format!("unterminated fragment: {}", &s[i..]))?;
+            current.push_str(&s[i..e]);
+            i = e;
+            continue;
+        }
+        if c == '\'' {
+            quoted = !quoted;
+            current.push(c);
+        } else if !quoted && (c == ',' || c.is_whitespace()) {
+            if !current.trim().is_empty() {
+                parts.push(std::mem::take(&mut current));
+            }
+        } else if !quoted && c == '=' {
+            current.push(c);
+        } else {
+            current.push(c);
+        }
+        i += c.len_utf8();
+    }
+    if quoted {
+        return Err("unterminated literal in update".into());
+    }
+    if !current.trim().is_empty() {
+        parts.push(current);
+    }
+    Ok(parts)
+}
+
+fn compile_updates(q: &mut Query, aliases: &[String]) -> Result<()> {
+    let action = q.action.as_str();
+    if action == "update" {
+        let parts = split_assignments(&q.action_args)?;
+        if parts.is_empty() {
+            return Err("update requires FIELD=VALUE or a fragment".into());
+        }
+        let mut i = 0;
+        while i < parts.len() {
+            let p = &parts[i];
+            if p.starts_with('{') {
+                q.updates.push(("title".into(), update_value(p, aliases)?));
+                i += 1;
+                continue;
+            }
+            let (field, mut value) = if let Some((f, v)) = p.split_once('=') {
+                (f.to_string(), v.to_string())
+            } else {
+                return Err(format!("update: expected FIELD=VALUE, found {p}"));
+            };
+            i += 1;
+            if value.is_empty() {
+                if i >= parts.len() {
+                    return Err(format!("update: missing value for {field}"));
+                }
+                value = parts[i].clone();
+                i += 1;
+                if let Some(rest) = value.strip_prefix('=') {
+                    value = rest.to_string();
+                    if value.is_empty() {
+                        if i >= parts.len() {
+                            return Err(format!("update: missing value for {field}"));
+                        }
+                        value = parts[i].clone();
+                        i += 1;
+                    }
+                }
+            }
+            if field.is_empty() {
+                return Err("update: missing field name".into());
+            }
+            if q.updates.iter().any(|(f, _)| f == &field) {
+                return Err(format!("update: duplicate field {field}"));
+            }
+            q.updates.push((field, update_value(&value, aliases)?));
+        }
+        return Ok(());
+    }
+    match action {
+        "rename" | "note" | "add" => {
+            if q.action_args
+                .iter()
+                .any(|a| crate::fragment::is_fragment(a))
+            {
+                if q.action_args.len() != 1 {
+                    return Err(format!(
+                        "{action}: a fragment must be the only text argument"
+                    ));
+                }
+                let field = match action {
+                    "rename" => "title",
+                    "note" => "$note",
+                    _ => "$add",
+                };
+                let compiled = crate::fragment::compile(&q.action_args[0], aliases, true)?;
+                q.updates.push((field.into(), compiled));
+            }
+        }
+        "set" => {
+            if q.action_args
+                .iter()
+                .any(|a| a.split_once('=').is_some_and(|(_, v)| v.starts_with('{')))
+            {
+                for a in &q.action_args {
+                    let (f, v) = a
+                        .split_once('=')
+                        .ok_or_else(|| format!("expected FIELD=VALUE: {a}"))?;
+                    q.updates
+                        .push((f.trim().to_string(), update_value(v, aliases)?));
+                }
+            }
+        }
+        _ => {}
+    }
+    Ok(())
 }
 
 fn condition_fields<'a>(c: &'a Cond, out: &mut Vec<&'a str>) {
@@ -1113,7 +1435,7 @@ fn condition_fields<'a>(c: &'a Cond, out: &mut Vec<&'a str>) {
             condition_fields(b, out);
         }
         Cond::Not(a) => condition_fields(a, out),
-        Cond::Test(f) => out.push(f),
+        Cond::Test(f) | Cond::Subquery(f, _) => out.push(f),
         Cond::Compare(f, _, rhs) => {
             out.push(f);
             if let Operand::Field(r) = rhs {
@@ -1173,6 +1495,10 @@ fn validate_grouping(q: &Query) -> Result<()> {
         }
         match expr::decode(f) {
             Some(Computed::Aggregate { .. }) => true,
+            Some(Computed::Fragment { .. }) => expr::fragment_exprs(f)
+                .unwrap_or_default()
+                .iter()
+                .all(|t| allowed(q, t)),
             Some(_) => expr::target(f).is_some_and(|t| allowed(q, &t)),
             None => false,
         }
@@ -1219,11 +1545,47 @@ pub struct NodeRef {
 
 pub type Row = Vec<Option<NodeRef>>;
 
+#[derive(Debug, Clone)]
+struct SubValue {
+    value: Value,
+    /// Text and identifier when the subquery returns a whole node.
+    node: Option<(String, Option<String>)>,
+}
+
 pub struct Engine {
     pub docs: Vec<Ast>,
     pub now: i64,
     ranks: HashMap<String, HashMap<Row, Value>>,
     groups: HashMap<Row, Vec<Row>>,
+    subqueries: HashMap<String, Vec<SubValue>>,
+    pub(crate) estimating: bool,
+}
+
+fn collect_subqueries(c: &Cond, out: &mut Vec<Vec<String>>) {
+    match c {
+        Cond::And(a, b) | Cond::Or(a, b) => {
+            collect_subqueries(a, out);
+            collect_subqueries(b, out);
+        }
+        Cond::Not(a) => collect_subqueries(a, out),
+        Cond::Subquery(_, args) => {
+            if !out.contains(args) {
+                out.push(args.clone());
+            }
+        }
+        _ => {}
+    }
+}
+
+fn node_identity(engine: &Engine, r: NodeRef) -> (String, Option<String>) {
+    let n = engine.node(r);
+    match &n.task {
+        Some(t) => (
+            tmd_core::document::visible_text(&t.text).trim().to_string(),
+            t.id.clone(),
+        ),
+        None => (n.text.trim().to_string(), None),
+    }
 }
 
 impl Engine {
@@ -1338,6 +1700,16 @@ impl Engine {
                         }
                         _ => Value::Null,
                     }
+                }
+                Computed::Fragment { parts, .. } => {
+                    let mut text = String::new();
+                    for part in parts {
+                        match part {
+                            expr::Part::Text(t) => text.push_str(&t),
+                            expr::Part::Expr(e) => text.push_str(&self.value(q, row, &e).display()),
+                        }
+                    }
+                    Value::Str(text)
                 }
                 Computed::Len { target, count } => match self.value(q, row, &target) {
                     Value::Null => Value::Null,
@@ -1584,7 +1956,20 @@ impl Engine {
         Ok(match c {
             Cond::And(a, b) => self.eval(q, row, a)? && self.eval(q, row, b)?,
             Cond::Or(a, b) => self.eval(q, row, a)? || self.eval(q, row, b)?,
-            Cond::Not(a) => !self.eval(q, row, a)?,
+            Cond::Not(a) => {
+                let value = self.eval(q, row, a)?;
+                if self.estimating {
+                    let mut subs = Vec::new();
+                    collect_subqueries(a, &mut subs);
+                    if !subs.is_empty() {
+                        true
+                    } else {
+                        !value
+                    }
+                } else {
+                    !value
+                }
+            }
             Cond::Test(name) => {
                 let (slot, base) = resolve_name(q, name);
                 match row.get(slot).copied().flatten() {
@@ -1616,6 +2001,50 @@ impl Engine {
             Cond::Id(id) => row.first().copied().flatten().is_some_and(|r| {
                 self.node(r).task.as_ref().and_then(|t| t.id.as_deref()) == Some(id.as_str())
             }),
+            Cond::Subquery(field, args) => {
+                let key = serde_json::to_string(args).unwrap();
+                let Some(values) = self.subqueries.get(&key) else {
+                    if self.estimating {
+                        return Ok(true);
+                    }
+                    return Err("subquery has not been executed".into());
+                };
+                let (slot, base) = resolve_name(q, field);
+                let whole = expr::decode(field).is_none() && base == NODE;
+                let left_node = if whole {
+                    match row.get(slot).copied().flatten() {
+                        Some(r) => Some(node_identity(self, r)),
+                        None => return Ok(false),
+                    }
+                } else {
+                    None
+                };
+                let left = match &left_node {
+                    Some((text, _)) => Value::Str(text.clone()),
+                    None => self.value(q, row, field),
+                };
+                if left == Value::Null {
+                    return Ok(false);
+                }
+                values.iter().any(|right| {
+                    if let (Some((lt, li)), Some((rt, ri))) = (&left_node, &right.node) {
+                        if let (Some(a), Some(b)) = (li, ri) {
+                            if a == b {
+                                return true;
+                            }
+                        }
+                        return lt == rt;
+                    }
+                    if right.value == Value::Null {
+                        return false;
+                    }
+                    match (&left, &right.value) {
+                        (Value::List(items), r) => items.iter().any(|i| i == &r.display()),
+                        (l, Value::List(items)) => items.iter().any(|i| i == &l.display()),
+                        (l, r) => l == r || l.display() == r.display(),
+                    }
+                })
+            }
             Cond::Compare(field, op, rhs) => {
                 let left = self.value(q, row, field);
                 let right = match rhs {
@@ -1645,6 +2074,73 @@ impl Engine {
         q: &Query,
         mut load: impl FnMut(&str) -> Result<Vec<Ast>>,
     ) -> Result<Vec<Row>> {
+        self.execute_dyn(q, &mut load)
+    }
+
+    fn execute_dyn(
+        &mut self,
+        q: &Query,
+        load: &mut dyn FnMut(&str) -> Result<Vec<Ast>>,
+    ) -> Result<Vec<Row>> {
+        let mut subqueries = Vec::new();
+        for c in q
+            .condition
+            .iter()
+            .chain(q.having.iter())
+            .chain(q.sources.iter().filter_map(|s| s.on.as_ref()))
+        {
+            collect_subqueries(c, &mut subqueries);
+        }
+        for args in subqueries {
+            let sub = parse(&args, q.tmd)?;
+            let mut engine = Engine::new();
+            engine.now = self.now;
+            let rows = engine.execute_dyn(&sub, &mut *load)?;
+            let mut values = Vec::new();
+            for row in &rows {
+                match &sub.projection {
+                    Projection::Full => {
+                        if let Some(r) = row.first().copied().flatten() {
+                            let identity = node_identity(&engine, r);
+                            values.push(SubValue {
+                                value: Value::Str(identity.0.clone()),
+                                node: Some(identity),
+                            });
+                        }
+                    }
+                    Projection::Fields(fields) => {
+                        let field = fields.iter().find(|f| !matches!(f, Field::RowNum));
+                        match field {
+                            Some(Field::Literal(s)) => values.push(SubValue {
+                                value: Value::Str(s.clone()),
+                                node: None,
+                            }),
+                            Some(Field::Node(name)) => {
+                                let (slot, base) = resolve_name(&sub, name);
+                                let whole = expr::decode(name).is_none() && base == NODE;
+                                let node = if whole {
+                                    row.get(slot)
+                                        .copied()
+                                        .flatten()
+                                        .map(|r| node_identity(&engine, r))
+                                } else {
+                                    None
+                                };
+                                let value = match &node {
+                                    Some((text, _)) => Value::Str(text.clone()),
+                                    None => engine.value(&sub, row, name),
+                                };
+                                values.push(SubValue { value, node });
+                            }
+                            _ => {}
+                        }
+                    }
+                }
+            }
+            self.subqueries
+                .insert(serde_json::to_string(&args).unwrap(), values);
+        }
+
         let mut cache: HashMap<String, Vec<usize>> = HashMap::new();
         let mut by_file: HashMap<String, usize> = HashMap::new();
         let mut sets: Vec<Vec<Row>> = Vec::new();
@@ -2142,6 +2638,11 @@ fn collect_ranks(q: &Query, out: &mut Vec<String>) {
         if expr::is_rank(s) && !out.iter().any(|x| x == s) {
             out.push(s.to_string());
         }
+        if let Some(parts) = expr::fragment_exprs(s) {
+            for p in parts {
+                add(&p, out);
+            }
+        }
     }
     fn walk(c: &Cond, out: &mut Vec<String>) {
         match c {
@@ -2192,7 +2693,7 @@ pub(crate) fn condition_slot(q: &Query, c: &Cond) -> Option<usize> {
         return None;
     }
     match c {
-        Cond::Test(f) => Some(resolve_name(q, f).0),
+        Cond::Test(f) | Cond::Subquery(f, _) => Some(resolve_name(q, f).0),
         Cond::Tag(_) | Cond::Assignee(_) | Cond::Id(_) => Some(0),
         Cond::Compare(f, _, rhs) => {
             let s = resolve_name(q, f).0;
@@ -2370,6 +2871,8 @@ impl Engine {
             now: today(),
             ranks: HashMap::new(),
             groups: HashMap::new(),
+            subqueries: HashMap::new(),
+            estimating: false,
         }
     }
 
@@ -2466,7 +2969,9 @@ impl Engine {
                             Field::Node(name) => {
                                 let v = self.value(q, row, name);
                                 let (_, mut base) = resolve_name(q, name);
-                                if matches!(
+                                if matches!(expr::decode(name), Some(Computed::Fragment { .. })) {
+                                    base = "$ellipsis";
+                                } else if matches!(
                                     expr::decode(name),
                                     Some(Computed::Transform { .. } | Computed::Aggregate { .. })
                                 ) {
@@ -2558,7 +3063,9 @@ impl Engine {
                                     if !matches!(
                                         expr::decode(name),
                                         Some(
-                                            Computed::Transform { .. } | Computed::Aggregate { .. }
+                                            Computed::Transform { .. }
+                                                | Computed::Aggregate { .. }
+                                                | Computed::Fragment { .. }
                                         )
                                     ) {
                                         let (slot, base) = resolve_name(q, name);
@@ -2739,6 +3246,7 @@ pub fn display_expression(q: &Query, name: &str) -> String {
             Some(a) => format!("{op} {} {}", quote(&a), display_expression(q, &target)),
             None => format!("{op} {}", display_expression(q, &target)),
         },
+        Some(Computed::Fragment { source, .. }) => source,
         Some(Computed::Aggregate { op, target }) => match target {
             Some(t) => format!("{op} {}", display_expression(q, &t)),
             None => op,

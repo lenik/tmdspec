@@ -45,6 +45,11 @@ const ACTIONS: &[(&str, &str, &str)] = &[
     ("remove", "", "Remove selected tasks and their descendants"),
     ("rename", "TEXT", "Replace the task title"),
     (
+        "update",
+        "FIELD=VALUE ... | {fragment}",
+        "Update titles, states, notes, or metadata; fragments are evaluated per task",
+    ),
+    (
         "set",
         "FIELD=VALUE ...",
         "Set metadata; FIELD=none clears the field",
@@ -130,8 +135,12 @@ pub fn help() -> String {
 search_dirs                    Default search directories\n  \
 PATH                           A document or directory\n  \
 %tag or '#tag'                 Tagged nodes and their descendants\n  \
+locate(criteria ...)           Find one document using tmdlocate\n  \
 [left|right|full] join SOURCE  Join another source, optionally with an alias and on\n\
-\nConditions:\n  \
+\nFragments and destinations:\n  \
+{text {expression}}            Insert expression values into Markdown text\n  \
+select ... into DESTINATION    Append selected results to a document\n  \
+FIELD [not] in (select ...)    Test membership in a subquery result\n\nConditions:\n  \
 %tag or '#tag', @user, ^id, open, done, closed, cancelled, private, overdue\n  \
 FIELD == VALUE, !=, <, <=, >, >=, contains, within 3d\n  \
 and, or, not, ( ... ); adjacent conditions are combined with and\n\
@@ -418,7 +427,7 @@ fn parse(argv: &[String]) -> Result<Parsed> {
     let valid = match action.as_str() {
         "check" | "sort" => n <= 1,
         "add" => n >= 1 || a.has("--stdin"),
-        "rename" | "note" | "tag" | "untag" | "set" => n >= 1,
+        "rename" | "note" | "tag" | "untag" | "set" | "update" => n >= 1,
         "assign" => n >= 1 || a.has("--clear"),
         "grep" => n == 1 || (n == 0 && a.has("--regexp")),
         "agenda" => n == 0 || (n == 2 && q.action_args[0] == "days"),
@@ -467,7 +476,7 @@ fn parse(argv: &[String]) -> Result<Parsed> {
             }
         }
         "move" | "archive" => {
-            if !a.has("--to") && !(action == "move" && a.has("--under")) {
+            if !a.has("--to") && q.into.is_none() && !(action == "move" && a.has("--under")) {
                 return Err(format!("{action}: --to PATH is required"));
             }
         }
@@ -484,6 +493,9 @@ fn parse(argv: &[String]) -> Result<Parsed> {
             }
         }
         _ => {}
+    }
+    if q.into.is_some() && matches!(action.as_str(), "copy" | "move" | "archive") && a.has("--to") {
+        return Err(format!("{action}: use either into or --to"));
     }
     if q.sources.len() > 1 && !matches!(action.as_str(), "echo" | "select") {
         return Err(format!(
@@ -593,6 +605,7 @@ pub fn run(argv: &[String]) -> i32 {
 }
 
 fn execute(p: Parsed) -> Result<i32> {
+    let _cache = mdq::locate::CacheGuard::new();
     let mut a = p.args;
     let Some(mut q) = p.query else {
         match a.command.as_str() {
@@ -647,7 +660,16 @@ fn execute(p: Parsed) -> Result<i32> {
             paths,
             ..
         } = &mut ctx;
+        let locate_context = mdq::locate::Context {
+            cwd: scope.cwd.clone(),
+            roots: scope.roots.clone(),
+            inputs: Vec::new(),
+            hidden: a.has("--hidden"),
+        };
         let loader = |name: &str| {
+            let resolved = mdq::locate::resolve_source(&locate_context, name, true)?;
+            let original = name;
+            let name = resolved.as_str();
             let roots = if name == "search_dirs" || name.starts_with('#') {
                 scope.roots.clone()
             } else {
@@ -655,7 +677,7 @@ fn execute(p: Parsed) -> Result<i32> {
                 if !path.exists() {
                     if create {
                         paths.push(path.clone());
-                        source_docs.insert(name.to_string(), vec![path]);
+                        source_docs.insert(original.to_string(), vec![path]);
                         return Ok(Vec::new());
                     }
                     return Err(format!("{name}: no such file or directory"));
@@ -701,7 +723,7 @@ fn execute(p: Parsed) -> Result<i32> {
                 }
                 result.push(ast);
             }
-            source_docs.insert(name.to_string(), source_paths);
+            source_docs.insert(original.to_string(), source_paths);
             Ok(result)
         };
         if p.describe {
@@ -753,6 +775,25 @@ fn execute(p: Parsed) -> Result<i32> {
         if let Some(l) = limit {
             rows.truncate(l);
         }
+    }
+
+    let locate_context = mdq::locate::Context {
+        cwd: ctx.scope.cwd.clone(),
+        roots: ctx.scope.roots.clone(),
+        inputs: Vec::new(),
+        hidden: a.has("--hidden"),
+    };
+    if let Some(dest) = q.into.clone() {
+        let path = mdq::into::destination(&locate_context, &dest, true)?;
+        if matches!(action.as_str(), "select" | "echo") {
+            ctx.args = a;
+            return crate::write::select_into(&mut ctx, &engine, &q, &rows, path);
+        }
+        let path = path
+            .into_os_string()
+            .into_string()
+            .map_err(|_| "destination path is not valid UTF-8".to_string())?;
+        a.opts.push(("--to".into(), path));
     }
 
     match action.as_str() {
@@ -877,6 +918,9 @@ fn execute(p: Parsed) -> Result<i32> {
     ctx.args = a;
     ctx.exact = Some(selections.clone());
 
+    if !q.updates.is_empty() {
+        return crate::write::update_fragments(&mut ctx, &engine, &q, &rows);
+    }
     if args::is_edit(&action) {
         return crate::write::run(&mut ctx);
     }
@@ -1092,7 +1136,7 @@ fn completion(shell: &str) -> Result<String> {
         names.extend(e.commands.iter().map(|c| c.spec.name));
     }
     let actions = names.join(" ");
-    let words = "from where group by having order limit offset distinct in between is starts ends search_dirs join left right full on and or not asc desc title state due priority deadline tags assignee open done closed cancelled private overdue";
+    let words = "from into locate where group by having order limit offset distinct in between is starts ends search_dirs join left right full on and or not asc desc title state due priority deadline tags assignee open done closed cancelled private overdue";
     let options = "-C --path --hidden --multiple --dry-run --index-db --no-index --json --quiet --help --version";
     let ident = p.replace('-', "_");
     match shell {

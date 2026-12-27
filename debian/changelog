@@ -1,3 +1,12 @@
+tmdspec (1.5.0) unstable; urgency=medium
+
+  * Add Markdown fragments with embedded expressions to select and update
+    queries, and add the tmdq update action.
+  * Add locate() sources and destinations, mdlocate and tmdlocate commands,
+    the into clause, and membership subqueries.
+
+ -- Lenik (谢继雷) <lenik@bodz.net>  Sun, 27 Dec 2026 23:16:29 +0800
+
 tmdspec (1.4.0) unstable; urgency=medium
 
   * Add the Rust core, mdquery, and tmdquery for querying and editing

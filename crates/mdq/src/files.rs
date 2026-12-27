@@ -140,7 +140,24 @@ impl Loader {
         })
     }
 
+    pub fn locate_context(&self) -> crate::locate::Context {
+        crate::locate::Context {
+            cwd: self.cwd.clone(),
+            roots: self.roots.clone(),
+            inputs: Vec::new(),
+            hidden: self.hidden,
+        }
+    }
+
     pub fn load(&self, source: &str) -> Result<Vec<Ast>, String> {
+        self.load_for(source, false)
+    }
+
+    pub fn load_for(&self, source: &str, tmd: bool) -> Result<Vec<Ast>, String> {
+        if crate::locate::decode(source).is_some() {
+            let path = crate::locate::resolve_source(&self.locate_context(), source, tmd)?;
+            return self.load_for(&path, tmd);
+        }
         let mut files = BTreeSet::new();
         if source == "search_dirs" || source.starts_with('#') {
             for r in &self.roots {

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 export const EDITS = new Set([
-  "check", "toggle", "add", "remove", "rename", "set", "tag", "untag",
+  "check", "toggle", "add", "remove", "rename", "update", "set", "tag", "untag",
   "assign", "note", "move", "copy", "sort", "archive",
 ]);
 
@@ -28,6 +28,22 @@ export function splitQuery(input, engine) {
         words.push(word);
         word = null;
       }
+      continue;
+    }
+    if (c === "{") {
+      let depth = 0;
+      let j = i;
+      for (; j < input.length; j++) {
+        if (input[j] === "\\" && j + 1 < input.length) {
+          j++;
+          continue;
+        }
+        if (input[j] === "{") depth++;
+        else if (input[j] === "}" && --depth === 0) break;
+      }
+      if (depth !== 0) throw new Error("Unterminated fragment.");
+      add(input.slice(i, j + 1));
+      i = j;
       continue;
     }
     if (c === "\\") {
@@ -107,7 +123,32 @@ export function splitQuery(input, engine) {
 }
 
 export function isModification(engine, args) {
-  if (engine !== "tmdq" || !args.length) return false;
+  if (!args.length) return false;
+  if (args[0] === "select" || args[0] === "echo") {
+    // Ignore quoted literals and fragment text when looking for the destination clause.
+    const text = args.slice(1).join(" ");
+    let depth = 0;
+    let quote = false;
+    let visible = "";
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (c === "'" && depth === 0) {
+        quote = !quote;
+        visible += " ";
+      } else if (!quote && c === "{") {
+        depth++;
+        visible += " ";
+      } else if (!quote && c === "}" && depth > 0) {
+        depth--;
+        visible += " ";
+      } else {
+        visible += quote || depth > 0 ? " " : c;
+      }
+    }
+    const before = visible.split(/\b(?:from|where|group|having|order|limit|offset)\b/)[0];
+    if (/(^|\s)into(\s|$)/.test(before)) return true;
+  }
+  if (engine !== "tmdq") return false;
   return EDITS.has(args[0]) || (args[0] === "lint" && args.includes("--fix"));
 }
 

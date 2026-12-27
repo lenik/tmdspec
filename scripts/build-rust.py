@@ -33,9 +33,14 @@ def main():
     output = Path(sys.argv[4])
     buildtype = sys.argv[5]
     crate = sys.argv[7] if len(sys.argv) > 7 else "tmdq"
+    package = crate
+    if crate == "mdlocate":
+        package = "mdq"
+    elif crate == "tmdlocate":
+        package = "tmdq"
     command = [
         cargo, "build", "--locked", "--manifest-path", str(manifest),
-        "--target-dir", str(target), "-p", crate, "--bin", crate,
+        "--target-dir", str(target), "-p", package, "--bin", crate,
         "--message-format=json-render-diagnostics",
     ]
     if buildtype in ("release", "debugoptimized", "minsize"):
