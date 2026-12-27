@@ -76,6 +76,7 @@ export function App() {
   useSyncExternalStore(controller.subscribe, controller.snapshot);
   const c = controller;
   const theme = useRef<ThemeSwitcher | null>(null);
+  const themeMount = useRef<HTMLDivElement | null>(null);
   const [copied, setCopied] = useState(false);
   const [columns, setColumns] = useSplit("tmd-playground-split-columns", 50);
   const [rows, setRows] = useSplit("tmd-playground-split-rows", 60);
@@ -92,7 +93,8 @@ export function App() {
     };
     document.addEventListener("keydown", onKey);
     theme.current = createThemeSwitcher({
-      corner: "bottom-right",
+      corner: "top-right",
+      mount: themeMount.current || document.body,
       storageKey: "tmd-playground-theme",
       viewModeKey: "tmd-playground-theme-view",
       schemeFilterKey: "tmd-playground-theme-scheme",
@@ -153,7 +155,7 @@ export function App() {
           <h1>{t("TMD query playground")}</h1>
           <p>{t("Explore Markdown and TMD documents with mdq and tmdq.")}</p>
         </div>
-        <div className="buttons">
+        <div className="buttons preferences">
           <label className="inline locale">
             <span>{t("Interface language")}</span>
             <select id="locale" aria-label={t("Interface language")} value={c.localeSetting} onChange={(e) => c.setLocaleSetting(e.target.value)}>
@@ -161,7 +163,7 @@ export function App() {
               {LOCALES.map((choice) => <option key={choice.id} value={choice.id}>{choice.label}</option>)}
             </select>
           </label>
-          <button id="reset" type="button" onClick={() => void c.load()}>{t("Reset demo")}</button>
+          <div id="theme-switcher" ref={themeMount} />
         </div>
       </header>
 
@@ -182,6 +184,7 @@ export function App() {
                     if (files.length) void c.upload(files);
                   }} />
                 </label>
+                <button id="reset" type="button" className="small" onClick={() => void c.load()}>{t("Reset demo")}</button>
               </div>
             </div>
             <div id="doc-list" className="doc-list">

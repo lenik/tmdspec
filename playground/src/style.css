@@ -396,3 +396,28 @@ body:has(.splitter-vertical[data-dragging="true"]) * { cursor: row-resize !impor
   border-color: var(--accent);
   color: var(--accent);
 }
+
+.top { position: relative; z-index: 20; direction: ltr; }
+.top > div:first-child { direction: inherit; }
+html[dir="rtl"] .top > div:first-child,
+html[dir="rtl"] .top .locale { direction: rtl; }
+.top .preferences {
+  margin-left: auto;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+.top .preferences .locale { margin: 0; }
+#theme-switcher { display: flex; align-items: center; }
+#theme-switcher .vibe-switcher {
+  position: relative !important;
+  inset: auto !important;
+  z-index: 30 !important;
+  display: flex;
+}
+#theme-switcher .vibe-switcher .vibe-switcher__toggle {
+  width: 32px;
+  height: 32px;
+}
+@media (max-width: 480px) {
+  .top .preferences .locale > span { display: none; }
+}

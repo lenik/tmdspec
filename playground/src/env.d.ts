@@ -7,6 +7,7 @@ declare module "vibe-themes/web/browser" {
   }
   export function createThemeSwitcher(options: {
     corner?: string;
+    mount?: Element;
     storageKey?: string;
     viewModeKey?: string;
     schemeFilterKey?: string;
