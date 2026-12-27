@@ -33,8 +33,12 @@ subprocess.run(
     ["node", str(src / "scripts" / "build.mjs"), "--out-dir", str(stage / "dist")],
     env=env, check=True,
 )
-for name in ["bin", "src", "tests", "po"]:
-    shutil.copytree(src / name, stage / name)
+for name in ["bin", "src", "tests", "po", "playground"]:
+    shutil.copytree(
+        src / name,
+        stage / name,
+        ignore=shutil.ignore_patterns("node_modules") if name == "playground" else None,
+    )
 shutil.copy2(src / "package.json", stage / "package.json")
 for compiled in (stage / "dist").iterdir():
     shutil.copy2(compiled, stamp / compiled.name)

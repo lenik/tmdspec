@@ -11,6 +11,10 @@ importers:
       typescript:
         specifier: ~5.8.3
         version: 5.8.3
+    optionalDependencies:
+      vibe-themes:
+        specifier: 1.1.0
+        version: 1.1.0
 
 packages:
 
@@ -19,6 +23,12 @@ packages:
     engines: {node: '>=14.17'}
     hasBin: true
 
+  vibe-themes@1.1.0:
+    resolution: {integrity: sha512-D833SwoMhVwPqURAy8cbderEuUrTGEfESXU79r5TFaIF0jXKorFgjWW19pITeUz7T7mAhDg5j6meSjvqHF1FRA==}
+
 snapshots:
 
   typescript@5.8.3: {}
+
+  vibe-themes@1.1.0:
+    optional: true
