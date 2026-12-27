@@ -1,0 +1,94 @@
+# Copyright (C) 2026 Lenik <tmdcheck@bodz.net>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+name: GitHub Pages
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    env:
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install WebAssembly build tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang wasi-libc
+          rustup target add wasm32-wasip1
+
+      - name: Install JavaScript dependencies
+        run: |
+          npm install --ignore-scripts --registry=https://registry.npmmirror.com
+          npm --prefix packages/tmd-webview install --ignore-scripts --registry=https://registry.npmmirror.com
+          npm --prefix playground install --ignore-scripts --registry=https://registry.npmmirror.com
+
+      - name: Build website
+        run: node website/build.mjs
+
+      - name: Check website
+        run: |
+          node --test website/test/*.test.mjs
+          node website/check.mjs website/dist
+
+      - name: Upload website
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: website
+          path: website/dist
+          include-hidden-files: true
+          retention-days: 1
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    environment:
+      name: github-pages
+      url: https://lenik.github.io/tmdspec/
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: website
+          path: ${{ runner.temp }}/website
+
+      - name: Deploy to GitHub Pages
+        run: |
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf -- {} +
+          cp -a "$RUNNER_TEMP/website/." .
+          git add -A
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -m "Deploy the tmdspec documentation website" \
+              -m "Publish the website built from ${GITHUB_SHA}."
+          git push origin HEAD:gh-pages

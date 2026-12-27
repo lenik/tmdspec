@@ -4,6 +4,9 @@ tmdspec (1.5.0) unstable; urgency=medium
     queries, and add the tmdq update action.
   * Add locate() sources and destinations, mdlocate and tmdlocate commands,
     the into clause, and membership subqueries.
+  * Add a documentation website for GitHub Pages with specifications,
+    guides, package pages, and the playground.
+
   * Rename the command-line query tools to mdq and tmdq; add -I for
     search directories and --gui to show results in the desktop
     application.
