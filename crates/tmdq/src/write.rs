@@ -1209,7 +1209,10 @@ fn commit(ctx: &mut Context, changes: Vec<Change>, affected: usize) -> Result<i3
                 ));
             }
             if changes.is_empty() {
-                eprintln!("{program}: no changes", program = crate::program());
+                crate::util::diagnostic(format!(
+                    "{program}: no changes",
+                    program = crate::program()
+                ));
             }
         }
         return Ok(0);
@@ -1262,10 +1265,10 @@ fn commit(ctx: &mut Context, changes: Vec<Change>, affected: usize) -> Result<i3
         })();
         if let Err(e) = record {
             let _ = ctx.index.conn.execute_batch("ROLLBACK");
-            eprintln!(
+            crate::util::diagnostic(format!(
                 "{program}: warning: files were saved, but the index could not be updated: {e}",
                 program = crate::program()
-            );
+            ));
         }
     }
 
@@ -1277,15 +1280,15 @@ fn commit(ctx: &mut Context, changes: Vec<Change>, affected: usize) -> Result<i3
         }))?;
     } else if !ctx.args.has("--quiet") {
         if changes.is_empty() {
-            eprintln!("{program}: no changes", program = crate::program());
+            crate::util::diagnostic(format!("{program}: no changes", program = crate::program()));
         } else {
-            eprintln!(
+            crate::util::diagnostic(format!(
                 "{program}: {}: {} item(s), {} file(s) changed",
                 ctx.args.command,
                 affected,
                 changes.len(),
                 program = crate::program()
-            );
+            ));
         }
     }
     Ok(0)
@@ -1462,11 +1465,11 @@ pub fn undo(ctx: &mut Context) -> Result<i32> {
         }))?;
     } else if !ctx.args.has("--quiet") {
         for c in &changes {
-            eprintln!(
+            crate::util::diagnostic(format!(
                 "{program}: restored {}",
                 ctx.scope.display(&c.path),
                 program = crate::program()
-            );
+            ));
         }
     }
     Ok(0)

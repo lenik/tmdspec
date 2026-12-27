@@ -9,7 +9,71 @@ use tmd_core::{LocalNow, Task, TaskState};
 
 pub type Result<T> = std::result::Result<T, String>;
 
+#[derive(Default)]
+pub struct Captured {
+    pub stdout: Vec<u8>,
+    pub stderr: String,
+    pub code: i32,
+    pub map: Vec<serde_json::Value>,
+}
+
+thread_local! {
+    static CAPTURE: std::cell::RefCell<Option<Captured>> = const { std::cell::RefCell::new(None) };
+}
+
+pub fn capture_bytes(data: &[u8]) -> bool {
+    CAPTURE.with(|c| {
+        if let Some(captured) = c.borrow_mut().as_mut() {
+            captured.stdout.extend_from_slice(data);
+            true
+        } else {
+            false
+        }
+    })
+}
+
+pub fn diagnostic(s: String) {
+    let captured = CAPTURE.with(|c| {
+        if let Some(captured) = c.borrow_mut().as_mut() {
+            captured.stderr.push_str(&s);
+            captured.stderr.push('\n');
+            true
+        } else {
+            false
+        }
+    });
+    if !captured {
+        eprintln!("{s}");
+    }
+}
+
+/// Execute a tmdq command in the current process and collect its output.
+pub fn capture(args: &[String]) -> Captured {
+    static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _guard = LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    struct Reset;
+    impl Drop for Reset {
+        fn drop(&mut self) {
+            CAPTURE.with(|c| {
+                c.borrow_mut().take();
+            });
+            mdq::preview::end_capture();
+        }
+    }
+    CAPTURE.with(|c| *c.borrow_mut() = Some(Captured::default()));
+    mdq::preview::begin_capture();
+    let _reset = Reset;
+    let code = crate::frontend::run(args);
+    let mut captured = CAPTURE.with(|c| c.borrow_mut().take().unwrap_or_default());
+    captured.code = code;
+    captured.map = mdq::preview::end_capture();
+    captured
+}
+
 pub fn out(s: &str) {
+    if capture_bytes(s.as_bytes()) {
+        return;
+    }
     let mut stdout = io::stdout().lock();
     if let Err(e) = stdout.write_all(s.as_bytes()) {
         if e.kind() == io::ErrorKind::BrokenPipe {

@@ -8,4 +8,5 @@ pub mod cost;
 pub mod expr;
 pub mod files;
 pub mod preview;
+pub mod progress;
 pub mod query;

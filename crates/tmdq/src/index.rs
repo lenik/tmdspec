@@ -615,11 +615,11 @@ impl Index {
                             c
                         }
                         Err(e) => {
-                            eprintln!(
+                            crate::util::diagnostic(format!(
                                 "{program}: warning: {}: {e}",
                                 path.display(),
                                 program = crate::program()
-                            );
+                            ));
                             self.delete_doc(&key)?;
                             continue;
                         }
@@ -697,11 +697,11 @@ impl Index {
         let meta = match fs::metadata(dir) {
             Ok(m) => m,
             Err(e) if depth > 0 => {
-                eprintln!(
+                crate::util::diagnostic(format!(
                     "{program}: warning: {}: {e}",
                     dir.display(),
                     program = crate::program()
-                );
+                ));
                 return Ok(());
             }
             Err(e) => return Err(format!("{}: {e}", dir.display())),
@@ -733,11 +733,11 @@ impl Index {
                 let rd = match fs::read_dir(dir) {
                     Ok(r) => r,
                     Err(e) if depth > 0 => {
-                        eprintln!(
+                        crate::util::diagnostic(format!(
                             "{program}: warning: {}: {e}",
                             dir.display(),
                             program = crate::program()
-                        );
+                        ));
                         return Ok(());
                     }
                     Err(e) => return Err(format!("{}: {e}", dir.display())),
@@ -747,11 +747,11 @@ impl Index {
                     let entry = match entry {
                         Ok(e) => e,
                         Err(e) => {
-                            eprintln!(
+                            crate::util::diagnostic(format!(
                                 "{program}: warning: {}: {e}",
                                 dir.display(),
                                 program = crate::program()
-                            );
+                            ));
                             continue;
                         }
                     };

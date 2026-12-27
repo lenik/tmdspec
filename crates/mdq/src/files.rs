@@ -170,7 +170,9 @@ impl Loader {
             self.walk(&resolved, &mut files)?;
         }
         let mut out = Vec::new();
-        for f in files {
+        let total = files.len();
+        for (i, f) in files.into_iter().enumerate() {
+            crate::progress::report("reading", i, total, &f.to_string_lossy())?;
             check_playground_path(&f)?;
             let s = fs::read_to_string(&f).map_err(|e| format!("{}: {e}", f.display()))?;
             let display = f
@@ -180,6 +182,7 @@ impl Loader {
                 .replace('\\', "/");
             out.push(ast::parse(&display, &s));
         }
+        crate::progress::report("reading", total, total, "")?;
         Ok(out)
     }
 

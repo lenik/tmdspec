@@ -1696,7 +1696,11 @@ impl Engine {
                 collect_local(c, &mut local);
             }
             let mut rows = Vec::new();
-            for r in refs {
+            let total = refs.len();
+            for (ri, r) in refs.into_iter().enumerate() {
+                if ri % 256 == 0 {
+                    crate::progress::report("filtering", ri, total, "")?;
+                }
                 let mut row = vec![None; si + 1];
                 row[si] = Some(r);
                 let mut keep = true;
@@ -1763,7 +1767,11 @@ impl Engine {
                 }
             }
 
-            for left in &rows {
+            let total = rows.len();
+            for (li, left) in rows.iter().enumerate() {
+                if li % 64 == 0 {
+                    crate::progress::report("joining", li, total, "")?;
+                }
                 let candidates: Vec<usize> = if let Some((lk, _)) = &hash_keys {
                     let v = self.value(q, left, lk);
                     if v == Value::Null {
@@ -1775,7 +1783,10 @@ impl Engine {
                     (0..right.len()).collect()
                 };
                 let mut matched = false;
-                for ri in candidates {
+                for (ci, ri) in candidates.into_iter().enumerate() {
+                    if ci % 1024 == 1023 {
+                        crate::progress::report("joining", li, total, "")?;
+                    }
                     let mut row = left.clone();
                     row.extend(&right[ri]);
                     let ok = match &source.on {
@@ -1836,7 +1847,11 @@ impl Engine {
 
         if let Some(c) = &q.condition {
             let mut filtered = Vec::with_capacity(rows.len());
-            for row in rows {
+            let total = rows.len();
+            for (ri, row) in rows.into_iter().enumerate() {
+                if ri % 256 == 0 {
+                    crate::progress::report("filtering", ri, total, "")?;
+                }
                 if self.eval(q, &row, c)? {
                     filtered.push(row);
                 }
@@ -1883,6 +1898,7 @@ impl Engine {
             }
         }
 
+        crate::progress::report("sorting", 0, rows.len(), "")?;
         if !q.sort.is_empty() {
             rows.sort_by(|a, b| {
                 for (f, desc) in &q.sort {

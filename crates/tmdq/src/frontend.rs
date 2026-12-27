@@ -555,7 +555,7 @@ pub fn run(argv: &[String]) -> i32 {
     }) {
         Ok(p) => p,
         Err(e) => {
-            eprintln!("{}: {e}", crate::program());
+            crate::util::diagnostic(format!("{}: {e}", crate::program()));
             return 2;
         }
     };
@@ -576,7 +576,7 @@ pub fn run(argv: &[String]) -> i32 {
             match action_help(&parsed.args.command) {
                 Ok(h) => out(&h),
                 Err(e) => {
-                    eprintln!("{}: {e}", crate::program());
+                    crate::util::diagnostic(format!("{}: {e}", crate::program()));
                     return 2;
                 }
             }
@@ -586,7 +586,7 @@ pub fn run(argv: &[String]) -> i32 {
     match execute(parsed) {
         Ok(c) => c,
         Err(e) => {
-            eprintln!("{}: {e}", crate::program());
+            crate::util::diagnostic(format!("{}: {e}", crate::program()));
             1
         }
     }
@@ -666,7 +666,9 @@ fn execute(p: Parsed) -> Result<i32> {
             let mut result = Vec::new();
             let mut seen = BTreeSet::new();
             let mut source_paths = Vec::new();
-            for d in loaded {
+            let total = loaded.len();
+            for (di, d) in loaded.into_iter().enumerate() {
+                mdq::progress::report("reading", di, total, &d.path.to_string_lossy())?;
                 let path = index::normalize(&d.path, &scope.cwd);
                 if !seen.insert(path.clone()) {
                     continue;

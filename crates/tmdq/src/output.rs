@@ -251,6 +251,7 @@ pub fn plain(markdown: &str) -> String {
 pub fn emit(ctx: &Context, data: &[u8]) -> Result<()> {
     match ctx.args.get("--output") {
         Some(p) if p != "-" => write_output(ctx, Path::new(p), data),
+        _ if crate::util::capture_bytes(data) => Ok(()),
         _ => {
             let mut stdout = std::io::stdout().lock();
             stdout.write_all(data).map_err(|e| e.to_string())
@@ -465,7 +466,7 @@ pub fn lint(ctx: &Context, sels: &[Selection]) -> Result<i32> {
                 .map_err(|e| format!("tmdspec: {e}"))?;
             if fixed != source {
                 if ctx.args.has("--dry-run") {
-                    eprintln!("{}: would apply fixes", d.display);
+                    crate::util::diagnostic(format!("{}: would apply fixes", d.display));
                 } else {
                     let current =
                         fs::read_to_string(&d.path).map_err(|e| format!("{}: {e}", d.display))?;
