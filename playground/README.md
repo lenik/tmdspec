@@ -23,7 +23,7 @@ The web interface is written in React and TypeScript in [src](src). Run `npm run
 
 Run the package tests with `npm test` in this directory.
 
-The playground requires the `mdq` and `tmdq` executables. It looks in the Cargo target directories and then in `PATH`. Set `TMDSPEC_MDQUERY` and `TMDSPEC_TMDQUERY` to use specific executables.
+The playground requires the `mdq` and `tmdq` executables. It looks in the Cargo target directories and then in `PATH`. Set `TMDSPEC_MDQ` and `TMDSPEC_TMDQ` to use specific executables.
 
 - [demo](demo) contains Markdown and TMD documents. Dates in the TMD demo documents are shifted to the current date when the page loads.
 - [templates.json](templates.json) contains basic and complex example queries for both languages. The additional documents `catalog.md`, `release.tmd`, and `operations.tmd` are selected automatically when you choose an example that uses them.

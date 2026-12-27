@@ -171,7 +171,12 @@ fn create_temp(dir: &Path) -> io::Result<(File, TempFile)> {
             .duration_since(std::time::UNIX_EPOCH)
             .map(|d| d.as_nanos())
             .unwrap_or(0);
-        let path = dir.join(format!(".tmd-core-{}-{nanos}-{n}.tmp", std::process::id()));
+        // Each WASI query runs in its own in-memory filesystem.
+        #[cfg(target_os = "wasi")]
+        let pid = 0;
+        #[cfg(not(target_os = "wasi"))]
+        let pid = std::process::id();
+        let path = dir.join(format!(".tmd-core-{pid}-{nanos}-{n}.tmp"));
         let mut options = OpenOptions::new();
         options.write(true).create_new(true);
         #[cfg(unix)]
@@ -212,6 +217,9 @@ where
     if !metadata.is_file() {
         return Err(context(&path, "not a regular file"));
     }
+    // WASI does not expose Unix permission bits. The writable open below
+    // still checks whether the document can be modified.
+    #[cfg(not(target_os = "wasi"))]
     if metadata.permissions().readonly() {
         return Err(context(&path, "file is read-only"));
     }
@@ -249,6 +257,7 @@ where
             }
         }
     }
+    #[cfg(not(target_os = "wasi"))]
     temp.set_permissions(metadata.permissions())
         .map_err(|e| context(&path, e))?;
     temp.sync_all().map_err(|e| context(&path, e))?;

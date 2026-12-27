@@ -404,7 +404,8 @@ pub fn temp_file(prefix: &str, ext: &str, content: &[u8]) -> Result<PathBuf> {
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_nanos())
         .unwrap_or(0);
-    let path = dir.join(format!("{prefix}-{}-{nanos}.{ext}", std::process::id()));
+    let pid = if cfg!(target_os = "wasi") { 0 } else { std::process::id() };
+    let path = dir.join(format!("{prefix}-{pid}-{nanos}.{ext}"));
     let mut opts = fs::OpenOptions::new();
     opts.write(true).create_new(true);
     #[cfg(unix)]

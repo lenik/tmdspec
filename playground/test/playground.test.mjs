@@ -89,7 +89,7 @@ test("translations cover templates and static interface text", async () => {
       }
       if (ts.isJsxText(node)) {
         const value = node.text.trim();
-        if (value === "mdq" || value === "tmdq") return;
+        if (value === "mdq" || value === "tmdq" || value === "tmdspec") return;
         assert.ok(!/[A-Za-z]{2,}/.test(value), `${file}: untranslated interface text: ${value}`);
       }
       if (ts.isJsxAttribute(node) && ["aria-label", "title", "placeholder", "alt"].includes(node.name.getText(parsed)) &&

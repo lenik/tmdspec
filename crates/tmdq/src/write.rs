@@ -1235,7 +1235,11 @@ fn commit(ctx: &mut Context, changes: Vec<Change>, affected: usize) -> Result<i3
     if !changes.is_empty() {
         let batch = format!(
             "{}-{}",
-            std::process::id(),
+            if cfg!(target_os = "wasi") {
+                0
+            } else {
+                std::process::id()
+            },
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
                 .map(|d| d.as_nanos())

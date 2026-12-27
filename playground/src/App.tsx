@@ -153,7 +153,17 @@ export function App() {
       <header className="top">
         <div>
           <h1>{t("TMD query playground")}</h1>
-          <p>{t("Explore Markdown and TMD documents with mdq and tmdq.")}</p>
+          <p>
+            {__TMD_STATIC__ && (
+              <>
+                <a href="../">tmdspec</a>
+                {" · "}
+                <a href={c.engine === "mdq" ? "../spec/mdq/" : "../spec/tmdq/"}>{c.engine}</a>
+                {" · "}
+              </>
+            )}
+            {t("Explore Markdown and TMD documents with mdq and tmdq.")}
+          </p>
         </div>
         <div className="buttons preferences">
           <label className="inline locale">

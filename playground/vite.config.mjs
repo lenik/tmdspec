@@ -9,8 +9,17 @@ import react from "@vitejs/plugin-react";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
+const staticSite = process.env.TMD_PLAYGROUND_STATIC === "1";
+
 export default defineConfig({
   root: here,
+  base: staticSite ? "./" : "/",
+  define: {
+    __TMD_STATIC__: JSON.stringify(staticSite),
+  },
+  worker: {
+    format: "es",
+  },
   cacheDir: process.env.TMD_PLAYGROUND_CACHE || path.join(here, "node_modules", ".vite"),
   plugins: [
     react(),

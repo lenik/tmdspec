@@ -1,5 +1,12 @@
 declare module "*.css";
 
+declare const __TMD_STATIC__: boolean;
+
+declare module "*/static/worker.js" {
+  const content: string;
+  export default content;
+}
+
 declare module "vibe-themes/web/browser" {
   export interface ThemeSwitcher {
     host: HTMLElement;

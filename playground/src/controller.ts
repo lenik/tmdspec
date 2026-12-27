@@ -173,19 +173,26 @@ export class PlaygroundController {
     this.status = { key: "Running…" };
     this.emit();
     try {
-      const response = await fetch("/api/query", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "X-TMD-Playground": "1" },
-        body: JSON.stringify({
-          engine: this.engine,
-          query,
-          documents: this.documents.filter((d) => d.selected).map(({ name, content }) => ({ name, content })),
-          confirmation: options.confirmation,
-          describeOnly: Boolean(options.describeOnly),
-        }),
-        signal: request.signal,
-      });
-      const data = await response.json() as QueryResult;
+      const body = {
+        engine: this.engine,
+        query,
+        documents: this.documents.filter((d) => d.selected).map(({ name, content }) => ({ name, content })),
+        confirmation: options.confirmation,
+        describeOnly: Boolean(options.describeOnly),
+      };
+      let data: QueryResult;
+      if (__TMD_STATIC__) {
+        const { runStaticQuery } = await import("./static/client");
+        data = await runStaticQuery(body, request.signal);
+      } else {
+        const response = await fetch("/api/query", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-TMD-Playground": "1" },
+          body: JSON.stringify(body),
+          signal: request.signal,
+        });
+        data = await response.json() as QueryResult;
+      }
       if (sequence !== this.sequence) return;
       this.request = null;
       this.show(data);
@@ -199,9 +206,15 @@ export class PlaygroundController {
     this.invalidate();
     const sequence = this.sequence;
     try {
-      const response = await fetch("/api/demo");
-      if (!response.ok) throw new Error("Could not load the demo documents.");
-      const data = await response.json() as { documents: PlaygroundDocument[]; templates: Template[] };
+      let data: { documents: PlaygroundDocument[]; templates: Template[] };
+      if (__TMD_STATIC__) {
+        const { loadStaticDemo } = await import("./static/client");
+        data = await loadStaticDemo();
+      } else {
+        const response = await fetch("/api/demo");
+        if (!response.ok) throw new Error("Could not load the demo documents.");
+        data = await response.json() as { documents: PlaygroundDocument[]; templates: Template[] };
+      }
       if (sequence !== this.sequence) return;
       this.documents = data.documents.map((d) => ({ ...d }));
       this.original = data.documents.map((d) => ({ ...d }));
