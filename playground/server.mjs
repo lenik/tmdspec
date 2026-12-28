@@ -187,11 +187,19 @@ function packageDir(name) {
 let renderer;
 async function render(source) {
   if (renderer === undefined) {
-    try {
-      const dir = packageDir("tmd-webview");
-      renderer = (await import(pathToFileURL(path.join(dir, "dist", "index.js")).href)).renderToHtml;
-    } catch {
-      renderer = null;
+    renderer = null;
+    const dir = packageDir("tmd-webview");
+    // The browser bundle carries markdown-it, so it also works without installed dependencies.
+    for (const file of dir ? ["index.js", "tmd-webview.browser.js"] : []) {
+      try {
+        const mod = await import(pathToFileURL(path.join(dir, "dist", file)).href);
+        if (typeof mod.renderToHtml === "function") {
+          renderer = mod.renderToHtml;
+          break;
+        }
+      } catch {
+        // Try the next entry point.
+      }
     }
   }
   return renderer ? renderer(source) : null;
@@ -410,10 +418,9 @@ async function main() {
   try {
     findBinary("mdq");
     findBinary("tmdq");
-    for (const name of ["tmd-webview", "vibe-themes"]) {
-      if (!packageDir(name)) {
-        throw new Error(`${name} is not installed. Run npm install --registry=https://registry.npmmirror.com in ${here}`);
-      }
+    // The built interface bundles tmd-webview and vibe-themes.
+    if (!fs.existsSync(path.join(here, "dist", "index.html"))) {
+      throw new Error(`The playground web interface is not built. Run node scripts/install-deps.mjs and node playground/build.mjs in ${root}`);
     }
   } catch (e) {
     console.error(e.message);

@@ -119,8 +119,13 @@ test("playground server serves the application and rejects foreign requests", op
   const base = `http://127.0.0.1:${server.address().port}`;
   try {
     const page = await fetch(base + "/");
-    assert.equal(page.status, 200);
-    assert.match(await page.text(), /TMD query playground/);
+    if (fs.existsSync(new URL("../playground/dist/index.html", import.meta.url))) {
+      assert.equal(page.status, 200);
+      assert.match(await page.text(), /TMD query playground/);
+    } else {
+      assert.equal(page.status, 503);
+      assert.match(await page.text(), /not built/);
+    }
     const demo = await (await fetch(base + "/api/demo")).json();
     assert.ok(demo.templates.length > 0);
 

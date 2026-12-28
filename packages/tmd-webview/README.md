@@ -2,14 +2,27 @@
 
 An extensible renderer for Markdown and TMD (Todo Markdown) documents. It renders tasks, document metadata, tags, assignees, priorities, schedules, images, mathematics, and diagrams. String rendering works in both Node.js and browsers; mounting requires a browser DOM.
 
-## Build
+## Installation
+
+Install the tarball attached to a [GitHub release](https://github.com/lenik/tmdspec/releases), replacing `VERSION` with the release version:
 
 ```sh
-npm run build
-npm test
+npm install https://github.com/lenik/tmdspec/releases/download/vVERSION/tmd-webview-VERSION.tgz
 ```
 
-Run these commands in `packages/tmd-webview`. The build produces:
+The release tarball includes the `tmdspec` library. Debian and Ubuntu users can install the `tmd-webview` system package, which places the renderer in `/usr/share/tmdspec/packages/tmd-webview`.
+
+## Build
+
+From the root of the tmdspec repository:
+
+```sh
+node scripts/install-deps.mjs tmd-webview
+npm --prefix packages/tmd-webview run build
+npm --prefix packages/tmd-webview test
+```
+
+The build produces:
 
 | Output | Description |
 | --- | --- |

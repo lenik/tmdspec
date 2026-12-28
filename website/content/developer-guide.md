@@ -12,9 +12,7 @@ The JavaScript packages require Node.js 18 or later. The Rust crates require Rus
 ```sh
 git clone https://github.com/lenik/tmdspec.git
 cd tmdspec
-npm install --registry=https://registry.npmmirror.com
-npm --prefix packages/tmd-webview install --registry=https://registry.npmmirror.com
-npm --prefix playground install --registry=https://registry.npmmirror.com
+node scripts/install-deps.mjs
 npm run build
 npm run build:webview
 npm run build:playground

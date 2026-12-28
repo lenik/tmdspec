@@ -466,7 +466,11 @@ export function stampLifecycleOnLine(line: string, mark?: string): string {
 export function stampCreatedOnTaskLines(text: string): string {
   return text
     .split("\n")
-    .map((line) => (/^\s*(?:>\s*)*(?:[-+*]|\d+[.)])\s+\[[ x\-/]\]/.test(line) ? stampLifecycleOnLine(line) : line))
+    .map((line) => {
+      const cr = line.endsWith("\r") ? "\r" : "";
+      const body = cr ? line.slice(0, -1) : line;
+      return /^\s*(?:>\s*)*(?:[-+*]|\d+[.)])\s+\[[ x\-/]\]/.test(body) ? stampLifecycleOnLine(body) + cr : line;
+    })
     .join("\n");
 }
 

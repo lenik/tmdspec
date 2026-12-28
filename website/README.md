@@ -12,9 +12,7 @@ Install Node.js 22, Rust 1.85 or later, Clang, and the WASI C library. On Debian
 From the repository root:
 
 ```sh
-npm install --registry=https://registry.npmmirror.com
-npm --prefix packages/tmd-webview install --registry=https://registry.npmmirror.com
-npm --prefix playground install --registry=https://registry.npmmirror.com
+node scripts/install-deps.mjs
 rustup target add wasm32-wasip1
 node website/build.mjs
 node website/serve.mjs

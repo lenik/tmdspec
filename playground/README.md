@@ -5,7 +5,7 @@ The playground is a local web application for trying [mdq](../doc/mdq.md) and [t
 The playground is the Node.js package `tmd-playground`. From the repository root:
 
 ```sh
-npm --prefix playground install --registry=https://registry.npmmirror.com
+node scripts/install-deps.mjs tmd-webview playground
 npm --prefix playground run build
 cargo build --workspace
 npm run playground

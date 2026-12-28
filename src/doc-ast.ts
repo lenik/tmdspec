@@ -65,8 +65,8 @@ function fnv1a(str: string, seed = 0x811c9dc5): number {
   return h;
 }
 
-const FENCE_RE = /^\s*(`{3,}|~{3,})/;
-const ATX_HEADING_RE = /^\s*(#{1,6})\s+(.+?)(?:\s+#+\s*)?$/;
+const FENCE_RE = /^\s*(`{3,}|~{3,})([\s\S]*)$/;
+const ATX_HEADING_RE = /^\s*(#{1,6})\s+(.+?)(?:\s+#+\s*)?\r?$/;
 const HR_RE = /^\s*(?:[-*_]\s*){3,}$/;
 const LIST_ITEM_RE = /^\s*(?:[-+*]|\d+[.)])\s+/;
 const TASK_LINE_RE = /^\s*(?:>\s*)*(?:[-+*]|\d+[.)])\s+\[[ x\-/]\]/;
@@ -74,33 +74,117 @@ const TABLE_SEP_RE = /^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?\s*$/;
 
 export type FenceLineKind = "outside" | "open" | "inside" | "close";
 
+type FenceContainer = { kind: "quote" } | { kind: "list"; indent: number };
+
+function openingFence(line: string): string | null {
+  const m = FENCE_RE.exec(line);
+  if (!m) return null;
+  // A backtick fence cannot have backticks in its info string.
+  if (m[1][0] === "`" && m[2].includes("`")) return null;
+  return m[1];
+}
+
+function isBareFence(line: string): boolean {
+  return openingFence(line) !== null;
+}
+
+function columnWidth(s: string, from: number, to: number): number {
+  let col = 0;
+  for (let i = from; i < to; i += 1) col = s[i] === "\t" ? col + 4 - (col % 4) : col + 1;
+  return col;
+}
+
+function skipBlanks(s: string, at: number): number {
+  while (at < s.length && (s[at] === " " || s[at] === "\t")) at += 1;
+  return at;
+}
+
+const CONTAINER_LIST_RE = /(?:[-+*]|\d{1,9}[.)])[ \t]+/y;
+
+function findOpeningFence(line: string): { marker: string; containers: FenceContainer[] } | null {
+  if (!line.includes("```") && !line.includes("~~~")) return null;
+  const bare = openingFence(line);
+  if (bare) return { marker: bare, containers: [] };
+  const containers: FenceContainer[] = [];
+  let base = 0;
+  while (base < line.length) {
+    const at = skipBlanks(line, base);
+    if (line[at] === ">") {
+      containers.push({ kind: "quote" });
+      base = at + 1;
+      if (line[base] === " ") base += 1;
+      continue;
+    }
+    CONTAINER_LIST_RE.lastIndex = at;
+    const item = CONTAINER_LIST_RE.exec(line);
+    if (!item) {
+      const marker = openingFence(line.slice(base));
+      return marker && containers.length ? { marker, containers } : null;
+    }
+    const markerEnd = at + item[0].trimEnd().length;
+    const content = at + item[0].length;
+    const gap = columnWidth(line, base, content) - columnWidth(line, base, markerEnd);
+    const indent = gap > 4 ? columnWidth(line, base, markerEnd) + 1 : columnWidth(line, base, content);
+    containers.push({ kind: "list", indent });
+    base = content;
+  }
+  return null;
+}
+
+/** Return the content of `line` inside `containers`, or null if a container ended. */
+function stripContainers(line: string, containers: readonly FenceContainer[]): string | null {
+  let base = 0;
+  for (const c of containers) {
+    const at = skipBlanks(line, base);
+    if (c.kind === "quote") {
+      if (line[at] !== ">") return null;
+      base = at + 1;
+      if (line[base] === " ") base += 1;
+      continue;
+    }
+    if (!line.slice(at).trim()) return "";
+    if (columnWidth(line, base, at) < c.indent) return null;
+    let col = 0;
+    while (col < c.indent) {
+      col = line[base] === "\t" ? col + 4 - (col % 4) : col + 1;
+      base += 1;
+    }
+  }
+  return line.slice(base);
+}
+
 /**
  * Track fenced code line by line. A closing fence must use the same character,
  * be at least as long as the opening fence, and contain only trailing whitespace.
+ * Fences opened inside block quotes or on list-item lines end with their container.
  */
 export function createFenceTracker(): (line: string) => FenceLineKind {
-  let fence: { ch: string; len: number } | null = null;
+  let fence: { ch: string; len: number; containers: FenceContainer[] } | null = null;
   return (line: string): FenceLineKind => {
     if (fence) {
-      const trimmed = line.trim();
-      if (trimmed.length >= fence.len) {
-        let closes = true;
-        for (let i = 0; i < trimmed.length; i += 1) {
-          if (trimmed[i] !== fence.ch) {
-            closes = false;
-            break;
+      const content = fence.containers.length ? stripContainers(line, fence.containers) : line;
+      if (content !== null) {
+        const trimmed = content.trim();
+        if (trimmed.length >= fence.len) {
+          let closes = true;
+          for (let i = 0; i < trimmed.length; i += 1) {
+            if (trimmed[i] !== fence.ch) {
+              closes = false;
+              break;
+            }
+          }
+          if (closes) {
+            fence = null;
+            return "close";
           }
         }
-        if (closes) {
-          fence = null;
-          return "close";
-        }
+        return "inside";
       }
-      return "inside";
+      fence = null;
     }
-    const open = FENCE_RE.exec(line);
+    const open = findOpeningFence(line);
     if (open) {
-      fence = { ch: open[1][0], len: open[1].length };
+      fence = { ch: open.marker[0], len: open.marker.length, containers: open.containers };
       return "open";
     }
     return "outside";
@@ -182,7 +266,10 @@ export function parseDocAst(source: string): DocAst {
   if (!source) {
     return { source: "", blocks: [], headings: [], outline: [], headingsHash: 0 };
   }
-  const lines = source.split("\n");
+  const rawLines = source.split("\n");
+  const lines = source.includes("\r")
+    ? rawLines.map((l, idx) => (idx < rawLines.length - 1 && l.endsWith("\r") ? l.slice(0, -1) : l))
+    : rawLines;
   const blocks: AstBlock[] = [];
   const headings: AstHeadingInfo[] = [];
   let headingsHash = 0x811c9dc5;
@@ -197,13 +284,13 @@ export function parseDocAst(source: string): DocAst {
       while (i + 1 < lines.length && !lines[i + 1].trim()) {
         i += 1;
       }
-      blocks.push(makeBlock("blank", lines, start, i));
+      blocks.push(makeBlock("blank", rawLines, start, i));
       i += 1;
       continue;
     }
 
     // 2. Fenced code block
-    const fence = FENCE_RE.exec(line);
+    const fence = isBareFence(line);
     if (fence) {
       const start = i;
       const track = createFenceTracker();
@@ -213,7 +300,7 @@ export function parseDocAst(source: string): DocAst {
         i += 1;
       }
       const end = Math.min(i, lines.length - 1);
-      blocks.push(makeBlock("code", lines, start, end));
+      blocks.push(makeBlock("code", rawLines, start, end));
       i = end + 1;
       continue;
     }
@@ -230,14 +317,14 @@ export function parseDocAst(source: string): DocAst {
       };
       headings.push(heading);
       headingsHash = fnv1a(`${heading.level}|${heading.line}|${heading.iconSrc || ""}|${heading.text}`, headingsHash);
-      blocks.push(makeBlock("heading", lines, i, i, { heading }));
+      blocks.push(makeBlock("heading", rawLines, i, i, { heading }));
       i += 1;
       continue;
     }
 
     // 4. Horizontal rule (avoid matching list items like "- a")
     if (HR_RE.test(line) && !LIST_ITEM_RE.test(line)) {
-      blocks.push(makeBlock("hr", lines, i, i));
+      blocks.push(makeBlock("hr", rawLines, i, i));
       i += 1;
       continue;
     }
@@ -245,12 +332,13 @@ export function parseDocAst(source: string): DocAst {
     // 5. Blockquote
     if (/^\s*>/.test(line)) {
       const start = i;
-      let hasTasks = TASK_LINE_RE.test(line);
+      const track = createFenceTracker();
+      let hasTasks = track(line) === "outside" && TASK_LINE_RE.test(line);
       while (i + 1 < lines.length && /^\s*>/.test(lines[i + 1])) {
         i += 1;
-        if (!hasTasks && TASK_LINE_RE.test(lines[i])) hasTasks = true;
+        if (track(lines[i]) === "outside" && !hasTasks && TASK_LINE_RE.test(lines[i])) hasTasks = true;
       }
-      blocks.push(makeBlock("blockquote", lines, start, i, { hasTasks }));
+      blocks.push(makeBlock("blockquote", rawLines, start, i, { hasTasks }));
       i += 1;
       continue;
     }
@@ -262,7 +350,7 @@ export function parseDocAst(source: string): DocAst {
       while (i + 1 < lines.length && lines[i + 1].trim() && lines[i + 1].includes("|")) {
         i += 1;
       }
-      blocks.push(makeBlock("table", lines, start, i));
+      blocks.push(makeBlock("table", rawLines, start, i));
       i += 1;
       continue;
     }
@@ -270,9 +358,27 @@ export function parseDocAst(source: string): DocAst {
     // 7. List block (ordered, unordered, task lists + nested/indented continuations)
     if (LIST_ITEM_RE.test(line)) {
       const start = i;
-      let hasTasks = TASK_LINE_RE.test(line);
+      const track = createFenceTracker();
+      let inFence = track(line) !== "outside";
+      let hasTasks = !inFence && TASK_LINE_RE.test(line);
       while (i + 1 < lines.length) {
         const next = lines[i + 1];
+        if (inFence) {
+          const kind = track(next);
+          if (kind === "inside" || kind === "close") {
+            i += 1;
+            inFence = kind === "inside";
+            continue;
+          }
+          inFence = false;
+          if (kind === "open" && LIST_ITEM_RE.test(next)) {
+            i += 1;
+            inFence = true;
+            continue;
+          }
+          if (kind === "open") break;
+          // The container ended; `next` is outside and handled below.
+        }
         if (!next.trim()) {
           // Allow single blank line inside loose list if followed by another list item or indented continuation
           let look = i + 2;
@@ -283,15 +389,16 @@ export function parseDocAst(source: string): DocAst {
           }
           break;
         }
-        if (FENCE_RE.test(next) || ATX_HEADING_RE.test(next)) break;
+        if (isBareFence(next) || ATX_HEADING_RE.test(next)) break;
         if (LIST_ITEM_RE.test(next) || /^\s+/.test(next)) {
           i += 1;
-          if (!hasTasks && TASK_LINE_RE.test(lines[i])) hasTasks = true;
+          inFence = track(lines[i]) !== "outside";
+          if (!inFence && !hasTasks && TASK_LINE_RE.test(lines[i])) hasTasks = true;
           continue;
         }
         break;
       }
-      blocks.push(makeBlock("list", lines, start, i, { hasTasks }));
+      blocks.push(makeBlock("list", rawLines, start, i, { hasTasks }));
       i += 1;
       continue;
     }
@@ -302,7 +409,7 @@ export function parseDocAst(source: string): DocAst {
       const next = lines[i + 1];
       if (!next.trim()) break;
       if (
-        FENCE_RE.test(next) ||
+        isBareFence(next) ||
         ATX_HEADING_RE.test(next) ||
         /^\s*>/.test(next) ||
         LIST_ITEM_RE.test(next) ||
@@ -315,7 +422,7 @@ export function parseDocAst(source: string): DocAst {
       }
       i += 1;
     }
-    blocks.push(makeBlock("paragraph", lines, start, i));
+    blocks.push(makeBlock("paragraph", rawLines, start, i));
     i += 1;
   }
 
@@ -329,7 +436,7 @@ export function parseDocAst(source: string): DocAst {
   return { source, blocks, headings, outline, headingsHash };
 }
 
-const TASK_BODY_RE = /^\s*(?:>\s*)*(?:[-+*]|\d+[.)])\s+\[[ x\-/]\]\s*(.*)$/;
+const TASK_BODY_RE = /^\s*(?:>\s*)*(?:[-+*]|\d+[.)])\s+\[[ x\-/]\]\s*(.*?)\r?$/;
 
 function leadingIndentWidth(line: string): number {
   let n = 0;

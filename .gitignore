@@ -145,3 +145,4 @@ editors/**/target/
 !/Cargo.lock
 
 !/desktop/src-tauri/Cargo.lock
+debian/tmd-webview/

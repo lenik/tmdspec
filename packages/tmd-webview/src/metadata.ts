@@ -25,7 +25,7 @@ export interface FrontMatter {
 }
 
 /** Extract leading YAML front matter while preserving the line numbers of the body. */
-export function extractFrontMatter(source: string): FrontMatter | null {
+export function extractFrontMatter(source: string, lineOffset = 0): FrontMatter | null {
   const lines = source.split("\n");
   const clean = (line: string) => line.replace(/\r$/, "");
   if (clean(lines[0]).replace(/^\uFEFF/, "") !== "---") return null;
@@ -77,7 +77,7 @@ export function extractFrontMatter(source: string): FrontMatter | null {
   });
 
   const raw = lines.slice(0, close + 1).join("\n") + "\n\n";
-  const html = `<dl class="tmd-document-metadata" contenteditable="false" data-line="1" data-line-end="${close + 1}" data-frontmatter="${escape(raw)}">${rows.join("")}</dl>\n`;
+  const html = `<dl class="tmd-document-metadata" contenteditable="false" data-line="${1 + lineOffset}" data-line-end="${close + 1 + lineOffset}" data-frontmatter="${escape(raw)}">${rows.join("")}</dl>\n`;
   const remaining = [...Array<string>(close + 1).fill(""), ...lines.slice(close + 1)].join("\n");
   return { html, remaining };
 }

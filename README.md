@@ -14,6 +14,10 @@ npm run build
 
 To use the package from another local project, install it with `npm install ../tmdspec`.
 
+Each [GitHub release](https://github.com/lenik/tmdspec/releases) includes npm tarballs for `tmdspec` and `tmd-webview`. Install one with `npm install https://github.com/lenik/tmdspec/releases/download/vVERSION/tmdspec-VERSION.tgz`, replacing `VERSION` with the release version.
+
+Run `npm run setup` to install the dependencies of `tmdspec`, `tmd-webview`, and the playground together.
+
 ## Usage
 
 ```ts
@@ -82,7 +86,7 @@ Add `--gui` to an `mdq` or `tmdq` command to show its results in the [tmdquery d
 ## Query playground
 
 ```sh
-npm --prefix playground install --registry=https://registry.npmmirror.com
+node scripts/install-deps.mjs tmd-webview playground
 npm --prefix playground run build
 cargo build --workspace
 npm run playground

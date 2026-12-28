@@ -184,7 +184,7 @@ dependencies = [
 
 [[package]]
 name = "mdq"
-version = "1.5.0"
+version = "1.6.0"
 dependencies = [
  "libc",
  "regex",
@@ -373,7 +373,7 @@ dependencies = [
 
 [[package]]
 name = "tmd-core"
-version = "1.5.0"
+version = "1.6.0"
 dependencies = [
  "libc",
  "regex",
@@ -382,7 +382,7 @@ dependencies = [
 
 [[package]]
 name = "tmdq"
-version = "1.5.0"
+version = "1.6.0"
 dependencies = [
  "libc",
  "mdq",

@@ -635,7 +635,19 @@ pub fn run(argv: &[String]) -> i32 {
     // TMDCheck retains its own graphical editor and trend viewer.
     let extension_gui = crate::extension().is_some()
         && (parsed.args.command == "edit"
-            || crate::extension_command(&parsed.args.command).is_some());
+            || crate::extension_command(&parsed.args.command)
+                .is_some_and(|c| (c.option)(c.spec.name, "--gui").is_some()));
+    if parsed.args.has("--gui")
+        && !extension_gui
+        && crate::extension_command(&parsed.args.command).is_some()
+    {
+        crate::util::diagnostic(format!(
+            "{}: --gui is not supported by {}",
+            crate::program(),
+            parsed.args.command
+        ));
+        return 2;
+    }
     if parsed.args.has("--gui") && !extension_gui {
         let action = parsed.args.command.as_str();
         if utility(action) {
@@ -1048,7 +1060,8 @@ fn build_selections(
     let action = q.action.as_str();
     let mut map: BTreeMap<usize, Selection> = BTreeMap::new();
 
-    let document_action = matches!(action, "grep" | "lint");
+    let document_action = matches!(action, "grep" | "lint")
+        || crate::extension_command(action).is_some_and(|c| c.whole_documents && q.sources.len() == 1);
     if (action == "add" || document_action)
         && q.condition.is_none()
         && q.sort.is_empty()

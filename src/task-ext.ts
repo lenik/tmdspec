@@ -138,8 +138,203 @@ export function formatTagList(tags: string[]): string {
   return tags.map((t) => t.replace(/^#+/, "").trim()).filter(Boolean).join(", ");
 }
 
-const INLINE_ASSIGNEE_RE = /(^|[^\w@./-])@([A-Za-z0-9][A-Za-z0-9._-]*)/g;
-const INLINE_TAG_RE = /(^|[^\w#./-])#([A-Za-z_][A-Za-z0-9._-]*)/g;
+const INLINE_LABEL_RE = /@([A-Za-z0-9][A-Za-z0-9._-]*)|#([A-Za-z_][A-Za-z0-9._-]*)/g;
+const ASSIGNEE_BLOCKED_LEAD = /[\w@./-]/;
+const TAG_BLOCKED_LEAD = /[\w#./-]/;
+const MASK = "\u0001";
+
+const ENTITY_RE = /&(?:#[xX][0-9A-Fa-f]+|#\d+|[A-Za-z][A-Za-z0-9]*);/y;
+const HTML_TAG_RE = /<\/?[A-Za-z][A-Za-z0-9-]*(?:\s(?:[^<>"']|"[^"]*"|'[^']*')*|\/?)>/y;
+const AUTOLINK_RE = /<(?:[A-Za-z][A-Za-z0-9+.-]{1,31}:[^<>\s]*|[^\s<>@]+@[^\s<>]+)>/y;
+const URL_RE = /(?:(?:https?|ftp|mailto):|www\.)[^\s<>]+/iy;
+
+function matchAt(re: RegExp, text: string, at: number): string | null {
+  re.lastIndex = at;
+  const m = re.exec(text);
+  return m ? m[0] : null;
+}
+
+function codeSpanEnd(text: string, start: number): number {
+  let n = 1;
+  while (text[start + n] === "`") n += 1;
+  const ticks = "`".repeat(n);
+  let search = start + n;
+  while (search < text.length) {
+    const found = text.indexOf(ticks, search);
+    if (found < 0) return -1;
+    let end = found;
+    while (text[end] === "`") end += 1;
+    if (end - found === n) return end;
+    search = end;
+  }
+  return -1;
+}
+
+function mathEnd(text: string, start: number): number {
+  if (text[start + 1] === "$") {
+    const close = text.indexOf("$$", start + 2);
+    return close > start + 2 ? close + 2 : -1;
+  }
+  const first = text[start + 1];
+  if (first === undefined || /\s/.test(first)) return -1;
+  for (let i = start + 1; i < text.length; i += 1) {
+    const ch = text[i];
+    if (ch === "\n") return -1;
+    if (ch === "$") return /\s/.test(text[i - 1]) ? -1 : i + 1;
+  }
+  return -1;
+}
+
+function linkTargetEnd(text: string, open: number, quoted = true): number {
+  let depth = 0;
+  let quote = "";
+  for (let i = open; i < text.length; i += 1) {
+    const ch = text[i];
+    if (ch === "\\") {
+      i += 1;
+      continue;
+    }
+    if (quote) {
+      if (ch === quote) quote = "";
+      continue;
+    }
+    if (quoted && ch === "<" && i === open + 1) {
+      quote = ">";
+      continue;
+    }
+    if (quoted && (ch === '"' || ch === "'") && /\s/.test(text[i - 1] ?? "")) {
+      quote = ch;
+      continue;
+    }
+    if (ch === "(") depth += 1;
+    else if (ch === ")") {
+      depth -= 1;
+      if (depth === 0) return i + 1;
+    }
+  }
+  return quoted ? linkTargetEnd(text, open, false) : -1;
+}
+
+/** Replace non-plain inline constructs with placeholder characters, keeping offsets. */
+function maskProtectedInline(text: string): string {
+  let out = "";
+  let i = 0;
+  const unclosedTicks = new Set<number>();
+  const protect = (end: number) => {
+    out += MASK.repeat(end - i);
+    i = end;
+  };
+  while (i < text.length) {
+    const ch = text[i];
+    if (ch === "\\" && i + 1 < text.length) {
+      protect(i + 2);
+      continue;
+    }
+    if (ch === "`") {
+      let run = i + 1;
+      while (text[run] === "`") run += 1;
+      const n = run - i;
+      const end = unclosedTicks.has(n) ? -1 : codeSpanEnd(text, i);
+      if (end > 0) {
+        protect(end);
+        continue;
+      }
+      unclosedTicks.add(n);
+      out += text.slice(i, run);
+      i = run;
+      continue;
+    }
+    if (ch === "$") {
+      const end = mathEnd(text, i);
+      if (end > 0) {
+        protect(end);
+        continue;
+      }
+    } else if (ch === "<") {
+      if (text.startsWith("<!--", i)) {
+        const close = text.indexOf("-->", i + 4);
+        protect(close < 0 ? text.length : close + 3);
+        continue;
+      }
+      const tag = matchAt(AUTOLINK_RE, text, i) ?? matchAt(HTML_TAG_RE, text, i);
+      if (tag) {
+        protect(i + tag.length);
+        continue;
+      }
+    } else if (ch === "&") {
+      const entity = matchAt(ENTITY_RE, text, i);
+      if (entity) {
+        protect(i + entity.length);
+        continue;
+      }
+    } else if (ch === "[" && text[i + 1] === "[") {
+      const close = text.indexOf("]]", i + 2);
+      if (close >= 0 && !text.slice(i + 2, close).includes("[")) {
+        protect(close + 2);
+        continue;
+      }
+    } else if (ch === "]") {
+      const next = text[i + 1];
+      if (next === "(") {
+        const end = linkTargetEnd(text, i + 1);
+        if (end > 0) {
+          let stop = end;
+          while (text[stop] === "{") {
+            const close = text.indexOf("}", stop + 1);
+            if (close < 0) break;
+            stop = close + 1;
+          }
+          protect(stop);
+          continue;
+        }
+      } else if (next === "[" && text[i + 2] !== "[") {
+        const close = text.indexOf("]", i + 2);
+        if (close >= 0 && !text.slice(i + 2, close).includes("[")) {
+          protect(close + 1);
+          continue;
+        }
+      }
+    } else if ((ch === "h" || ch === "H" || ch === "f" || ch === "F" || ch === "m" || ch === "M" || ch === "w" || ch === "W") &&
+        (i === 0 || !/\w/.test(text[i - 1]))) {
+      const url = matchAt(URL_RE, text, i);
+      if (url) {
+        protect(i + url.length);
+        continue;
+      }
+    }
+    out += ch;
+    i += 1;
+  }
+  return out;
+}
+
+function isBlank(ch: string | undefined): boolean {
+  return ch === " " || ch === "\t";
+}
+
+/** Remove the given ranges and collapse whitespace only around them. */
+function removeRanges(text: string, ranges: readonly [number, number][]): string {
+  let out = "";
+  let cursor = 0;
+  for (const [start, end] of ranges) {
+    out += text.slice(cursor, start);
+    cursor = end;
+    let right = cursor;
+    while (isBlank(text[right])) right += 1;
+    let left = out.length;
+    while (left > 0 && isBlank(out[left - 1])) left -= 1;
+    if (left === 0) {
+      cursor = right;
+    } else if (right === text.length) {
+      out = out.slice(0, left);
+      cursor = right;
+    } else if (left < out.length && right > cursor) {
+      out = out.slice(0, left) + " ";
+      cursor = right;
+    }
+  }
+  return out + text.slice(cursor);
+}
 
 function pushAssignee(ext: TaskExtensions, name: string): void {
   if (!name || ext.assignees.includes(name)) return;
@@ -148,16 +343,22 @@ function pushAssignee(ext: TaskExtensions, name: string): void {
 }
 
 export function applyInlinePeople(text: string, ext: TaskExtensions): { text: string; ext: TaskExtensions } {
-  let next = text;
-  next = next.replace(INLINE_ASSIGNEE_RE, (_m, lead: string, name: string) => {
-    pushAssignee(ext, name);
-    return lead;
-  });
-  next = next.replace(INLINE_TAG_RE, (_m, lead: string, tag: string) => {
-    if (!ext.tags.includes(tag)) ext.tags.push(tag);
-    return lead;
-  });
-  return { text: next.replace(/[ \t]{2,}/g, " ").replace(/[ \t]+$/g, ""), ext };
+  if (!text.includes("@") && !text.includes("#")) return { text, ext };
+  const masked = maskProtectedInline(text);
+  const ranges: [number, number][] = [];
+  for (const m of masked.matchAll(INLINE_LABEL_RE)) {
+    const start = m.index ?? 0;
+    const lead = start > 0 ? masked[start - 1] : "";
+    if (m[1] !== undefined) {
+      if (lead && ASSIGNEE_BLOCKED_LEAD.test(lead)) continue;
+      pushAssignee(ext, m[1]);
+    } else {
+      if (lead && TAG_BLOCKED_LEAD.test(lead)) continue;
+      if (!ext.tags.includes(m[2])) ext.tags.push(m[2]);
+    }
+    ranges.push([start, start + m[0].length]);
+  }
+  return { text: ranges.length ? removeRanges(text, ranges) : text, ext };
 }
 
 export function parseTaskExtensionsFromSuffix(text: string, fields: TaskField[]): { text: string; ext: TaskExtensions } {
@@ -262,11 +463,23 @@ export function replaceExtTokenOnLine(lineText: string, oldToken: string, newTok
 
   const escaped = oldName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const re = new RegExp(`(^|\\s)${prefix}${escaped}(?=$|\\s|[.,;:!?)]|\\{)`, "gi");
-  if (newName) {
-    updated = updated.replace(re, `$1${prefix}${newName}`);
-  } else {
-    updated = updated.replace(re, "$1").replace(/ {2,}/g, " ").trimEnd();
+  const ranges: [number, number][] = [];
+  for (const m of maskProtectedInline(updated).matchAll(re)) {
+    const start = (m.index ?? 0) + m[1].length;
+    ranges.push([start, (m.index ?? 0) + m[0].length]);
   }
-  return updated;
+  if (!ranges.length) return updated;
+  if (newName) {
+    let out = "";
+    let cursor = 0;
+    for (const [start, end] of ranges) {
+      out += updated.slice(cursor, start) + prefix + newName;
+      cursor = end;
+    }
+    return out + updated.slice(cursor);
+  }
+  const cr = updated.endsWith("\r") ? "\r" : "";
+  const body = cr ? updated.slice(0, -1) : updated;
+  return removeRanges(body, ranges).trimEnd() + cr;
 }
 

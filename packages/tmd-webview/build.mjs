@@ -1,4 +1,5 @@
 // Build Node.js modules, TypeScript declarations, and standalone browser bundles.
+import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -7,22 +8,31 @@ import { fileURLToPath } from "node:url";
 const root = path.dirname(fileURLToPath(import.meta.url));
 const spec = path.resolve(root, "../..");
 const sibling = path.resolve(spec, "../tmdcheck/web/package.json");
-const require = createRequire(import.meta.url);
+const bases = [
+  ...(process.env.TMDSPEC_WEBVIEW_DEPS ? [path.join(path.resolve(process.env.TMDSPEC_WEBVIEW_DEPS), "package.json")] : []),
+  path.join(root, "package.json"),
+  path.join(spec, "package.json"),
+  path.join(spec, "playground", "package.json"),
+  sibling,
+];
 
 function load(name) {
   const errors = [];
-  for (const base of [path.join(root, "package.json"), path.join(spec, "package.json"), sibling]) {
+  if (name === "typescript" && process.env.TMDSPEC_TYPESCRIPT) {
+    return createRequire(import.meta.url)(process.env.TMDSPEC_TYPESCRIPT);
+  }
+  for (const base of bases) {
     try {
       return createRequire(base)(name);
     } catch (error) {
       errors.push(error);
     }
   }
-  throw new Error(`Cannot load ${name}. Install the dependencies of tmd-webview.\n${errors[0]?.message ?? ""}`);
+  throw new Error(`Cannot load ${name}. Install the dependencies of tmd-webview with "node scripts/install-deps.mjs tmd-webview" from the tmdspec repository.\n${errors[0]?.message ?? ""}`);
 }
 
 function resolveDependency(name) {
-  for (const base of [path.join(root, "package.json"), path.join(spec, "package.json"), sibling]) {
+  for (const base of bases) {
     try {
       return createRequire(base).resolve(name);
     } catch {
@@ -42,6 +52,11 @@ if ([root, src, spec, path.parse(dist).root].includes(dist)) throw new Error(`un
 const localCore = existsSync(path.join(spec, "src", "index.ts")) &&
   existsSync(path.join(spec, "package.json")) &&
   JSON.parse(readFileSync(path.join(spec, "package.json"), "utf8")).name === "tmdspec";
+
+// Tests import the compiled Node.js module, which loads the compiled tmdspec.
+if (localCore && process.argv.includes("--with-core")) {
+  execFileSync(process.execPath, [path.join(spec, "scripts", "build.mjs")], { stdio: "inherit" });
+}
 
 const markdownTypes = path.dirname(resolveDependency("@types/markdown-it/package.json"));
 

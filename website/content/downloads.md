@@ -12,11 +12,14 @@
 
 ## npm packages
 
+Each release includes installable npm tarballs. Replace `VERSION` with the release version.
+
 | Package | Install |
 | --- | --- |
-| [tmdspec](https://www.npmjs.com/package/tmdspec) | `npm install tmdspec` |
-| [tmd-webview](https://www.npmjs.com/package/tmd-webview) | `npm install tmd-webview` |
-| [tmd-playground](https://www.npmjs.com/package/tmd-playground) | `npm install tmd-playground` |
+| [tmdspec](../../README.md) | `npm install https://github.com/lenik/tmdspec/releases/download/vVERSION/tmdspec-VERSION.tgz` |
+| [tmd-webview](../../packages/tmd-webview/README.md) | `npm install https://github.com/lenik/tmdspec/releases/download/vVERSION/tmd-webview-VERSION.tgz` |
+
+The tmd-webview tarball includes the tmdspec library. The [tmd-playground](../../playground/README.md) package runs from a source checkout or from the tmdspec system package.
 
 The local playground requires the native `mdq` and `tmdq` executables. You can also [open the online playground](web:playground/) without installing anything.
 
@@ -41,4 +44,4 @@ See the [tmdquery desktop application](../../desktop/README.md) for desktop buil
 
 ## System packages
 
-The repository includes [Debian packaging](../../debian/control) and [packaging recipes](../../packaging/README.md) for RPM, Windows, macOS, Arch Linux, and FreeBSD.
+The repository includes [Debian packaging](../../debian/control) for the `tmdspec` and `tmd-webview` packages and [packaging recipes](../../packaging/README.md) for RPM, Windows, macOS, Arch Linux, and FreeBSD.

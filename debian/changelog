@@ -1,3 +1,34 @@
+tmdspec (1.6.0) unstable; urgency=medium
+
+  * Package tmd-webview separately and attach installable npm tarballs
+    to releases.
+  * Install JavaScript dependencies for tmd-webview and the playground
+    with scripts/install-deps.mjs, linking the packages in this
+    repository.
+  * Build tmd-webview in clean distribution builds and install its
+    runtime dependencies.
+  * Exclude build outputs, dependencies, and CI logs from the Debian
+    source package.
+  * Fix Windows package builds and add Windows command launchers.
+  * Run i386 packaging builds natively and drop Debian 11 and Ubuntu
+    22.04, whose Node.js is older than 18.
+  * Remove the duplicate data-line attribute from rendered tasks.
+  * Parse quoted presentation attributes, extract inline tags and
+    assignees only from plain text, and handle CRLF input.
+  * Update lifecycle fields only in task suffixes and recognize fences
+    inside quotes and list items.
+  * Apply the start line offset to task badges and preserve task
+    metadata containing dollar signs.
+  * Preserve labels, hard breaks, block attributes, and nested blocks
+    when converting rendered documents back to Markdown.
+  * Render mathematics, media, and formatting that contain escapes or
+    entities.
+  * Include the built playground in the tmdspec tarball and ship
+    markdown-it type declarations with tmd-webview.
+  * Let tmdq extension commands select whole documents.
+
+ -- Lenik (谢继雷) <lenik@bodz.net>  Mon, 28 Dec 2026 12:30:52 +0800
+
 tmdspec (1.5.0) unstable; urgency=medium
 
   * Add Markdown fragments with embedded expressions to select and update

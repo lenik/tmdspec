@@ -7,7 +7,7 @@
 On Linux, install the Tauri 2 development dependencies, including WebKitGTK 4.1, GTK 3, and librsvg.
 
 ```sh
-npm --prefix playground install --registry=https://registry.npmmirror.com
+node scripts/install-deps.mjs tmd-webview playground
 node desktop/build.mjs
 cargo build --release --workspace
 cargo build --release --manifest-path desktop/src-tauri/Cargo.toml

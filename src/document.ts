@@ -1,7 +1,7 @@
 import { createFenceTracker, parseDocAst, type AstBlock } from "./doc-ast";
 import { nowLifecycleStamp, parseLifecycleFromFields, type Lifecycle, type Stamp } from "./schedule";
 import { parseTaskExtensionsFromFields, applyInlinePeople } from "./task-ext";
-import { parseTaskSuffix } from "./task-syntax";
+import { formatTaskField, parseTaskSuffix, updateTaskFieldsOnLine, type TaskField } from "./task-syntax";
 import { lint, type LintDiagnostic } from "./lint";
 
 export type TaskState = "open" | "done" | "closed" | "cancelled";
@@ -228,68 +228,41 @@ export function findTask(doc: Document, target: TaskRef): Task {
   return found[0];
 }
 
-function dropFields(line: string, keys: string[]): string {
-  let out = line;
-  for (const key of keys) {
-    while (true) {
-      const lower = out.toLowerCase();
-      let start = -1;
-      for (const pattern of [`[ ${key}::`, `[${key}::`]) {
-        const index = lower.indexOf(pattern);
-        if (index >= 0) {
-          start = index;
-          break;
-        }
-      }
-      if (start < 0) break;
-      const endIndex = out.indexOf("]", start);
-      if (endIndex < 0) break;
-      const end = endIndex + 1;
-      if (start > 0 && out[start - 1] === " ") {
-        out = out.slice(0, start - 1) + out.slice(end);
-      } else {
-        const next = out[end] === " " ? end + 1 : end;
-        out = out.slice(0, start) + out.slice(next);
-      }
-    }
-  }
-  return out;
-}
-
 function stamp(line: string, state: TaskState | null): string {
-  let out = line;
-  const has = (keys: string[]) => {
-    const lower = out.toLowerCase();
-    return keys.some((key) => lower.includes(`[ ${key}::`) || lower.includes(`[${key}::`));
-  };
-  const add = (key: string) => {
-    out = `${out.trimEnd()} [ ${key}:: ${nowLifecycleStamp()} ]`;
-  };
-  if (!has(["created"])) add("created");
-  if (state === "done") {
-    out = dropFields(out, ["cancelled"]);
-    if (!has(["completion"])) add("completion");
-  } else if (state === "cancelled") {
-    out = dropFields(out, ["completion"]);
-    if (!has(["cancelled"])) add("cancelled");
-  } else if (state === "open") {
-    out = dropFields(out, ["completion", "cancelled"]);
-  }
-  return out;
+  let changed = false;
+  const out = updateTaskFieldsOnLine(line, (fields) => {
+    let next: TaskField[] = fields;
+    const has = (key: string) => next.some((f) => f.key.toLowerCase() === key);
+    const drop = (keys: string[]) => {
+      const kept = next.filter((f) => !keys.includes(f.key.toLowerCase()));
+      if (kept.length !== next.length) changed = true;
+      next = kept;
+    };
+    const ensure = (key: string) => {
+      if (has(key)) return;
+      const value = nowLifecycleStamp();
+      next.push({ key, rawKey: key, value, raw: formatTaskField(key, value) });
+      changed = true;
+    };
+    ensure("created");
+    if (state === "done") {
+      drop(["cancelled"]);
+      ensure("completion");
+    } else if (state === "cancelled") {
+      drop(["completion"]);
+      ensure("cancelled");
+    } else if (state === "open") {
+      drop(["completion", "cancelled"]);
+    }
+    return next;
+  });
+  return changed ? out : line;
 }
 
 function changeState(task: Task, state: TaskState): string {
   const match = TASK_RE.exec(task.raw)!;
   const index = match[1].length;
-  let line = task.raw.slice(0, index) + MARKS[state] + task.raw.slice(index + 1);
-  const after = line.slice(match[0].length);
-  const id = /(?:^|[ \t]+)\^([A-Za-z0-9_-]+)[ \t]*$/.exec(after);
-  if (id) {
-    const caret = match[0].length + id.index + id[0].indexOf("^");
-    const suffix = line.slice(caret).replace(/[ \t]+$/, "");
-    line = line.slice(0, caret).replace(/[ \t]+$/, "");
-    return `${stamp(line, state)} ${suffix}`;
-  }
+  const line = task.raw.slice(0, index) + MARKS[state] + task.raw.slice(index + 1);
   return stamp(line, state);
 }
 
@@ -306,10 +279,12 @@ function indentWidth(line: string): number {
 function edited(doc: Document, edit: Edit): string {
   const chunks = splitLines(doc.source);
   if (edit.op === "insert-before") {
+    const fence = createFenceTracker();
     let piece = splitLines(edit.text)
       .map((chunk) => {
         const [body, ending] = splitEnding(chunk);
-        return (TASK_RE.test(body) ? stamp(body, null) : body) + ending;
+        const stampable = fence(body) === "outside" && TASK_RE.test(body);
+        return (stampable ? stamp(body, null) : body) + ending;
       })
       .join("");
     if (!piece) return doc.source;

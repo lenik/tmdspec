@@ -95,7 +95,10 @@ function readBraced(src: string, start: number): { content: string; next: number
   return { content: src.slice(start + 1), next: src.length };
 }
 
-function texToHtml(raw: string, opts: MathRenderOptions): string {
+const MAX_MATH_DEPTH = 64;
+
+function texToHtml(raw: string, opts: MathRenderOptions, depth = 0): string {
+  if (depth >= MAX_MATH_DEPTH) return escHtml(raw);
   let out = "";
   let i = 0;
   while (i < raw.length) {
@@ -128,7 +131,7 @@ function texToHtml(raw: string, opts: MathRenderOptions): string {
         while (raw[i] === " ") i += 1;
         const den = readBraced(raw, i);
         i = den.next;
-        out += `<span class="math-frac"><span class="math-num">${texToHtml(num.content, opts)}</span><span class="math-den">${texToHtml(den.content, opts)}</span></span>`;
+        out += `<span class="math-frac"><span class="math-num">${texToHtml(num.content, opts, depth + 1)}</span><span class="math-den">${texToHtml(den.content, opts, depth + 1)}</span></span>`;
         continue;
       }
       if (cmd === "sqrt") {
@@ -144,8 +147,8 @@ function texToHtml(raw: string, opts: MathRenderOptions): string {
         while (raw[i] === " ") i += 1;
         const arg = readBraced(raw, i);
         i = arg.next;
-        const sup = rootIdx ? `<sup class="math-root-idx">${texToHtml(rootIdx, opts)}</sup>` : "";
-        out += `${sup}<span class="math-sqrt"><span class="math-rad">√</span><span class="math-rad-body">${texToHtml(arg.content, opts)}</span></span>`;
+        const sup = rootIdx ? `<sup class="math-root-idx">${texToHtml(rootIdx, opts, depth + 1)}</sup>` : "";
+        out += `${sup}<span class="math-sqrt"><span class="math-rad">√</span><span class="math-rad-body">${texToHtml(arg.content, opts, depth + 1)}</span></span>`;
         continue;
       }
       if (cmd === "text" || cmd === "mathrm" || cmd === "operatorname") {
@@ -159,7 +162,7 @@ function texToHtml(raw: string, opts: MathRenderOptions): string {
         while (raw[i] === " ") i += 1;
         const arg = readBraced(raw, i);
         i = arg.next;
-        out += `<strong class="math-bf">${texToHtml(arg.content, opts)}</strong>`;
+        out += `<strong class="math-bf">${texToHtml(arg.content, opts, depth + 1)}</strong>`;
         continue;
       }
       if (cmd === "mathbb" || cmd === "mathcal") {
@@ -175,9 +178,9 @@ function texToHtml(raw: string, opts: MathRenderOptions): string {
         i = arg.next;
         const accent = cmd === "hat" ? "̂" : cmd === "vec" ? "⃗" : cmd === "tilde" ? "̃" : "";
         if (cmd === "bar" || cmd === "overline") {
-          out += `<span class="math-over">${texToHtml(arg.content, opts)}</span>`;
+          out += `<span class="math-over">${texToHtml(arg.content, opts, depth + 1)}</span>`;
         } else {
-          out += `${texToHtml(arg.content, opts)}${accent}`;
+          out += `${texToHtml(arg.content, opts, depth + 1)}${accent}`;
         }
         continue;
       }
@@ -191,7 +194,7 @@ function texToHtml(raw: string, opts: MathRenderOptions): string {
         const rows = body.split(/\\\\/).map((r) => r.trim()).filter(Boolean);
         const tableRows = rows
           .map((row) => {
-            const cells = row.split("&").map((c) => `<td>${texToHtml(c.trim(), opts)}</td>`).join("");
+            const cells = row.split("&").map((c) => `<td>${texToHtml(c.trim(), opts, depth + 1)}</td>`).join("");
             return `<tr>${cells}</tr>`;
           })
           .join("");
@@ -225,7 +228,7 @@ function texToHtml(raw: string, opts: MathRenderOptions): string {
       i += 1;
       const arg = readBraced(raw, i);
       i = arg.next;
-      out += `<${tag} class="math-${tag}">${texToHtml(arg.content, opts)}</${tag}>`;
+      out += `<${tag} class="math-${tag}">${texToHtml(arg.content, opts, depth + 1)}</${tag}>`;
       continue;
     }
     if (ch === "{" || ch === "}") {

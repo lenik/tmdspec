@@ -118,7 +118,7 @@ export function complete(source: string, line: number, column: number): Completi
     if (field[2]) {
       const key = field[1] ?? "";
       const value = field[3].replace(/^\s+/, "");
-      const values = [...(VALUES[key] ?? [])];
+      const values = Object.prototype.hasOwnProperty.call(VALUES, key) ? [...VALUES[key]] : [];
       if (["created", "started", "scheduled", "due", "completion", "cancelled"].includes(key)) {
         const now = new Date();
         const pad = (n: number) => String(n).padStart(2, "0");

@@ -14,6 +14,10 @@ npm run build
 
 要在另一个本地项目中使用此软件包，请运行 `npm install ../tmdspec` 进行安装。
 
+每个 [GitHub 发布版本](https://github.com/lenik/tmdspec/releases)都附带 `tmdspec` 和 `tmd-webview` 的 npm 软件包。将 `VERSION` 替换为发布版本号后，运行 `npm install https://github.com/lenik/tmdspec/releases/download/vVERSION/tmdspec-VERSION.tgz` 即可安装。
+
+运行 `npm run setup` 可一并安装 `tmdspec`、`tmd-webview` 和查询演练场的依赖。
+
 ## 使用方法
 
 ```ts
@@ -82,7 +86,7 @@ TMDCheck 依赖这些 crate，其 `tmd` 命令增加了统计、趋势和打印�
 ## 查询演练场
 
 ```sh
-npm --prefix playground install --registry=https://registry.npmmirror.com
+node scripts/install-deps.mjs tmd-webview playground
 npm --prefix playground run build
 cargo build --workspace
 npm run playground

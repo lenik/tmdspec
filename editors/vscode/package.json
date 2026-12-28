@@ -2,7 +2,7 @@
   "name": "tmd-language",
   "displayName": "TMD (Todo Markdown)",
   "description": "Syntax highlighting, folding, completion, snippets, and linting for Todo Markdown.",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "publisher": "lenik",
   "license": "AGPL-3.0-or-later",
   "homepage": "https://github.com/lenik/tmdspec/tree/master/editors/vscode#readme",

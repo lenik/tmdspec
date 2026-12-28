@@ -44,6 +44,19 @@ for kind in ("deb", "rpm", "mingw", "ucrt"):
 PY2
 )
 
+if [ -f "$ROOT/scripts/package-npm.mjs" ]; then
+  version=$(head -n1 "$ROOT/VERSION" | tr -d '[:space:]')
+  version=${version#v}
+  for want in "tmdspec-${version}.tgz" "tmd-webview-${version}.tgz"; do
+    if printf '%s\n' "$assets" | grep -qxF "$want"; then
+      echo "OK: $want"
+    else
+      echo "MISSING: $want"
+      missing=$((missing + 1))
+    fi
+  done
+fi
+
 if [ "$missing" -gt 0 ]; then
   echo "verify: $missing matrix package(s) missing from release $TAG" >&2
   exit 1

@@ -13,8 +13,23 @@ Depends:
     nodejs,
     python3,
     ${misc:Depends}
+Recommends: tmd-webview
 Description: parser, linter, and tools for TMD documents
  TypeScript parser, AST, linter, and command-line tools for TMD
  (Todo Markdown) documents.
  Includes syntax validation, automatic fixes, and editor support for
  Visual Studio Code, Eclipse, IntelliJ IDEA, Vim, and Kate.
+
+Package: tmd-webview
+Architecture: all
+Depends:
+    tmdspec (= ${binary:Version}),
+    ${misc:Depends}
+Breaks: tmdspec (<< 1.6.0)
+Replaces: tmdspec (<< 1.6.0)
+Description: renderer for Markdown and TMD documents
+ tmd-webview is an extensible renderer for Markdown and TMD
+ (Todo Markdown) documents. It renders tasks, metadata, tags,
+ priorities, schedules, images, mathematics, and diagrams.
+ This package contains the Node.js module, standalone browser
+ bundles, TypeScript declarations, and stylesheets.

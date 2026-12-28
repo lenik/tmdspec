@@ -1,0 +1,15 @@
+usr/bin/*
+usr/share/bash-completion
+usr/share/doc/tmdspec
+usr/share/info
+usr/share/locale
+usr/share/man
+usr/share/tmdspec/Cargo.lock
+usr/share/tmdspec/Cargo.toml
+usr/share/tmdspec/bin
+usr/share/tmdspec/crates
+usr/share/tmdspec/dist
+usr/share/tmdspec/editors
+usr/share/tmdspec/package.json
+usr/share/tmdspec/playground
+usr/share/tmdspec/src

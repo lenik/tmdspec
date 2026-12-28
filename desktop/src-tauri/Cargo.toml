@@ -1,6 +1,6 @@
 [package]
 name = "tmdquery"
-version = "1.5.0"
+version = "1.6.0"
 description = "Desktop application for querying and editing Markdown and TMD documents"
 edition = "2021"
 license = "AGPL-3.0-or-later"

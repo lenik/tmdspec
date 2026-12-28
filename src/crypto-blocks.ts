@@ -111,7 +111,7 @@ export async function decryptPayload(input: string, passphrase: string): Promise
 
 export async function unlockDocumentTokens(content: string, passphrase: string): Promise<number> {
   const tokens = new Set<string>();
-  for (const line of content.split("\n")) {
+  for (const line of content.split(/\r?\n/)) {
     if (!TASK_PREFIX_RE.test(line)) continue;
     const found = extractEncField(parseTaskSuffix(line).fields);
     if (found) tokens.add(found.token);
@@ -136,6 +136,7 @@ export async function unlockDocumentTokens(content: string, passphrase: string):
 const TASK_PREFIX_RE = /^(\s*(?:>\s*)*(?:[-*+]|\d+[.)])\s+\[[ x\-\/]\]\s*)([\s\S]*)$/;
 
 export async function encryptTaskLine(line: string, passphrase: string): Promise<string> {
+  if (line.endsWith("\r")) return (await encryptTaskLine(line.slice(0, -1), passphrase)) + "\r";
   const m = line.match(TASK_PREFIX_RE);
   if (!m) {
     const tok = await encryptPayload(line.trim(), passphrase);
@@ -154,6 +155,7 @@ export async function encryptTaskLine(line: string, passphrase: string): Promise
 }
 
 export async function decryptTaskLine(line: string, passphrase: string): Promise<string> {
+  if (line.endsWith("\r")) return (await decryptTaskLine(line.slice(0, -1), passphrase)) + "\r";
   const m = line.match(TASK_PREFIX_RE);
   if (!m) {
     const found = extractEncToken(line);

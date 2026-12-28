@@ -202,6 +202,14 @@ RPM_EXTRA+=(glib2-devel libcurl-devel libicu-devel gettext asciidoctor bash po4a
 mapfile -t RPM_EXTRA < <(printf "%s\n" "${RPM_EXTRA[@]}" | awk "NF && !seen[\$0]++")
 $PM -y install "${RPM_EXTRA[@]}" 2>/dev/null || true
 
+# The tmd-webview build needs Node.js 18 or later; EL9 defaults to 16.
+if command -v node >/dev/null 2>&1 && [ "$(node -p "process.versions.node.split(\".\")[0]")" -lt 18 ]; then
+  $PM -y remove nodejs npm || true
+  $PM -y module reset nodejs || true
+  $PM -y module enable nodejs:20
+  $PM -y install nodejs npm
+fi
+
 # asciidoctor: not always packaged for every EL arch (e.g. el9 aarch64).
 if ! command -v asciidoctor >/dev/null 2>&1; then
   $PM -y install ruby rubygems 2>/dev/null || true

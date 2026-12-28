@@ -59,7 +59,7 @@ function collect(input, files, explicit = true) {
 }
 
 function main(argv) {
-  const invoked = path.basename(process.argv[1] ?? "").replace(/\.(?:mjs|cmd|exe)$/, "");
+  const invoked = (process.env.TMDSPEC_COMMAND || path.basename(process.argv[1] ?? "")).replace(/\.(?:mjs|cmd|exe)$/, "");
   let args = [...argv];
   let command = "lint";
   if (args[0] === "lint" || args[0] === "complete") command = args.shift();
@@ -203,7 +203,7 @@ function main(argv) {
 
 try {
   const args = process.argv.slice(2);
-  const invoked = path.basename(process.argv[1] ?? "");
+  const invoked = process.env.TMDSPEC_COMMAND || path.basename(process.argv[1] ?? "");
   if (args[0] === "playground" && !/^tmdlint(?:\.|$)/.test(invoked)) {
     const { spawn } = await import("node:child_process");
     const { fileURLToPath } = await import("node:url");

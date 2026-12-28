@@ -543,7 +543,7 @@ export function lint(source: string, options: LintOptions = {}): LintDiagnostic[
     if (fk === "open") {
       line.kind = "open";
       openFence = li;
-      const fm = /^\s*(`{3,}|~{3,})(.*)$/.exec(current);
+      const fm = /(`{3,}|~{3,})(.*)$/.exec(current);
       const info = fm?.[2].trim() ?? "";
       const lang = info.split(/\s+/)[0] ?? "";
       if (lang) {
@@ -566,6 +566,7 @@ export function lint(source: string, options: LintOptions = {}): LintDiagnostic[
       openFence = -1;
       continue;
     }
+    openFence = -1;
 
     // Directives and comments.
     const codeMasked = maskCodeOnly(current);
@@ -800,10 +801,10 @@ export function lint(source: string, options: LintOptions = {}): LintDiagnostic[
   for (let li = 0; li < lines.length; li++) {
     const line = lines[li];
     if (line.kind === "open") {
-      diagram = line.text.trim().replace(/^(`{3,}|~{3,})/, "").trim().split(/\s+/)[0] ?? "";
+      diagram = line.text.replace(/^[\s\S]*?(`{3,}|~{3,})/, "").trim().split(/\s+/)[0] ?? "";
       continue;
     }
-    if (line.kind === "close") {
+    if (line.kind !== "code") {
       diagram = "";
       continue;
     }

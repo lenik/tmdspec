@@ -39,9 +39,7 @@ jobs:
 
       - name: Install JavaScript dependencies
         run: |
-          npm install --ignore-scripts --registry=https://registry.npmmirror.com
-          npm --prefix packages/tmd-webview install --ignore-scripts --registry=https://registry.npmmirror.com
-          npm --prefix playground install --ignore-scripts --registry=https://registry.npmmirror.com
+          node scripts/install-deps.mjs
 
       - name: Build website
         run: node website/build.mjs

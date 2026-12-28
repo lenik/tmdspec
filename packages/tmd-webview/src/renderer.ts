@@ -11,7 +11,13 @@ import {
 } from "./media";
 import { compactEndDate, normalizeLifecycleDisplay, parseScheduleFromFields, scheduleKind, type Schedule } from "tmdspec/schedule";
 import { extractEncField, getCachedDecryption } from "tmdspec/crypto-blocks";
-import { emptyTaskExtensions, parseTaskExtensionsFromSuffix, type TaskExtensions } from "tmdspec/task-ext";
+import {
+  assigneeLabel,
+  emptyTaskExtensions,
+  parseTaskExtensionsFromSuffix,
+  tagLabel,
+  type TaskExtensions,
+} from "tmdspec/task-ext";
 import { buildSafeCssStyleFromAttrs, parseCssModifierBody, parseTaskSuffix, type TaskField } from "tmdspec/task-syntax";
 import { renderExtBadges as defaultExtBadges, renderPriorityBadge as defaultPriorityBadge } from "./badges";
 import { addDocumentMetadata, extractFrontMatter } from "./metadata";
@@ -263,8 +269,9 @@ export function createRenderer(config: WebviewOptions = {}): TmdRenderer & Legac
           continue;
         }
         if (BLOCK_LINE_TYPES.has(token.type)) {
-          const start = token.map[0] + 1;
-          const end = Math.max(start, token.map[1]);
+          const offset: number = state.env?.lineOffset ?? 0;
+          const start = token.map[0] + 1 + offset;
+          const end = Math.max(start, token.map[1] + offset);
           token.attrSet("data-line", String(start));
           token.attrSet("data-line-end", String(end));
         }
@@ -318,7 +325,7 @@ export function createRenderer(config: WebviewOptions = {}): TmdRenderer & Legac
 
         inline.content = encInfo ? "" : `${people.text}${tailLines}`;
 
-        const line = (tokens[i].map?.[0] ?? 0) + 1;
+        const line = (tokens[i].map?.[0] ?? 0) + 1 + (state.env?.lineOffset ?? 0);
         const kind = mark === "open" ? scheduleKind(schedule) : "";
         const customClasses = suffix.classes.filter((c) => c !== "private");
         const cssStyle = buildSafeCssStyleFromAttrs(suffix.attrs);
@@ -430,9 +437,9 @@ export function createRenderer(config: WebviewOptions = {}): TmdRenderer & Legac
         const styleAttr = meta.cssStyle
           ? ` style="${md.utils.escapeHtml(meta.cssStyle)}" data-css-style="${md.utils.escapeHtml(meta.cssStyle)}"`
           : "";
-        html = html.replace(
+        html = html.replace(/ data-line="[^"]*"/, "").replace(
           "<li",
-          `<li${config.draggableTasks ? ' draggable="true"' : ""} data-line="${meta.line}" data-mark="${mark}"${idAttr}${styleAttr}${priv}${sched}${extsAttr}${encAttr}${modsAttr}${fieldsAttr}${blockIdAttr}`,
+          () => `<li${config.draggableTasks ? ' draggable="true"' : ""} data-line="${meta.line}" data-mark="${mark}"${idAttr}${styleAttr}${priv}${sched}${extsAttr}${encAttr}${modsAttr}${fieldsAttr}${blockIdAttr}`,
         );
         html += `<span class="task-check task-${mark}" data-line="${meta.line}" data-mark="${mark}" contenteditable="false" aria-hidden="true">${markGlyph(mark)}</span>`;
         if (meta.number) {
@@ -538,7 +545,95 @@ export function createRenderer(config: WebviewOptions = {}): TmdRenderer & Legac
     return match?.[1] ?? "";
   }
 
+  function mediaHtml(md: MarkdownIt, tagName: string, attrs: string): string {
+    const tag = tagName.toLowerCase() as "audio" | "video";
+    const src = md.utils.escapeHtml(mediaAttr(attrs, "src"));
+    const width = mediaAttr(attrs, "width");
+    const height = mediaAttr(attrs, "height");
+    const size = [
+      width ? ` width="${md.utils.escapeHtml(width)}"` : "",
+      height ? ` height="${md.utils.escapeHtml(height)}"` : "",
+    ].join("");
+    return `<${tag} controls src="${src}"${size}></${tag}>`;
+  }
+
+  /** Capture a raw inline tag before markdown-it splits it into several tokens. */
+  function rawTagRule(md: MarkdownIt, name: string, pattern: RegExp, accept: (match: RegExpExecArray) => boolean): void {
+    md.inline.ruler.before("html_inline", name, (state, silent) => {
+      if (state.src.charCodeAt(state.pos) !== 0x3c) return false;
+      pattern.lastIndex = state.pos;
+      const match = pattern.exec(state.src);
+      if (!match || state.pos + match[0].length > state.posMax || !accept(match)) return false;
+      if (!silent) {
+        const token = state.push(name, "", 0);
+        token.content = match[0];
+        token.meta = { groups: [...match] };
+      }
+      state.pos += match[0].length;
+      return true;
+    });
+  }
+
+  function restoreImageAlt(children: Token[]): void {
+    for (const child of children) {
+      if (child.type !== "image" || !child.children) continue;
+      for (const alt of child.children) {
+        if (alt.type === "tmd_raw_media" || alt.type === "tmd_raw_img" || alt.type === "tmd_raw_math") {
+          alt.type = "text";
+          alt.content = alt.markup || alt.content;
+          alt.meta = null;
+        }
+      }
+      restoreImageAlt(child.children);
+    }
+  }
+
+  const EXT_MARKER_RE = /<(?:u|span|img|audio|video|br)\b|\[\[|==|\^|~|\{/i;
+  const EXT_DELIMITER_RE = /[<>\[\]=^~{}]/;
+
+  /** Join escaped characters and entities with surrounding text so inline extensions can match across them. */
+  function joinSpecialTextPlugin(md: MarkdownIt): void {
+    md.core.ruler.after("inline", "tmd_join_special_text", (state) => {
+      for (const token of state.tokens) {
+        if (token.type !== "inline" || !token.children) continue;
+        restoreImageAlt(token.children);
+        const children = token.children;
+        if (!children.some((child) => child.type === "text_special")) continue;
+        const next: Token[] = [];
+        for (let i = 0; i < children.length; ) {
+          const isText = (t: Token) => t.type === "text" || t.type === "text_special";
+          if (!isText(children[i])) {
+            next.push(children[i]);
+            i += 1;
+            continue;
+          }
+          let end = i;
+          while (end < children.length && isText(children[end])) end += 1;
+          const run = children.slice(i, end);
+          i = end;
+          const specials = run.filter((t) => t.type === "text_special");
+          const joined = run.map((t) => t.content).join("");
+          if (
+            specials.length &&
+            run.length > 1 &&
+            EXT_MARKER_RE.test(joined) &&
+            !specials.some((t) => EXT_DELIMITER_RE.test(t.content))
+          ) {
+            const merged = new state.Token("text", "", 0);
+            merged.content = joined;
+            merged.level = run[0].level;
+            next.push(merged);
+          } else {
+            next.push(...run);
+          }
+        }
+        token.children = next;
+      }
+    });
+  }
+
   function mediaPlugin(md: MarkdownIt): void {
+    rawTagRule(md, "tmd_raw_media", /<(audio|video)\b([^<>]*)>\s*<\/\1>/iy, () => true);
     md.core.ruler.after("inline", "tmd_media_tags", (state) => {
       for (const token of state.tokens) {
         if (token.type !== "inline" || !token.children) {
@@ -546,6 +641,14 @@ export function createRenderer(config: WebviewOptions = {}): TmdRenderer & Legac
         }
         const next: Token[] = [];
         for (const child of token.children) {
+          if (child.type === "tmd_raw_media") {
+            const [, tag, attrs] = child.meta.groups as string[];
+            const html = new state.Token("html_inline", "", 0);
+            html.content = mediaHtml(md, tag, md.utils.unescapeAll(attrs || ""));
+            html.level = child.level;
+            next.push(html);
+            continue;
+          }
           if (child.type !== "text" || !/<(?:audio|video)\b/i.test(child.content)) {
             next.push(child);
             continue;
@@ -561,17 +664,8 @@ export function createRenderer(config: WebviewOptions = {}): TmdRenderer & Legac
               text.content = child.content.slice(cursor, match.index);
               next.push(text);
             }
-            const tag = match[1].toLowerCase() as "audio" | "video";
-            const attrs = match[2] || "";
-            const src = md.utils.escapeHtml(mediaAttr(attrs, "src"));
-            const width = mediaAttr(attrs, "width");
-            const height = mediaAttr(attrs, "height");
-            const size = [
-              width ? ` width="${md.utils.escapeHtml(width)}"` : "",
-              height ? ` height="${md.utils.escapeHtml(height)}"` : "",
-            ].join("");
             const html = new state.Token("html_inline", "", 0);
-            html.content = `<${tag} controls src="${src}"${size}></${tag}>`;
+            html.content = mediaHtml(md, match[1], match[2] || "");
             next.push(html);
             cursor = match.index + match[0].length;
           }
@@ -588,6 +682,87 @@ export function createRenderer(config: WebviewOptions = {}): TmdRenderer & Legac
         token.children = next;
       }
     });
+  }
+
+  /**
+   * Wrap inline content between an opening and closing delimiter that sit in
+   * different text tokens at the same nesting level.
+   */
+  function wrapAcrossTokens(
+    children: Token[],
+    openRe: RegExp,
+    closeRe: RegExp,
+    makeText: (content: string, level: number) => Token,
+    wrap: (open: RegExpExecArray) => [Token, Token] | null,
+  ): Token[] {
+    const out: Token[] = [];
+    const queue = [...children];
+    for (let i = 0; i < queue.length; i += 1) {
+      const start = queue[i];
+      if (start.type !== "text") {
+        out.push(start);
+        continue;
+      }
+      openRe.lastIndex = 0;
+      const open = openRe.exec(start.content);
+      if (!open) {
+        out.push(start);
+        continue;
+      }
+      const openEnd = open.index + open[0].length;
+      closeRe.lastIndex = openEnd;
+      const sameTokenClose = closeRe.exec(start.content);
+      const pair = sameTokenClose ? null : wrap(open);
+      let closeIdx = -1;
+      let close: RegExpExecArray | null = null;
+      if (pair) {
+        let depth = 0;
+        for (let j = i + 1; j < queue.length; j += 1) {
+          const t = queue[j];
+          let nesting = t.nesting;
+          if (t.type === "html_inline") {
+            if (/^<\/[a-z][^>]*>$/i.test(t.content)) nesting = -1;
+            else if (/^<[a-z][^>]*>$/i.test(t.content) && !/^<(?:br|img|hr)\b|\/>$/i.test(t.content)) nesting = 1;
+          }
+          if (nesting === 1) depth += 1;
+          else if (nesting === -1) {
+            depth -= 1;
+            if (depth < 0) break;
+          } else if (depth === 0 && t.type === "text") {
+            closeRe.lastIndex = 0;
+            close = closeRe.exec(t.content);
+            if (close) {
+              closeIdx = j;
+              break;
+            }
+          }
+        }
+      }
+      if (!pair || !close || closeIdx < 0) {
+        out.push(start);
+        continue;
+      }
+      const end = queue[closeIdx];
+      const before = start.content.slice(0, open.index);
+      const head = start.content.slice(openEnd);
+      const tail = end.content.slice(0, close.index);
+      const after = end.content.slice(close.index + close[0].length);
+      if (before) out.push(makeText(before, start.level));
+      pair[0].level = start.level;
+      pair[1].level = start.level;
+      out.push(pair[0]);
+      if (head) out.push(makeText(head, start.level));
+      out.push(...queue.slice(i + 1, closeIdx));
+      if (tail) out.push(makeText(tail, start.level));
+      out.push(pair[1]);
+      if (after) {
+        queue[closeIdx] = makeText(after, start.level);
+        i = closeIdx - 1;
+      } else {
+        i = closeIdx;
+      }
+    }
+    return out;
   }
 
   function underlinePlugin(md: MarkdownIt): void {
@@ -629,7 +804,18 @@ export function createRenderer(config: WebviewOptions = {}): TmdRenderer & Legac
             next.push(text);
           }
         }
-        token.children = next;
+        token.children = next.some((child) => child.type === "text" && child.content.includes("<u>"))
+          ? wrapAcrossTokens(
+              next,
+              /<u>/g,
+              /<\/u>/gi,
+              (content, level) => Object.assign(new state.Token("text", "", 0), { content, level }),
+              () => [
+                Object.assign(new state.Token("html_inline", "", 0), { content: "<u>" }),
+                Object.assign(new state.Token("html_inline", "", 0), { content: "</u>" }),
+              ],
+            )
+          : next;
       }
     });
   }
@@ -866,7 +1052,22 @@ export function createRenderer(config: WebviewOptions = {}): TmdRenderer & Legac
             next.push(tail);
           }
         }
-        token.children = next;
+        token.children = next.some((child) => child.type === "text" && child.content.includes("<span"))
+          ? wrapAcrossTokens(
+              next,
+              /<span\s+style=["'“”]([^"'“”]+)["'“”]\s*>/gi,
+              /<\/span>/gi,
+              (content, level) => Object.assign(new state.Token("text", "", 0), { content, level }),
+              (match) => {
+                const safeStyle = sanitizeColorStyle(match[1]);
+                if (!safeStyle) return null;
+                const open = new state.Token("color_span_open", "span", 1);
+                open.attrSet("class", "tmd-color");
+                open.attrSet("style", safeStyle);
+                return [open, new state.Token("color_span_close", "span", -1)];
+              },
+            )
+          : next;
       }
     });
   }
@@ -913,12 +1114,25 @@ export function createRenderer(config: WebviewOptions = {}): TmdRenderer & Legac
   }
 
   function htmlImgPlugin(md: MarkdownIt): void {
+    const rawImgAttrs = (attrStr: string): Record<string, string> => {
+      const attrs = parseHtmlImgAttrs(attrStr);
+      for (const key of Object.keys(attrs)) attrs[key] = md.utils.unescapeAll(attrs[key]);
+      return attrs;
+    };
+    rawTagRule(md, "tmd_raw_img", /<img\s+([^<>]*?)\s*\/?>/iy, (match) => {
+      const src = (rawImgAttrs(match[1]).src || "").trim();
+      return Boolean(src) && !/^(?:javascript|vbscript):/i.test(src);
+    });
     md.core.ruler.after("color_span", "html_img", (state) => {
       for (let ti = 0; ti < state.tokens.length; ti += 1) {
         const token = state.tokens[ti];
         if (token.type !== "inline" || !token.children) continue;
         const next: typeof token.children = [];
-        for (const child of token.children) {
+        for (const original of token.children) {
+          const raw = original.type === "tmd_raw_img";
+          const child = raw
+            ? Object.assign(new state.Token("text", "", 0), { content: original.content })
+            : original;
           if (child.type !== "text" || !/<img\b/i.test(child.content)) {
             next.push(child);
             continue;
@@ -927,7 +1141,7 @@ export function createRenderer(config: WebviewOptions = {}): TmdRenderer & Legac
           let cursor = 0;
           let match: RegExpExecArray | null;
           while ((match = pattern.exec(child.content))) {
-            const attrs = parseHtmlImgAttrs(match[1]);
+            const attrs = raw ? rawImgAttrs(match[1]) : parseHtmlImgAttrs(match[1]);
             const src = (attrs.src || "").trim();
             if (!src || /^(?:javascript|vbscript):/i.test(src)) continue;
             if (match.index > cursor) {
@@ -1090,43 +1304,49 @@ export function createRenderer(config: WebviewOptions = {}): TmdRenderer & Legac
       });
     };
 
-    // Inline math $...$
+    // Inline math $...$ is read from the raw source so TeX escapes and
+    // underscores are not consumed by other Markdown rules.
+    md.inline.ruler.after("escape", "tmd_math_inline", (state, silent) => {
+      const start = state.pos;
+      const src = state.src;
+      if (src.charCodeAt(start) !== 0x24) return false;
+      const prefs: PreviewRenderPrefs = state.env?.prefs ?? {};
+      if (prefs.inlineMath === false) return false;
+      const max = state.posMax;
+      if (start + 2 >= max || /\s/.test(src[start + 1])) return false;
+      let end = start + 1;
+      while (end < max) {
+        const ch = src.charCodeAt(end);
+        if (ch === 0x24 || ch === 0x0a) break;
+        end += 1;
+      }
+      if (end >= max || src.charCodeAt(end) !== 0x24 || end === start + 1 || /\s/.test(src[end - 1])) {
+        return false;
+      }
+      if (!silent) {
+        const token = state.push("tmd_raw_math", "", 0);
+        token.content = src.slice(start + 1, end);
+        token.markup = src.slice(start, end + 1);
+      }
+      state.pos = end + 1;
+      return true;
+    });
+
     md.core.ruler.after("tmd_wiki_links", "tmd_math_inline", (state) => {
       const prefs: PreviewRenderPrefs = state.env?.prefs ?? {};
       if (prefs.inlineMath === false) return;
       for (const token of state.tokens) {
         if (token.type !== "inline" || !token.children) continue;
-        const next: Token[] = [];
         for (const child of token.children) {
-          if (child.type !== "text" || !child.content.includes("$")) {
-            next.push(child);
-            continue;
-          }
-          const re = /(?<!\\)\$(?!\s)([^$\n]+?)(?<!\s)\$/g;
-          let cursor = 0;
-          let m: RegExpExecArray | null;
-          while ((m = re.exec(child.content))) {
-            if (m.index > cursor) {
-              const t = new state.Token("text", "", 0);
-              t.content = child.content.slice(cursor, m.index);
-              next.push(t);
-            }
-            const html = new state.Token("html_inline", "", 0);
-            html.content = renderMathHtml(m[1], false, {
-              lineBreak: prefs.mathLineBreak !== false,
-              physics: Boolean(prefs.mathPhysics),
-              autoNumber: false,
-            });
-            next.push(html);
-            cursor = m.index + m[0].length;
-          }
-          if (cursor < child.content.length) {
-            const tail = new state.Token("text", "", 0);
-            tail.content = child.content.slice(cursor);
-            next.push(tail);
-          }
+          if (child.type !== "tmd_raw_math") continue;
+          child.content = renderMathHtml(child.content, false, {
+            lineBreak: prefs.mathLineBreak !== false,
+            physics: Boolean(prefs.mathPhysics),
+            autoNumber: false,
+          });
+          child.type = "html_inline";
+          child.markup = "";
         }
-        token.children = next;
       }
     });
   }
@@ -1378,7 +1598,8 @@ export function createRenderer(config: WebviewOptions = {}): TmdRenderer & Legac
     .use(fencePlugin)
     .use(imagePlugin)
     .use(blockClassPlugin)
-    .use(blockPriorityPlugin);
+    .use(blockPriorityPlugin)
+    .use(joinSpecialTextPlugin);
 
   md.core.ruler.push("tmd_webview_numbering", (state) => {
     if (state.env?.taskNumbering) numberTasks(state.tokens);
@@ -1470,10 +1691,11 @@ export function createRenderer(config: WebviewOptions = {}): TmdRenderer & Legac
     const ext = resolved.tmd !== false;
     md.set({ breaks: Boolean(prefs.preserveWhitespace) });
 
+    const lineOffset = (resolved.startLine ?? 1) - 1;
     let metadataHtml = "";
     let input = source;
     if (resolved.metadata && ext) {
-      const front = extractFrontMatter(source);
+      const front = extractFrontMatter(source, lineOffset);
       if (front) {
         input = front.remaining;
         metadataHtml = front.html;
@@ -1486,15 +1708,10 @@ export function createRenderer(config: WebviewOptions = {}): TmdRenderer & Legac
       taskNumbering: Boolean(resolved.taskNumbering),
       metadata: Boolean(resolved.metadata && ext),
       display: resolved.display,
+      lineOffset,
       context,
     };
     let html = metadataHtml + md.render(stripHtmlComments(normalizeOrderedSublists(input)), env);
-    const delta = (resolved.startLine ?? 1) - 1;
-    if (delta !== 0) {
-      html = html.replace(/\bdata-line(-end)?="(\d+)"/g, (_m, end, num) => {
-        return `data-line${end || ""}="${Number(num) + delta}"`;
-      });
-    }
     for (const extension of extensions) {
       if (extension.transformHtml) html = extension.transformHtml(html, context);
     }
@@ -1547,9 +1764,19 @@ export function createRenderer(config: WebviewOptions = {}): TmdRenderer & Legac
     return el.getAttribute("data-src") || el.getAttribute("src") || "";
   }
 
+  /**
+   * Set only while a mounted view serializes itself with toMarkdown().
+   * previewToMarkdown and serializeDesignNode keep their established output.
+   */
+  let faithful: { sourceLines: string[]; lineOffset: number; badgesHidden: boolean } | null = null;
+
   function inlineMarkdown(node: Node): string {
     if (node.nodeType === Node.TEXT_NODE) {
-      return node.textContent ?? "";
+      const text = node.textContent ?? "";
+      if (faithful && node.previousSibling instanceof HTMLElement && node.previousSibling.tagName === "BR") {
+        return text.replace(/^\r?\n/, "");
+      }
+      return text;
     }
     if (!(node instanceof HTMLElement)) {
       return "";
@@ -1566,6 +1793,9 @@ export function createRenderer(config: WebviewOptions = {}): TmdRenderer & Legac
       node.classList.contains("media-resize") ||
       node.classList.contains("br-vis")
     ) {
+      return "";
+    }
+    if (faithful && node.classList.contains("task-ext-prio")) {
       return "";
     }
     if (node.tagName === "BR") {
@@ -1648,6 +1878,127 @@ export function createRenderer(config: WebviewOptions = {}): TmdRenderer & Legac
     return `${indent}${hashes} ${text}\n\n`;
   }
 
+  function withBlockModifier(node: HTMLElement, text: string): string {
+    if (!faithful || !text) return text;
+    const parts: string[] = [];
+    for (const cls of node.classList) {
+      if (parseCssModifierBody(`.${cls}`)) parts.push(`.${cls}`);
+    }
+    if (node.id && parseCssModifierBody(`#${node.id}`)) parts.push(`#${node.id}`);
+    const priority = node.getAttribute("data-priority") || "";
+    if (/^[1-5]$/.test(priority)) parts.push(`priority=${priority}`);
+    return parts.length ? `${text} {${parts.join(" ")}}` : text;
+  }
+
+  function inlineTaskPeople(item: HTMLElement, fields: string): string[] {
+    if (!faithful) return [];
+    const parsedFields = fields ? parseTaskSuffix(`x ${fields}`).fields : [];
+    const fromFields = parseTaskExtensionsFromSuffix("", parsedFields).ext;
+    const known = new Set([...fromFields.assignees.map(assigneeLabel), ...fromFields.tags.map(tagLabel)]);
+    const people: string[] = [];
+    const add = (label: string) => {
+      if (/^[@#]\S+$/.test(label) && !known.has(label) && !people.includes(label)) people.push(label);
+    };
+    const containers = [...item.children].filter(
+      (el) => el.classList.contains("task-exts") && !el.classList.contains("tmd-task-fields"),
+    );
+    for (const container of containers) {
+      for (const badge of container.querySelectorAll(".task-ext-at, .task-ext-tag")) {
+        add((badge.getAttribute("data-ext-filter") || badge.textContent || "").trim());
+      }
+    }
+    if (!containers.length && faithful.badgesHidden) {
+      const line = faithful.sourceLines[Number(item.dataset.line || 0) - 1 - faithful.lineOffset] ?? "";
+      const match = /^\s*(?:>\s*)*(?:[-+*]|\d+[.)])\s+\[[ x\-\/]\]\s+(.*)$/.exec(line.replace(/\r$/, ""));
+      if (match) {
+        const suffix = parseTaskSuffix(match[1]);
+        const ext = parseTaskExtensionsFromSuffix(suffix.text, suffix.fields).ext;
+        for (const name of ext.assignees) add(assigneeLabel(name));
+        for (const tag of ext.tags) add(tagLabel(tag));
+      }
+    }
+    return people;
+  }
+
+  function isListItemBlock(part: Node): part is HTMLElement {
+    if (!(part instanceof HTMLElement)) return false;
+    return (
+      /^(?:UL|OL|PRE|BLOCKQUOTE|TABLE|HR|H[1-6])$/.test(part.tagName) ||
+      part.classList.contains("tmd-math-block") ||
+      part.classList.contains("tmd-diagram")
+    );
+  }
+
+  function indentLines(text: string, indent: string): string {
+    return text
+      .split("\n")
+      .map((line) => (line ? `${indent}${line}` : line))
+      .join("\n");
+  }
+
+  function faithfulListItem(child: HTMLElement, marker: string, indent: string, prefs: PreviewRenderPrefs): string {
+    const contentIndent = `${indent}${" ".repeat(marker.length)}`;
+    const isTask = child.classList.contains("task-item");
+    const textParts: string[] = [];
+    const blocks: (HTMLElement | string)[] = [];
+    let sawParagraph = false;
+    for (const part of child.childNodes) {
+      if (isListItemBlock(part)) {
+        blocks.push(part);
+      } else if (part instanceof HTMLElement && part.tagName === "P") {
+        if (sawParagraph || blocks.length) {
+          blocks.push(part);
+        } else {
+          textParts.push(inlineMarkdown(part).trim());
+        }
+        sawParagraph = true;
+      } else if (!blocks.length) {
+        textParts.push(inlineMarkdown(part));
+      } else {
+        const text = inlineMarkdown(part);
+        const last = blocks[blocks.length - 1];
+        if (typeof last === "string") blocks[blocks.length - 1] = last + text;
+        else if (text.trim()) blocks.push(text);
+      }
+    }
+    const lines = textParts
+      .join("")
+      .split(/ {2}\n/)
+      .map((line) => line.replace(/\s+/g, " ").trim())
+      .filter((line, idx) => line || idx === 0);
+
+    let first = lines[0];
+    let rest = lines.slice(1);
+    if (isTask) {
+      const enc = child.dataset.enc;
+      const mods = child.dataset.mods || (child.dataset.private === "1" ? "{.private}" : "");
+      const fields = child.dataset.fields || [child.dataset.exts, child.dataset.sched].filter(Boolean).join(" ");
+      const blockId = child.dataset.blockId ? `^${child.dataset.blockId}` : "";
+      if (enc) {
+        first = "";
+        rest = [];
+      }
+      const people = enc ? [] : inlineTaskPeople(child, fields);
+      first = `[${markChar(child.dataset.mark)}] ${[first, ...people, mods, fields, blockId].filter(Boolean).join(" ")}`;
+    }
+    let out = `${indent}${marker}${[first, ...rest].join(`  \n${contentIndent}`)}\n`;
+
+    for (const block of blocks) {
+      if (typeof block === "string") {
+        out += `\n${indentLines(block.trim(), contentIndent)}\n`;
+        continue;
+      }
+      if (block.tagName === "UL" || block.tagName === "OL") {
+        out += blockMarkdown(block, contentIndent, prefs).replace(/\n+$/, "\n");
+        continue;
+      }
+      const body = blockMarkdown(block, "", prefs).replace(/\n+$/, "");
+      if (!body) continue;
+      out += `\n${indentLines(body, contentIndent)}\n`;
+    }
+    return out;
+  }
+
   function blockMarkdown(node: Node, indent = "", prefs: PreviewRenderPrefs = {}): string {
     if (node.nodeType === Node.TEXT_NODE) {
       const text = (node.textContent ?? "").trim();
@@ -1677,13 +2028,14 @@ export function createRenderer(config: WebviewOptions = {}): TmdRenderer & Legac
     }
     const tag = node.tagName;
     if (/^H[1-6]$/.test(tag)) {
-      return formatHeadingMd(Number(tag[1]), inlineMarkdown(node).trim(), prefs.headingStyle || "atx", indent);
+      return formatHeadingMd(Number(tag[1]), withBlockModifier(node, inlineMarkdown(node).trim()), prefs.headingStyle || "atx", indent);
     }
     if (
       tag === "P" ||
       (tag === "DIV" && !node.querySelector("p,h1,h2,h3,h4,h5,h6,ul,ol,table,blockquote,pre,hr,div"))
     ) {
-      const text = inlineMarkdown(node).trim();
+      const raw = inlineMarkdown(node).trim();
+      const text = tag === "P" ? withBlockModifier(node, raw) : raw;
       return text ? `${indent}${text}\n\n` : "";
     }
     if (tag === "HR") {
@@ -1731,6 +2083,10 @@ export function createRenderer(config: WebviewOptions = {}): TmdRenderer & Legac
         const keepStart = ci === 0 && startNum !== 1;
         const marker = ordered ? `${olOnes && !keepStart ? 1 : index}. ` : `${ulMarker} `;
         index += 1;
+        if (faithful) {
+          out += faithfulListItem(child, marker, indent, prefs);
+          continue;
+        }
         const nested: HTMLElement[] = [];
         const textParts: string[] = [];
         for (const part of child.childNodes) {
@@ -1869,6 +2225,46 @@ export function createRenderer(config: WebviewOptions = {}): TmdRenderer & Legac
       .replace(/\n*$/, "\n");
   }
 
+  function collapseBlankLines(text: string): string {
+    const track = createFenceTracker();
+    const out: string[] = [];
+    let blank = false;
+    for (const line of text.split("\n")) {
+      const kind = track(line);
+      if (kind === "inside" || kind === "close") {
+        out.push(line);
+        blank = false;
+        continue;
+      }
+      if (line === "") {
+        if (blank) continue;
+        blank = true;
+      } else {
+        blank = false;
+      }
+      out.push(line);
+    }
+    return out.join("\n");
+  }
+
+  function faithfulToMarkdown(
+    root: HTMLElement,
+    prefs: PreviewRenderPrefs,
+    context: NonNullable<typeof faithful>,
+  ): string {
+    if (root.querySelector(".empty") && root.children.length === 1) {
+      return "";
+    }
+    const previous = faithful;
+    faithful = context;
+    try {
+      const text = [...root.childNodes].map((child) => blockMarkdown(child, "", prefs)).join("");
+      return collapseBlankLines(text).replace(/^\n+/, "").replace(/\n*$/, "\n");
+    } finally {
+      faithful = previous;
+    }
+  }
+
   function countTasks(root: ParentNode): { done: number; total: number } {
     const boxes = root.querySelectorAll<HTMLElement>(".task-check");
     let done = 0;
@@ -1938,7 +2334,14 @@ export function createRenderer(config: WebviewOptions = {}): TmdRenderer & Legac
       element,
       update,
       getSource: () => currentSource,
-      toMarkdown: () => previewToMarkdown(element, { ...defaults.prefs, ...currentOptions.prefs }),
+      toMarkdown: () => {
+        const resolved = resolveOptions(currentOptions);
+        return faithfulToMarkdown(element, { ...defaults.prefs, ...currentOptions.prefs }, {
+          sourceLines: currentSource.split("\n"),
+          lineOffset: (resolved.startLine ?? 1) - 1,
+          badgesHidden: !resolved.metadata && resolved.tmd !== false,
+        });
+      },
       destroy() {
         if (destroyed) return;
         destroyed = true;

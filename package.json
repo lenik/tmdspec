@@ -1,6 +1,6 @@
 {
   "name": "tmdspec",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "TypeScript parser, AST, editor, and renderer for TMD (Todo Markdown) documents",
   "license": "AGPL-3.0-or-later",
   "type": "module",
@@ -130,7 +130,8 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "build:webview": "node packages/tmd-webview/build.mjs",
-    "package": "node scripts/build.mjs && node playground/build.mjs && npm pack --ignore-scripts",
+    "package": "node scripts/package-npm.mjs",
+    "setup": "node scripts/install-deps.mjs",
     "check": "node scripts/build.mjs --check",
     "playground": "node playground/server.mjs",
     "test": "node scripts/build.mjs && node --test tests/*.test.mjs",

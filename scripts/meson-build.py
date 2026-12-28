@@ -5,6 +5,10 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from meson_tools import REGISTRY, node, npm  # noqa: E402
+
 src, build, stamp = map(Path, sys.argv[1:4])
 stage = build / "stage"
 if stage.exists():
@@ -14,14 +18,16 @@ stage.mkdir(parents=True)
 env = dict(os.environ)
 # Ensure a compiler is available in clean distribution build environments.
 check = subprocess.run(
-    ["node", str(src / "scripts" / "build.mjs"), "--check"],
-    env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+    [node(), str(src / "scripts" / "build.mjs"), "--check"],
+    env=env, text=True, encoding="utf-8", errors="replace",
+    stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
 )
 if check.returncode != 0 and "Cannot find module 'typescript'" in check.stdout:
     deps = build / "compiler"
     subprocess.run(
-        ["npm", "install", "--prefix", str(deps), "--no-save", "--ignore-scripts",
-         "--registry=https://registry.npmmirror.com", "typescript@~5.8.3"],
+        npm() + ["install", "--prefix", str(deps), "--no-save", "--ignore-scripts",
+                 "--no-audit", "--no-fund",
+                 "--registry=" + REGISTRY, "typescript@~5.8.3"],
         check=True,
     )
     env["TMDSPEC_TYPESCRIPT"] = str(deps / "node_modules" / "typescript")
@@ -30,7 +36,7 @@ elif check.returncode != 0:
     sys.exit(check.returncode)
 
 subprocess.run(
-    ["node", str(src / "scripts" / "build.mjs"), "--out-dir", str(stage / "dist")],
+    [node(), str(src / "scripts" / "build.mjs"), "--out-dir", str(stage / "dist")],
     env=env, check=True,
 )
 for name in ["bin", "src", "tests", "po", "playground"]:

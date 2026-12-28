@@ -44,7 +44,7 @@ export type ParsedTaskSuffix = {
   blockId: string;
 };
 
-const MOD_TOKEN_RE = /(?:"[^"]*"|'[^']*'|[^\s"']+)/g;
+const MOD_TOKEN_RE = /(?:"[^"]*"|'[^']*'|[^\s"'])+/g;
 const CLASS_RE = /^\.([A-Za-z_][A-Za-z0-9_-]*)$/;
 const ID_RE = /^#([A-Za-z_][A-Za-z0-9_-]*)$/;
 const KV_RE = /^([A-Za-z_][A-Za-z0-9_-]*)=(?:"([^"]*)"|'([^']*)'|([^\s"'{}]+))$/;
@@ -54,8 +54,15 @@ export function parseCssModifierBody(
 ): Omit<CssModBlock, "raw"> | null {
   const trimmed = body.trim();
   if (!trimmed) return null;
-  const tokens = trimmed.match(MOD_TOKEN_RE);
-  if (!tokens || !tokens.length) return null;
+  const tokens: string[] = [];
+  let cursor = 0;
+  for (const m of trimmed.matchAll(MOD_TOKEN_RE)) {
+    const start = m.index ?? 0;
+    if (trimmed.slice(cursor, start).trim()) return null;
+    tokens.push(m[0]);
+    cursor = start + m[0].length;
+  }
+  if (!tokens.length || trimmed.slice(cursor).trim()) return null;
 
   const classes: string[] = [];
   let id = "";
@@ -90,51 +97,101 @@ export function parseCssModifierBody(
   return { classes, id, attrs };
 }
 
-const TRAILING_BLOCK_ID_RE = /(?:^|([ \t]+))\^([A-Za-z0-9_-]+)[ \t]*$/;
-const TRAILING_FIELD_RE = /(?:^|[ \t]+|(?<=[}\]]))\[[ \t]*([A-Za-z_][A-Za-z0-9_-]*)[ \t]*::[ \t]*([^\[\]]*?)[ \t]*\][ \t]*$/;
-const TRAILING_CSS_MOD_RE = /(?:^|[ \t]+|(?<=\}))\{\s*([^{}]+?)\s*\}[ \t]*$/;
+const FIELD_BODY_RE = /^[ \t]*([A-Za-z_][A-Za-z0-9_-]*)[ \t]*::([^[\]]*)$/;
+
+function isBlank(ch: string | undefined): boolean {
+  return ch === " " || ch === "\t";
+}
+
+function trimEndIndex(s: string, end = s.length): number {
+  while (end > 0 && isBlank(s[end - 1])) end -= 1;
+  return end;
+}
+
+function trimEndBlanks(s: string): string {
+  return s.slice(0, trimEndIndex(s));
+}
+
+function isIdChar(ch: string): boolean {
+  const c = ch.charCodeAt(0);
+  return (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95 || c === 45;
+}
+
+/** Start of a suffix component including its separating blanks, or -1. */
+function componentStart(s: string, open: number, adjacent: string): number {
+  if (open === 0) return 0;
+  const prev = s[open - 1];
+  if (isBlank(prev)) return trimEndIndex(s, open);
+  return adjacent.includes(prev) ? open : -1;
+}
+
+/** Split off a trailing carriage return left by splitting CRLF text on "\n". */
+function splitLineCr(line: string): [string, string] {
+  return line.endsWith("\r") ? [line.slice(0, -1), "\r"] : [line, ""];
+}
 
 export function parseTaskSuffix(raw: string): ParsedTaskSuffix {
-  let rest = raw;
+  let rest = splitLineCr(raw)[0];
 
   // 1. Trailing `^id` (must be at the very end)
   let blockId = "";
-  const idMatch = rest.match(TRAILING_BLOCK_ID_RE);
-  if (idMatch && idMatch.index !== undefined) {
-    blockId = idMatch[2];
-    rest = rest.slice(0, idMatch.index);
+  {
+    const end = trimEndIndex(rest);
+    let start = end;
+    while (start > 0 && isIdChar(rest[start - 1])) start -= 1;
+    const caret = start - 1;
+    if (start < end && caret >= 0 && rest[caret] === "^") {
+      const from = componentStart(rest, caret, "");
+      if (from >= 0) {
+        blockId = rest.slice(start, end);
+        rest = rest.slice(0, from);
+      }
+    }
   }
 
   // 2. Trailing `[ key:: value ]` inline fields (must follow `{...}` and precede `^id`)
   const fields: TaskField[] = [];
   while (true) {
-    const fm = rest.match(TRAILING_FIELD_RE);
-    if (!fm || fm.index === undefined) break;
-    const rawTok = fm[0].trim();
-    fields.unshift({
+    const end = trimEndIndex(rest);
+    if (rest[end - 1] !== "]") break;
+    const open = rest.lastIndexOf("[", end - 2);
+    if (open < 0) break;
+    const from = componentStart(rest, open, "}]");
+    if (from < 0) break;
+    const fm = FIELD_BODY_RE.exec(rest.slice(open + 1, end - 1));
+    if (!fm) break;
+    fields.push({
       key: fm[1],
       rawKey: fm[1],
       value: fm[2].trim(),
-      raw: rawTok,
+      raw: rest.slice(open, end),
     });
-    rest = rest.slice(0, fm.index);
+    rest = rest.slice(0, from);
   }
+  fields.reverse();
 
   // 3. Trailing `{.class}` / `{key=val}` CSS modifier blocks (immediately before `[ key:: ]` / `^id`)
   const mods: CssModBlock[] = [];
   while (true) {
-    const mm = rest.match(TRAILING_CSS_MOD_RE);
-    if (!mm || mm.index === undefined) break;
-    const parsed = parseCssModifierBody(mm[1]);
+    const end = trimEndIndex(rest);
+    if (rest[end - 1] !== "}") break;
+    const open = rest.lastIndexOf("{", end - 2);
+    if (open < 0) break;
+    const from = componentStart(rest, open, "}");
+    if (from < 0) break;
+    const body = rest.slice(open + 1, end - 1);
+    if (!body || body.includes("}")) break;
+    const parsed = parseCssModifierBody(body);
     if (!parsed) break;
-    mods.unshift({
-      raw: mm[0].trim(),
+    mods.push({
+      raw: rest.slice(open, end),
       classes: parsed.classes,
       id: parsed.id,
       attrs: parsed.attrs,
     });
-    rest = rest.slice(0, mm.index);
+    rest = rest.slice(0, from);
   }
+  mods.reverse();
 
   const classes: string[] = [];
   let cssId = "";
@@ -152,7 +209,7 @@ export function parseTaskSuffix(raw: string): ParsedTaskSuffix {
   const fieldsRaw = fields.map((f) => f.raw).join(" ");
 
   return {
-    text: rest.replace(/[ \t]+$/, ""),
+    text: trimEndBlanks(rest),
     mods,
     classes,
     cssId,
@@ -171,7 +228,7 @@ export function serializeTaskSuffix(
   fieldsRaw: string,
   blockId: string,
 ): string {
-  const base = text.replace(/[ \t]+$/, "");
+  const base = trimEndBlanks(text);
   const parts: string[] = [];
   if (base) parts.push(base);
   if (modsRaw.trim()) parts.push(modsRaw.trim());
@@ -206,7 +263,7 @@ export function setPrivateOnTaskLine(line: string, wantPrivate: boolean): string
       if (pieces.length) nextMods.push(`{${pieces.join(" ")}}`);
     }
   }
-  return serializeTaskSuffix(parsed.text, nextMods.join(" "), parsed.fieldsRaw, parsed.blockId);
+  return serializeTaskSuffix(parsed.text, nextMods.join(" "), parsed.fieldsRaw, parsed.blockId) + splitLineCr(line)[1];
 }
 
 export function updateTaskFieldsOnLine(
@@ -216,7 +273,7 @@ export function updateTaskFieldsOnLine(
   const parsed = parseTaskSuffix(line);
   const nextFields = updater([...parsed.fields]);
   const fieldsRaw = nextFields.map((f) => f.raw).join(" ");
-  return serializeTaskSuffix(parsed.text, parsed.modsRaw, fieldsRaw, parsed.blockId);
+  return serializeTaskSuffix(parsed.text, parsed.modsRaw, fieldsRaw, parsed.blockId) + splitLineCr(line)[1];
 }
 
 function serializeMergedMods(classes: string[], id: string, attrs: Record<string, string>): string {
@@ -238,7 +295,7 @@ export function toggleTaskClassOnLine(line: string, cls: string): string {
     ? parsed.classes.filter((c) => c.toLowerCase() !== lower)
     : [...parsed.classes, cls];
   const modsRaw = serializeMergedMods(nextClasses, parsed.cssId, parsed.attrs);
-  return serializeTaskSuffix(parsed.text, modsRaw, parsed.fieldsRaw, parsed.blockId);
+  return serializeTaskSuffix(parsed.text, modsRaw, parsed.fieldsRaw, parsed.blockId) + splitLineCr(line)[1];
 }
 
 export function setTaskAttrOnLine(
@@ -255,7 +312,7 @@ export function setTaskAttrOnLine(
     delete nextAttrs[key];
   }
   const modsRaw = serializeMergedMods(parsed.classes, parsed.cssId, nextAttrs);
-  return serializeTaskSuffix(parsed.text, modsRaw, parsed.fieldsRaw, parsed.blockId);
+  return serializeTaskSuffix(parsed.text, modsRaw, parsed.fieldsRaw, parsed.blockId) + splitLineCr(line)[1];
 }
 
 const SAFE_CSS_STYLE_PROPS = new Set([

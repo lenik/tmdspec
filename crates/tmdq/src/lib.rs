@@ -21,6 +21,8 @@ pub struct ExtensionCommand {
     pub option: fn(&str, &str) -> Option<(&'static str, bool)>,
     pub handler: fn(&select::Context, &[select::Selection]) -> util::Result<i32>,
     pub state_filters: bool,
+    /// Select whole documents when the query has no condition, order, or limit.
+    pub whole_documents: bool,
 }
 
 pub struct Extension {

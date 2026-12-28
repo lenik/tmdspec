@@ -75,6 +75,10 @@ export function renderHtml(doc: Document | string, title = "TMD"): string {
     const raw = lines[i++];
     const trimmed = raw.trimStart();
     const f = fence(raw);
+    if (inFence && (f === "outside" || f === "open")) {
+      body += "</code></pre>\n";
+      inFence = false;
+    }
     if (f === "open") {
       closeList();
       body += "<pre><code>";

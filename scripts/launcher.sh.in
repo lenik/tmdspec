@@ -1,2 +1,4 @@
 #!/usr/bin/env sh
+TMDSPEC_COMMAND=@NAME@
+export TMDSPEC_COMMAND
 exec /usr/bin/env node "@ENTRYPOINT@" "$@"

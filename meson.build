@@ -26,6 +26,7 @@ project_email = 'tmdspec@bodz.net'
 project_year = 2026
 
 node = find_program('node', 'nodejs', required: true)
+bash = find_program('bash', required: true)
 asciidoctor = find_program('asciidoctor', required: true)
 pandoc = find_program('pandoc', required: true)
 makeinfo = find_program('makeinfo', required: true)
@@ -71,7 +72,7 @@ endforeach
 
 js_built = custom_target(
     'tmdspec-js',
-    input: ts_sources + ['scripts/build.mjs', 'scripts/meson-build.py', 'bin/tmdspec.mjs', 'bin/i18n.mjs', 'package.json'],
+    input: ts_sources + ['scripts/build.mjs', 'scripts/meson-build.py', 'scripts/meson_tools.py', 'bin/tmdspec.mjs', 'bin/i18n.mjs', 'package.json'],
     output: js_outputs,
     command: [
         python,
@@ -91,14 +92,30 @@ install_data('package.json', install_dir: pkgdatadir)
 
 foreach name : ['tmdspec', 'tmdlint']
     conf = configuration_data()
-    conf.set('ENTRYPOINT', pkgdatadir / 'bin' / 'tmdspec.mjs')
-    conf.set('NODE_PATH', '')
-    launcher = configure_file(
-        input: 'scripts' / 'launcher.sh.in',
-        output: name + '.install.sh',
-        configuration: conf,
-    )
-    install_data(launcher, install_dir: bindir, rename: name, install_mode: 'rwxr-xr-x')
+    conf.set('NAME', name)
+    if host_machine.system() == 'windows'
+        relative = run_command(
+            python, '-c',
+            'import os, sys; print(os.path.relpath(sys.argv[1], sys.argv[2]).replace("/", "\\\\"))',
+            pkgdatadir / 'bin' / 'tmdspec.mjs', bindir,
+            check: true,
+        ).stdout().strip()
+        conf.set('ENTRYPOINT', relative)
+        launcher = configure_file(
+            input: 'scripts' / 'launcher.cmd.in',
+            output: name + '.install.cmd',
+            configuration: conf,
+        )
+        install_data(launcher, install_dir: bindir, rename: name + '.cmd')
+    else
+        conf.set('ENTRYPOINT', pkgdatadir / 'bin' / 'tmdspec.mjs')
+        launcher = configure_file(
+            input: 'scripts' / 'launcher.sh.in',
+            output: name + '.install.sh',
+            configuration: conf,
+        )
+        install_data(launcher, install_dir: bindir, rename: name, install_mode: 'rwxr-xr-x')
+    endif
 endforeach
 
 test(
@@ -184,7 +201,7 @@ install_data(
 )
 install_data(['LICENSE', 'README.md', 'README-zh_CN.md'], install_dir: pkgdocdir)
 install_subdir('doc', install_dir: pkgdocdir)
-install_subdir('playground', install_dir: pkgdatadir, exclude_directories: ['node_modules', 'dist'])
+install_subdir('playground', install_dir: pkgdatadir, exclude_directories: ['node_modules', 'dist'], exclude_files: ['.gitignore', '.npmignore'])
 
 playground_probe = run_command(
     node,
@@ -321,32 +338,7 @@ install_data(
 )
 install_subdir(webview_dir / 'src', install_dir: pkgdatadir / webview_dir)
 
-webview_available = false
 if not get_option('tmd-webview').disabled()
-    webview_probe = run_command(
-        node,
-        '-e',
-        '''const { createRequire } = require('module');
-const path = require('path');
-const root = process.argv[1];
-const bases = [path.join(root, 'packages/tmd-webview/package.json'), path.join(root, 'package.json'), path.resolve(root, '../tmdcheck/web/package.json')];
-for (const name of ['typescript', 'esbuild', 'markdown-it', '@types/markdown-it/package.json']) {
-  if (!bases.some(base => { try { createRequire(base).resolve(name); return true; } catch { return false; } })) process.exit(1);
-}''',
-        meson.project_source_root(),
-        check: false,
-    )
-    webview_available = webview_probe.returncode() == 0
-    if not webview_available
-        if get_option('tmd-webview').enabled()
-            error('tmd-webview build dependencies are missing')
-        else
-            warning('tmd-webview build dependencies are missing; installing its sources without building it')
-        endif
-    endif
-endif
-
-if webview_available
     webview_sources = [
         webview_dir / 'src' / 'badges.ts',
         webview_dir / 'src' / 'index.ts',
@@ -364,41 +356,27 @@ if webview_available
             webview_dir / 'src' / 'styles' / 'document.css',
             webview_dir / 'src' / 'styles' / 'tasks.css',
             webview_dir / 'src' / 'styles' / 'features.css',
+            'scripts/meson-webview.py',
+            'scripts/meson_tools.py',
         ],
         output: 'tmd-webview-dist.tar',
         command: [
             python,
-            '-c',
-            '''import subprocess, sys, tarfile, tempfile
-from pathlib import Path
-with tempfile.TemporaryDirectory() as tmp:
-    out = Path(tmp) / "dist"
-    subprocess.run([sys.argv[1], sys.argv[2], "--out-dir", str(out)], check=True)
-    with tarfile.open(sys.argv[3], "w") as archive:
-        for file in sorted(out.iterdir()):
-            archive.add(file, arcname=file.name)
-''',
-            node.full_path(),
-            meson.project_source_root() / webview_dir / 'build.mjs',
+            meson.project_source_root() / 'scripts' / 'meson-webview.py',
+            'build',
+            meson.project_source_root(),
+            meson.current_build_dir(),
             '@OUTPUT@',
         ],
         build_by_default: true,
     )
     meson.add_install_script(
         python,
-        '-c',
-        '''import os, sys, tarfile
-dest = os.environ.get("DESTDIR", "") + sys.argv[2]
-os.makedirs(dest, exist_ok=True)
-with tarfile.open(sys.argv[1]) as archive:
-    for member in archive.getmembers():
-        if member.isfile() and os.path.basename(member.name) == member.name:
-            with archive.extractfile(member) as src, open(os.path.join(dest, member.name), "wb") as out:
-                out.write(src.read())
-            os.chmod(os.path.join(dest, member.name), 0o644)
-''',
+        meson.project_source_root() / 'scripts' / 'meson-webview.py',
+        'install',
         meson.current_build_dir() / 'tmd-webview-dist.tar',
-        prefix / pkgdatadir / webview_dir / 'dist',
+        prefix / pkgdatadir / webview_dir,
+        host_machine.system(),
     )
 endif
 install_subdir(
@@ -417,7 +395,8 @@ docs_built = custom_target(
     ],
     output: ['tmdspec.1', 'tmdspec.info'],
     command: [
-        meson.project_source_root() / 'scripts' / 'build-docs.sh',
+        bash,
+        files('scripts/build-docs.sh'),
         '@INPUT0@',
         meson.current_build_dir(),
         meson.project_version(),

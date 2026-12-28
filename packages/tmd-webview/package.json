@@ -1,6 +1,6 @@
 {
   "name": "tmd-webview",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Extensible browser and Node.js renderer for Markdown and TMD documents",
   "license": "AGPL-3.0-or-later",
   "type": "module",
@@ -19,6 +19,7 @@
       "import": "./dist/tmd-webview.browser.js",
       "default": "./dist/tmd-webview.browser.js"
     },
+    "./global": "./dist/tmd-webview.global.js",
     "./style.css": "./dist/style.css",
     "./styles/*": "./src/styles/*",
     "./package.json": "./package.json"
@@ -40,15 +41,15 @@
   "scripts": {
     "build": "node build.mjs",
     "check": "node build.mjs --check",
-    "test": "node build.mjs && node --test test/*.test.mjs",
+    "test": "node build.mjs --with-core && node --test test/*.test.mjs",
     "prepack": "node build.mjs"
   },
   "dependencies": {
+    "@types/markdown-it": "^14.1.2",
     "markdown-it": "^14.1.0",
-    "tmdspec": "^1.3.0"
+    "tmdspec": "^1.6.0"
   },
   "devDependencies": {
-    "@types/markdown-it": "^14.1.2",
     "esbuild": "^0.25.0",
     "typescript": "~5.8.3"
   },
@@ -65,5 +66,12 @@
     "todo",
     "renderer",
     "webview"
-  ]
+  ],
+  "bugs": {
+    "url": "https://github.com/lenik/tmdspec/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
 }

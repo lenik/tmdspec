@@ -161,7 +161,7 @@ function translate(route, source) {
   if (!base) return;
   const translated = { ...base, source, content: undefined, translationOf: route, intro: undefined };
   if (route === "packages/tmdspec/") {
-    translated.intro = "> 使用 `npm install tmdspec` 安装此软件包。完整的开发环境配置请参阅[开发者指南](website/content/developer-guide.md)。";
+    translated.intro = "> 请使用[发布版本](web:downloads/)附带的软件包文件安装此软件包。完整的开发环境配置请参阅[开发者指南](website/content/developer-guide.md)。";
   }
   translations.set(route, translated);
 }
@@ -212,15 +212,17 @@ for (const locale of ["en", "zh-cn"]) {
       const dir = path.posix.dirname(page.pkg);
       const github = dir === "." ? REPO : `${REPO}/tree/${branch}/${dir}`;
       const links = [];
-      if (!page.extension) {
-        links.push(`<a class="button primary" href="https://www.npmjs.com/package/${encodeURIComponent(pkg.name)}">${esc(pkg.name)} — npm</a>`);
+      const tarball = ["tmdspec", "tmd-webview"].includes(pkg.name)
+        ? `${REPO}/releases/download/v${pkg.version}/${pkg.name}-${pkg.version}.tgz` : "";
+      if (tarball) {
+        links.push(`<a class="button primary" href="${esc(tarball)}">${esc(pkg.name)}-${esc(pkg.version)}.tgz</a>`);
       }
       links.push(`<a class="button" href="${github}">GitHub</a>`);
       links.push(`<a class="button" href="${REPO}/releases">${esc(t.releases)}</a>`);
       if (pkg.name === "tmd-playground") {
         links.push(`<a class="button" href="${asset("playground/")}">${esc(t.open)}</a>`);
       }
-      const install = page.extension ? "" : `<code>npm install ${esc(pkg.name)}</code>`;
+      const install = tarball ? `<code>npm install ${esc(tarball)}</code>` : "";
       packageInfo = `<section class="package-info" aria-label="${esc(pkg.name)}">
 <div><strong>${esc(pkg.name)}</strong> <span class="muted">${esc(pkg.version)}</span>
 <p>${esc(pkg.description || "")}</p>${install}</div>
@@ -344,7 +346,6 @@ ${toc}
 <a href="${REPO}">GitHub</a>
 <a href="${REPO}/releases">${esc(t.releases)}</a>
 <a href="${REPO}/issues">Issues</a>
-<a href="https://www.npmjs.com/package/tmdspec">npm</a>
 </nav>
 </footer>
 </body>
