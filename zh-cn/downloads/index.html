@@ -62,6 +62,7 @@
 <li><a href="https://github.com/lenik/tmdspec/archive/refs/heads/master.zip">Download source as ZIP</a>.</li>
 </ul>
 <h2 id="npm-packages">npm packages</h2>
+<p>Each release includes installable npm tarballs. Replace <code>VERSION</code> with the release version.</p>
 <div class="table-wrap" tabindex="0"><table>
 <thead>
 <tr>
@@ -71,19 +72,16 @@
 </thead>
 <tbody>
 <tr>
-<td><a href="https://www.npmjs.com/package/tmdspec">tmdspec</a></td>
-<td><code>npm install tmdspec</code></td>
+<td><a href="../packages/tmdspec/">tmdspec</a></td>
+<td><code>npm install https://github.com/lenik/tmdspec/releases/download/vVERSION/tmdspec-VERSION.tgz</code></td>
 </tr>
 <tr>
-<td><a href="https://www.npmjs.com/package/tmd-webview">tmd-webview</a></td>
-<td><code>npm install tmd-webview</code></td>
-</tr>
-<tr>
-<td><a href="https://www.npmjs.com/package/tmd-playground">tmd-playground</a></td>
-<td><code>npm install tmd-playground</code></td>
+<td><a href="../packages/tmd-webview/">tmd-webview</a></td>
+<td><code>npm install https://github.com/lenik/tmdspec/releases/download/vVERSION/tmd-webview-VERSION.tgz</code></td>
 </tr>
 </tbody>
 </table></div>
+<p>The tmd-webview tarball includes the tmdspec library. The <a href="../packages/tmd-playground/">tmd-playground</a> package runs from a source checkout or from the tmdspec system package.</p>
 <p>The local playground requires the native <code>mdq</code> and <code>tmdq</code> executables. You can also <a href="../../playground/">open the online playground</a> without installing anything.</p>
 <h2 id="build-from-source">Build from source</h2>
 <pre><code class="language-sh">git clone https://github.com/lenik/tmdspec.git
@@ -101,7 +99,7 @@ cargo install --path crates/tmdq
 <li><a href="../editors/kate/">Kate</a></li>
 </ul>
 <h2 id="system-packages">System packages</h2>
-<p>The repository includes <a href="https://github.com/lenik/tmdspec/blob/master/debian/control">Debian packaging</a> and <a href="https://github.com/lenik/tmdspec/blob/master/packaging/README.md">packaging recipes</a> for RPM, Windows, macOS, Arch Linux, and FreeBSD.</p>
+<p>The repository includes <a href="https://github.com/lenik/tmdspec/blob/master/debian/control">Debian packaging</a> for the <code>tmdspec</code> and <code>tmd-webview</code> packages and <a href="https://github.com/lenik/tmdspec/blob/master/packaging/README.md">packaging recipes</a> for RPM, Windows, macOS, Arch Linux, and FreeBSD.</p>
 
 </article>
 <div class="source-links">
@@ -115,12 +113,11 @@ cargo install --path crates/tmdq
 <aside class="toc" aria-label="本页内容"><h2>本页内容</h2><ul><li class="toc-2"><a href="#releases-and-source-code">Releases and source code</a></li><li class="toc-2"><a href="#npm-packages">npm packages</a></li><li class="toc-2"><a href="#build-from-source">Build from source</a></li><li class="toc-2"><a href="#editors">Editors</a></li><li class="toc-2"><a href="#system-packages">System packages</a></li></ul></aside>
 </div>
 <footer class="site-footer">
-<span>tmdspec 1.4.0 · <a href="../../LICENSE.txt">AGPL-3.0-or-later</a></span>
+<span>tmdspec 1.6.1 · <a href="../../LICENSE.txt">AGPL-3.0-or-later</a></span>
 <nav aria-label="GitHub">
 <a href="https://github.com/lenik/tmdspec">GitHub</a>
 <a href="https://github.com/lenik/tmdspec/releases">发行版本</a>
 <a href="https://github.com/lenik/tmdspec/issues">Issues</a>
-<a href="https://www.npmjs.com/package/tmdspec">npm</a>
 </nav>
 </footer>
 </body>

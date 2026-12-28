@@ -54,16 +54,16 @@
 
 <article class="prose">
 <h1 id="query-playground">Query playground</h1><section class="package-info" aria-label="tmd-playground">
-<div><strong>tmd-playground</strong> <span class="muted">1.4.0</span>
-<p>Interactive web playground for mdq and tmdq</p><code>npm install tmd-playground</code></div>
-<div class="actions"><a class="button primary" href="https://www.npmjs.com/package/tmd-playground">tmd-playground — npm</a><a class="button" href="https://github.com/lenik/tmdspec/tree/master/playground">GitHub</a><a class="button" href="https://github.com/lenik/tmdspec/releases">Releases</a><a class="button" href="../../playground/">Open playground</a></div></section>
+<div><strong>tmd-playground</strong> <span class="muted">1.6.1</span>
+<p>Interactive web playground for mdq and tmdq</p></div>
+<div class="actions"><a class="button" href="https://github.com/lenik/tmdspec/tree/master/playground">GitHub</a><a class="button" href="https://github.com/lenik/tmdspec/releases">Releases</a><a class="button" href="../../playground/">Open playground</a></div></section>
 <div class="web-intro"><blockquote>
 <p><a href="../../playground/">Open the online playground</a>. It runs the same Rust query engines compiled to WebAssembly, entirely in your browser. The instructions below describe the local Node.js version.</p>
 </blockquote>
 </div>
 <p>The playground is a local web application for trying <a href="../../spec/mdq/">mdq</a> and <a href="../../spec/tmdq/">tmdq</a>.</p>
 <p>The playground is the Node.js package <code>tmd-playground</code>. From the repository root:</p>
-<pre><code class="language-sh">npm --prefix playground install --registry=https://registry.npmmirror.com
+<pre><code class="language-sh">node scripts/install-deps.mjs tmd-webview playground
 npm --prefix playground run build
 cargo build --workspace
 npm run playground
@@ -95,12 +95,11 @@ npm run playground
 
 </div>
 <footer class="site-footer">
-<span>tmdspec 1.4.0 · <a href="../../LICENSE.txt">AGPL-3.0-or-later</a></span>
+<span>tmdspec 1.6.1 · <a href="../../LICENSE.txt">AGPL-3.0-or-later</a></span>
 <nav aria-label="GitHub">
 <a href="https://github.com/lenik/tmdspec">GitHub</a>
 <a href="https://github.com/lenik/tmdspec/releases">Releases</a>
 <a href="https://github.com/lenik/tmdspec/issues">Issues</a>
-<a href="https://www.npmjs.com/package/tmdspec">npm</a>
 </nav>
 </footer>
 </body>

@@ -54,11 +54,11 @@
 <details class="mobile-toc"><summary>On this page</summary><ul><li class="toc-2"><a href="#installation">Installation</a></li><li class="toc-2"><a href="#usage">Usage</a></li><li class="toc-2"><a href="#api">API</a></li><li class="toc-2"><a href="#command-line-linting">Command-line linting</a></li><li class="toc-2"><a href="#rust-sdk-and-file-utility">Rust SDK and file utility</a></li><li class="toc-2"><a href="#query-desktop-application">Query desktop application</a></li><li class="toc-2"><a href="#query-playground">Query playground</a></li><li class="toc-2"><a href="#editor-support">Editor support</a></li><li class="toc-2"><a href="#development">Development</a></li><li class="toc-2"><a href="#license">License</a></li></ul></details>
 <article class="prose">
 <h1 id="tmdspec">tmdspec</h1><section class="package-info" aria-label="tmdspec">
-<div><strong>tmdspec</strong> <span class="muted">1.4.0</span>
-<p>TypeScript parser, AST, editor, and renderer for TMD (Todo Markdown) documents</p><code>npm install tmdspec</code></div>
-<div class="actions"><a class="button primary" href="https://www.npmjs.com/package/tmdspec">tmdspec — npm</a><a class="button" href="https://github.com/lenik/tmdspec">GitHub</a><a class="button" href="https://github.com/lenik/tmdspec/releases">Releases</a></div></section>
+<div><strong>tmdspec</strong> <span class="muted">1.6.1</span>
+<p>TypeScript parser, AST, editor, and renderer for TMD (Todo Markdown) documents</p><code>npm install https://github.com/lenik/tmdspec/releases/download/v1.6.1/tmdspec-1.6.1.tgz</code></div>
+<div class="actions"><a class="button primary" href="https://github.com/lenik/tmdspec/releases/download/v1.6.1/tmdspec-1.6.1.tgz">tmdspec-1.6.1.tgz</a><a class="button" href="https://github.com/lenik/tmdspec">GitHub</a><a class="button" href="https://github.com/lenik/tmdspec/releases">Releases</a></div></section>
 <div class="web-intro"><blockquote>
-<p>Install this package with <code>npm install tmdspec</code>. For a complete development setup, see the <a href="../../guide/developer/">developer guide</a>.</p>
+<p>Install this package from the tarball attached to a <a href="../../downloads/">release</a>. For a complete development setup, see the <a href="../../guide/developer/">developer guide</a>.</p>
 </blockquote>
 </div>
 <p>TypeScript parser, AST, and SDK for TMD (Todo Markdown) documents. The package runs in Node.js and browsers and is used by TMDCheck.</p>
@@ -71,6 +71,8 @@
 npm run build
 </code></pre>
 <p>To use the package from another local project, install it with <code>npm install ../tmdspec</code>.</p>
+<p>Each <a href="https://github.com/lenik/tmdspec/releases">GitHub release</a> includes npm tarballs for <code>tmdspec</code> and <code>tmd-webview</code>. Install one with <code>npm install https://github.com/lenik/tmdspec/releases/download/vVERSION/tmdspec-VERSION.tgz</code>, replacing <code>VERSION</code> with the release version.</p>
+<p>Run <code>npm run setup</code> to install the dependencies of <code>tmdspec</code>, <code>tmd-webview</code>, and the playground together.</p>
 <h2 id="usage">Usage</h2>
 <pre><code class="language-ts">import { apply, parse, parseDocAst, query, renderHtml, serialize } from &quot;tmdspec&quot;;
 
@@ -122,7 +124,7 @@ cargo install --path crates/tmdq
 <h2 id="query-desktop-application">Query desktop application</h2>
 <p>Add <code>--gui</code> to an <code>mdq</code> or <code>tmdq</code> command to show its results in the <a href="../../reference/desktop/">tmdquery desktop application</a>. <code>mdquery</code> launches a limited, read-only Markdown version of that application. Use <code>-I DIR</code> to add a search directory.</p>
 <h2 id="query-playground">Query playground</h2>
-<pre><code class="language-sh">npm --prefix playground install --registry=https://registry.npmmirror.com
+<pre><code class="language-sh">node scripts/install-deps.mjs tmd-webview playground
 npm --prefix playground run build
 cargo build --workspace
 npm run playground
@@ -158,12 +160,11 @@ npm test        # build and run tests
 <aside class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="toc-2"><a href="#installation">Installation</a></li><li class="toc-2"><a href="#usage">Usage</a></li><li class="toc-2"><a href="#api">API</a></li><li class="toc-2"><a href="#command-line-linting">Command-line linting</a></li><li class="toc-2"><a href="#rust-sdk-and-file-utility">Rust SDK and file utility</a></li><li class="toc-2"><a href="#query-desktop-application">Query desktop application</a></li><li class="toc-2"><a href="#query-playground">Query playground</a></li><li class="toc-2"><a href="#editor-support">Editor support</a></li><li class="toc-2"><a href="#development">Development</a></li><li class="toc-2"><a href="#license">License</a></li></ul></aside>
 </div>
 <footer class="site-footer">
-<span>tmdspec 1.4.0 · <a href="../../LICENSE.txt">AGPL-3.0-or-later</a></span>
+<span>tmdspec 1.6.1 · <a href="../../LICENSE.txt">AGPL-3.0-or-later</a></span>
 <nav aria-label="GitHub">
 <a href="https://github.com/lenik/tmdspec">GitHub</a>
 <a href="https://github.com/lenik/tmdspec/releases">Releases</a>
 <a href="https://github.com/lenik/tmdspec/issues">Issues</a>
-<a href="https://www.npmjs.com/package/tmdspec">npm</a>
 </nav>
 </footer>
 </body>

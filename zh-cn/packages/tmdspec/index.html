@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>tmdspec — tmdspec</title>
-<meta name="description" content="tmdspec 用于 TMD（Todo Markdown）文档的 TypeScript 解析器、抽象语法树（AST）和 SDK。此软件包可在 Node.js 和浏览器中运行，并被 TMDCheck 使用。 TMD 文档规范 Markdown 规范 安装 要在另一个本地项目中使用此软件包，请运行 npm install ../tmdspec 进行安装。 使用方">
+<meta name="description" content="tmdspec 用于 TMD（Todo Markdown）文档的 TypeScript 解析器、抽象语法树（AST）和 SDK。此软件包可在 Node.js 和浏览器中运行，并被 TMDCheck 使用。 TMD 文档规范 Markdown 规范 安装 要在另一个本地项目中使用此软件包，请运行 npm install ../tmdspec 进行安装。 每个 ">
 <link rel="canonical" href="https://lenik.github.io/tmdspec/zh-cn/packages/tmdspec/">
 <link rel="alternate" hreflang="en" href="https://lenik.github.io/tmdspec/packages/tmdspec/">
 <link rel="alternate" hreflang="zh-CN" href="https://lenik.github.io/tmdspec/zh-cn/packages/tmdspec/">
@@ -54,11 +54,11 @@
 <details class="mobile-toc"><summary>本页内容</summary><ul><li class="toc-2"><a href="#安装">安装</a></li><li class="toc-2"><a href="#使用方法">使用方法</a></li><li class="toc-2"><a href="#api">API</a></li><li class="toc-2"><a href="#命令行检查">命令行检查</a></li><li class="toc-2"><a href="#rust-sdk-和文件工具">Rust SDK 和文件工具</a></li><li class="toc-2"><a href="#查询桌面应用">查询桌面应用</a></li><li class="toc-2"><a href="#查询演练场">查询演练场</a></li><li class="toc-2"><a href="#编辑器支持">编辑器支持</a></li><li class="toc-2"><a href="#开发">开发</a></li><li class="toc-2"><a href="#许可证">许可证</a></li></ul></details>
 <article class="prose">
 <h1 id="tmdspec">tmdspec</h1><section class="package-info" aria-label="tmdspec">
-<div><strong>tmdspec</strong> <span class="muted">1.4.0</span>
-<p>TypeScript parser, AST, editor, and renderer for TMD (Todo Markdown) documents</p><code>npm install tmdspec</code></div>
-<div class="actions"><a class="button primary" href="https://www.npmjs.com/package/tmdspec">tmdspec — npm</a><a class="button" href="https://github.com/lenik/tmdspec">GitHub</a><a class="button" href="https://github.com/lenik/tmdspec/releases">发行版本</a></div></section>
+<div><strong>tmdspec</strong> <span class="muted">1.6.1</span>
+<p>TypeScript parser, AST, editor, and renderer for TMD (Todo Markdown) documents</p><code>npm install https://github.com/lenik/tmdspec/releases/download/v1.6.1/tmdspec-1.6.1.tgz</code></div>
+<div class="actions"><a class="button primary" href="https://github.com/lenik/tmdspec/releases/download/v1.6.1/tmdspec-1.6.1.tgz">tmdspec-1.6.1.tgz</a><a class="button" href="https://github.com/lenik/tmdspec">GitHub</a><a class="button" href="https://github.com/lenik/tmdspec/releases">发行版本</a></div></section>
 <div class="web-intro"><blockquote>
-<p>使用 <code>npm install tmdspec</code> 安装此软件包。完整的开发环境配置请参阅<a href="../../guide/developer/">开发者指南</a>。</p>
+<p>请使用<a href="../../downloads/">发布版本</a>附带的软件包文件安装此软件包。完整的开发环境配置请参阅<a href="../../guide/developer/">开发者指南</a>。</p>
 </blockquote>
 </div>
 <p>用于 TMD（Todo Markdown）文档的 TypeScript 解析器、抽象语法树（AST）和 SDK。此软件包可在 Node.js 和浏览器中运行，并被 TMDCheck 使用。</p>
@@ -71,6 +71,8 @@
 npm run build
 </code></pre>
 <p>要在另一个本地项目中使用此软件包，请运行 <code>npm install ../tmdspec</code> 进行安装。</p>
+<p>每个 <a href="https://github.com/lenik/tmdspec/releases">GitHub 发布版本</a>都附带 <code>tmdspec</code> 和 <code>tmd-webview</code> 的 npm 软件包。将 <code>VERSION</code> 替换为发布版本号后，运行 <code>npm install https://github.com/lenik/tmdspec/releases/download/vVERSION/tmdspec-VERSION.tgz</code> 即可安装。</p>
+<p>运行 <code>npm run setup</code> 可一并安装 <code>tmdspec</code>、<code>tmd-webview</code> 和查询演练场的依赖。</p>
 <h2 id="使用方法">使用方法</h2>
 <pre><code class="language-ts">import { apply, parse, parseDocAst, query, renderHtml, serialize } from &quot;tmdspec&quot;;
 
@@ -122,7 +124,7 @@ cargo install --path crates/tmdq
 <h2 id="查询桌面应用">查询桌面应用</h2>
 <p>在 <code>mdq</code> 或 <code>tmdq</code> 命令中添加 <code>--gui</code>，可在 <a href="../../reference/desktop/">tmdquery 桌面应用</a>中显示结果。<code>mdquery</code> 启动该应用的简化版，只能以只读方式查询 Markdown。使用 <code>-I DIR</code> 添加搜索目录。</p>
 <h2 id="查询演练场">查询演练场</h2>
-<pre><code class="language-sh">npm --prefix playground install --registry=https://registry.npmmirror.com
+<pre><code class="language-sh">node scripts/install-deps.mjs tmd-webview playground
 npm --prefix playground run build
 cargo build --workspace
 npm run playground
@@ -158,12 +160,11 @@ npm test        # 构建并运行测试
 <aside class="toc" aria-label="本页内容"><h2>本页内容</h2><ul><li class="toc-2"><a href="#安装">安装</a></li><li class="toc-2"><a href="#使用方法">使用方法</a></li><li class="toc-2"><a href="#api">API</a></li><li class="toc-2"><a href="#命令行检查">命令行检查</a></li><li class="toc-2"><a href="#rust-sdk-和文件工具">Rust SDK 和文件工具</a></li><li class="toc-2"><a href="#查询桌面应用">查询桌面应用</a></li><li class="toc-2"><a href="#查询演练场">查询演练场</a></li><li class="toc-2"><a href="#编辑器支持">编辑器支持</a></li><li class="toc-2"><a href="#开发">开发</a></li><li class="toc-2"><a href="#许可证">许可证</a></li></ul></aside>
 </div>
 <footer class="site-footer">
-<span>tmdspec 1.4.0 · <a href="../../../LICENSE.txt">AGPL-3.0-or-later</a></span>
+<span>tmdspec 1.6.1 · <a href="../../../LICENSE.txt">AGPL-3.0-or-later</a></span>
 <nav aria-label="GitHub">
 <a href="https://github.com/lenik/tmdspec">GitHub</a>
 <a href="https://github.com/lenik/tmdspec/releases">发行版本</a>
 <a href="https://github.com/lenik/tmdspec/issues">Issues</a>
-<a href="https://www.npmjs.com/package/tmdspec">npm</a>
 </nav>
 </footer>
 </body>

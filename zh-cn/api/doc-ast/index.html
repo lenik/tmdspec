@@ -123,7 +123,8 @@
 </code></pre>
 <h2 id="createfencetracker">createFenceTracker</h2>
 <p>Track fenced code line by line. A closing fence must use the same character,
-be at least as long as the opening fence, and contain only trailing whitespace.</p>
+be at least as long as the opening fence, and contain only trailing whitespace.
+Fences opened inside block quotes or on list-item lines end with their container.</p>
 <pre><code class="language-ts">export function createFenceTracker(): (line: string) =&gt; FenceLineKind;
 </code></pre>
 <h2 id="fencedlinemask">fencedLineMask</h2>
@@ -173,12 +174,11 @@ CodeMirror / AST synchronization.</p>
 <aside class="toc" aria-label="本页内容"><h2>本页内容</h2><ul><li class="toc-2"><a href="#astblockkind">AstBlockKind</a></li><li class="toc-2"><a href="#astheadinginfo">AstHeadingInfo</a></li><li class="toc-2"><a href="#astoutlineinfo">AstOutlineInfo</a></li><li class="toc-2"><a href="#astblock">AstBlock</a></li><li class="toc-2"><a href="#docast">DocAst</a></li><li class="toc-2"><a href="#astpatch">AstPatch</a></li><li class="toc-2"><a href="#astdiff">AstDiff</a></li><li class="toc-2"><a href="#fencelinekind">FenceLineKind</a></li><li class="toc-2"><a href="#createfencetracker">createFenceTracker</a></li><li class="toc-2"><a href="#fencedlinemask">fencedLineMask</a></li><li class="toc-2"><a href="#extractheadingicon">extractHeadingIcon</a></li><li class="toc-2"><a href="#parsedocast">parseDocAst</a></li><li class="toc-2"><a href="#renderableblocks">renderableBlocks</a></li><li class="toc-2"><a href="#diffdocast">diffDocAst</a></li><li class="toc-2"><a href="#computeminimaltextdiff">computeMinimalTextDiff</a></li><li class="toc-2"><a href="#serializedocast">serializeDocAst</a></li></ul></aside>
 </div>
 <footer class="site-footer">
-<span>tmdspec 1.4.0 · <a href="../../../LICENSE.txt">AGPL-3.0-or-later</a></span>
+<span>tmdspec 1.6.1 · <a href="../../../LICENSE.txt">AGPL-3.0-or-later</a></span>
 <nav aria-label="GitHub">
 <a href="https://github.com/lenik/tmdspec">GitHub</a>
 <a href="https://github.com/lenik/tmdspec/releases">发行版本</a>
 <a href="https://github.com/lenik/tmdspec/issues">Issues</a>
-<a href="https://www.npmjs.com/package/tmdspec">npm</a>
 </nav>
 </footer>
 </body>

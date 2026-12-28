@@ -63,7 +63,7 @@
 </code></pre>
 <h2 id="extractfrontmatter">extractFrontMatter</h2>
 <p>Extract leading YAML front matter while preserving the line numbers of the body.</p>
-<pre><code class="language-ts">export function extractFrontMatter(source: string): FrontMatter | null;
+<pre><code class="language-ts">export function extractFrontMatter(source: string, lineOffset = 0): FrontMatter | null;
 </code></pre>
 <h2 id="adddocumentmetadata">addDocumentMetadata</h2>
 <p>Display trailing heading tags such as <code># Project #work</code> as tag badges.</p>
@@ -86,12 +86,11 @@
 <aside class="toc" aria-label="本页内容"><h2>本页内容</h2><ul><li class="toc-2"><a href="#frontmatter">FrontMatter</a></li><li class="toc-2"><a href="#extractfrontmatter">extractFrontMatter</a></li><li class="toc-2"><a href="#adddocumentmetadata">addDocumentMetadata</a></li></ul></aside>
 </div>
 <footer class="site-footer">
-<span>tmdspec 1.4.0 · <a href="../../../../LICENSE.txt">AGPL-3.0-or-later</a></span>
+<span>tmdspec 1.6.1 · <a href="../../../../LICENSE.txt">AGPL-3.0-or-later</a></span>
 <nav aria-label="GitHub">
 <a href="https://github.com/lenik/tmdspec">GitHub</a>
 <a href="https://github.com/lenik/tmdspec/releases">发行版本</a>
 <a href="https://github.com/lenik/tmdspec/issues">Issues</a>
-<a href="https://www.npmjs.com/package/tmdspec">npm</a>
 </nav>
 </footer>
 </body>
