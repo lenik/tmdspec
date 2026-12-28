@@ -1,6 +1,6 @@
 {
   "name": "tmd-webview",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "description": "Extensible browser and Node.js renderer for Markdown and TMD documents",
   "license": "AGPL-3.0-or-later",
   "type": "module",

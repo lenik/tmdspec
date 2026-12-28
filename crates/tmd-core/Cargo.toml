@@ -1,6 +1,6 @@
 [package]
 name = "tmd-core"
-version = "1.6.1"
+version = "1.6.2"
 description = "Independent SDK for reading, querying, editing, and rendering TMD documents"
 edition = "2021"
 license = "AGPL-3.0-or-later"
