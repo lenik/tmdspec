@@ -23,6 +23,20 @@ for (const name of ['typescript', 'esbuild', 'markdown-it/package.json', '@types
 }
 """
 
+ESBUILD = r"""
+const { createRequire } = require('module');
+const bases = JSON.parse(process.argv[1]);
+(async () => {
+  for (const base of bases) {
+    let esbuild;
+    try { esbuild = createRequire(base)('esbuild'); } catch { continue; }
+    await esbuild.transform('let a = 1');
+    return;
+  }
+  process.exit(1);
+})().catch(() => process.exit(1));
+"""
+
 RUNTIME = r"""
 const { createRequire } = require('module');
 const fs = require('fs');
@@ -94,6 +108,19 @@ def build(src, build_dir, output):
     deps = build_dir / "webview-deps"
     ensure_deps(src, deps)
     env = dict(os.environ, TMDSPEC_WEBVIEW_DEPS=str(deps))
+    probe = subprocess.run([node(), "-e", ESBUILD, json.dumps(bases(src, deps))],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if probe.returncode != 0 and "TMDSPEC_ESBUILD" not in env:
+        # Some platforms cannot run the native esbuild binary.
+        wasm = build_dir / "esbuild-wasm"
+        wasm.mkdir(parents=True, exist_ok=True)
+        (wasm / "package.json").write_text('{"name": "esbuild-fallback", "private": true}', encoding="utf-8")
+        subprocess.run(
+            npm() + ["install", "--prefix", str(wasm), "--no-audit", "--no-fund",
+                     "--no-package-lock", "--registry=" + REGISTRY, "esbuild-wasm@^0.25.0"],
+            cwd=str(wasm), check=True,
+        )
+        env["TMDSPEC_ESBUILD"] = str(wasm / "node_modules" / "esbuild-wasm")
     runtime = json.loads(subprocess.run(
         [node(), "-e", RUNTIME, json.dumps(bases(src, deps))],
         check=True, stdout=subprocess.PIPE, text=True, encoding="utf-8",

@@ -103,7 +103,9 @@ if (diagnostics.length) {
 }
 
 if (!process.argv.includes("--check")) {
-  const esbuild = load("esbuild");
+  const esbuild = process.env.TMDSPEC_ESBUILD
+    ? createRequire(import.meta.url)(path.resolve(process.env.TMDSPEC_ESBUILD))
+    : load("esbuild");
   // Meson may use a shared output directory, so only remove files owned by this build.
   mkdirSync(dist, { recursive: true });
   for (const file of files) {
@@ -161,6 +163,7 @@ if (!process.argv.includes("--check")) {
     globalName: "TmdWebview",
     outfile: path.join(dist, "tmd-webview.global.js"),
   });
+  if (process.env.TMDSPEC_ESBUILD && typeof esbuild.stop === "function") await esbuild.stop();
 
   const css = ["defaults.css", "document.css", "tasks.css", "features.css"]
     .map((name) => readFileSync(path.join(src, "styles", name), "utf8"))
