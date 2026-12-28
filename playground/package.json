@@ -1,6 +1,6 @@
 {
   "name": "tmd-playground",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "description": "Interactive web playground for mdq and tmdq",
   "license": "AGPL-3.0-or-later",
   "type": "module",

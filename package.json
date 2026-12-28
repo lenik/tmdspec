@@ -1,6 +1,6 @@
 {
   "name": "tmdspec",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "description": "TypeScript parser, AST, editor, and renderer for TMD (Todo Markdown) documents",
   "license": "AGPL-3.0-or-later",
   "type": "module",

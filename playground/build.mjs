@@ -3,6 +3,7 @@
 
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -20,9 +21,29 @@ if (!args.includes("--skip-webview") && fs.existsSync(path.join(local, "build.mj
 for (const file of ["server.mjs", "shared.js"]) {
   execFileSync(process.execPath, ["--check", path.join(here, file)], { stdio: "inherit" });
 }
-execFileSync(process.execPath, [require.resolve("typescript/bin/tsc"), "-p", path.join(here, "tsconfig.json")], {
-  stdio: "inherit",
-});
+const tsc = require.resolve("typescript/bin/tsc");
+if (process.env.TMD_PLAYGROUND_WEBVIEW) {
+  // Use the declarations from the alternate tmd-webview build.
+  const webview = path.resolve(process.env.TMD_PLAYGROUND_WEBVIEW);
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "tmd-playground-tsc-"));
+  try {
+    const config = path.join(scratch, "tsconfig.json");
+    fs.writeFileSync(config, JSON.stringify({
+      extends: path.join(here, "tsconfig.json"),
+      compilerOptions: {
+        paths: {
+          "tmd-webview": [path.join(webview, "index.d.ts")],
+          "tmd-webview/browser": [path.join(webview, "index.d.ts")],
+        },
+      },
+    }));
+    execFileSync(process.execPath, [tsc, "-p", config], { stdio: "inherit" });
+  } finally {
+    fs.rmSync(scratch, { recursive: true, force: true });
+  }
+} else {
+  execFileSync(process.execPath, [tsc, "-p", path.join(here, "tsconfig.json")], { stdio: "inherit" });
+}
 
 if (!args.includes("--check")) {
   const { build } = await import(pathToFileURL(require.resolve("vite")).href);

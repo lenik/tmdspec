@@ -411,9 +411,7 @@ try {
   process.env.TMD_PLAYGROUND_WEBVIEW = webview;
   process.env.TMD_PLAYGROUND_CACHE = path.join(temp, "vite-cache");
   const playgroundRequire = createRequire(path.join(root, "playground/package.json"));
-  execFileSync(process.execPath, [
-    playgroundRequire.resolve("typescript/bin/tsc"), "-p", path.join(root, "playground/tsconfig.json"),
-  ], { stdio: "inherit" });
+  execFileSync(process.execPath, [path.join(root, "playground/build.mjs"), "--check", "--skip-webview"], { stdio: "inherit" });
   const { build } = await import(pathToFileURL(playgroundRequire.resolve("vite")).href);
   const playgroundOut = path.join(out, "playground");
   await build({

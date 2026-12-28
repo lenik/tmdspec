@@ -1,6 +1,6 @@
 [package]
 name = "mdq"
-version = "1.6.0"
+version = "1.6.1"
 description = "Query language and command-line utility for Markdown abstract syntax trees"
 edition = "2021"
 license = "AGPL-3.0-or-later"
