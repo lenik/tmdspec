@@ -90,7 +90,8 @@ def ensure_deps(src, deps):
         encoding="utf-8",
     )
     subprocess.run(
-        npm() + ["install", "--prefix", str(deps), "--no-audit", "--no-fund",
+        # Skip the esbuild install script; build() checks whether esbuild runs.
+        npm() + ["install", "--prefix", str(deps), "--ignore-scripts", "--no-audit", "--no-fund",
                  "--no-package-lock", "--registry=" + REGISTRY],
         cwd=str(deps), check=True,
     )
