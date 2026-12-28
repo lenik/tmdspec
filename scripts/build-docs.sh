@@ -11,6 +11,10 @@ author=$5
 email=$6
 
 mkdir -p "$outdir"
+# Work inside the output directory with relative names so that MSYS and
+# native Windows tools agree on the paths.
+adoc=$(cd "$(dirname "$adoc")" && pwd)/$(basename "$adoc")
+cd "$outdir"
 
 attrs=(
   -a "project-version=${version}"
@@ -19,13 +23,22 @@ attrs=(
   -a "project-email=${email}"
 )
 
-asciidoctor -b manpage "${attrs[@]}" -o "${outdir}/tmdspec.1" "$adoc"
+run_asciidoctor() {
+  # MSYS Ruby reads the input from standard input to avoid drive-letter paths.
+  if command -v cygpath >/dev/null 2>&1; then
+    asciidoctor "$@" - <"$adoc"
+  else
+    asciidoctor "$@" "$adoc"
+  fi
+}
+
+run_asciidoctor -b manpage "${attrs[@]}" -o "tmdspec.1"
 
 # Info: render as article HTML, convert to Texinfo, compile with makeinfo.
-html="${outdir}/tmdspec.doc.html"
-texi="${outdir}/tmdspec.texi"
-asciidoctor -b html5 -a doctype=article -a 'doctitle=tmdspec' "${attrs[@]}" \
-  -o "$html" "$adoc"
+html="tmdspec.doc.html"
+texi="tmdspec.texi"
+run_asciidoctor -b html5 -a doctype=article -a 'doctitle=tmdspec' "${attrs[@]}" \
+  -o "$html"
 
 {
   printf '%s\n' '\input texinfo'
@@ -35,9 +48,9 @@ asciidoctor -b html5 -a doctype=article -a 'doctitle=tmdspec' "${attrs[@]}" \
   printf '\n'
   printf '%s\n' '@dircategory Development' '@direntry' '* tmdspec: (tmdspec). Parser and linter for TMD documents.' '@end direntry'
   printf '\n'
-  pandoc "$html" -f html -t texinfo --top-level-division=chapter
+  pandoc -f html -t texinfo --top-level-division=chapter <"$html"
   printf '\n%s\n' '@bye'
 } >"$texi"
 
-makeinfo --no-split --force -o "${outdir}/tmdspec.info" "$texi"
+makeinfo --no-split --force -o "tmdspec.info" "$texi"
 rm -f "$html" "$texi"

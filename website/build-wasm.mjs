@@ -21,8 +21,20 @@ export function buildWasm(outDir) {
   // The browser runs each query in a single-threaded WebAssembly instance.
   env.LIBSQLITE3_FLAGS = [env.LIBSQLITE3_FLAGS, "-USQLITE_THREADSAFE -DSQLITE_THREADSAFE=0"]
     .filter(Boolean).join(" ");
+  const sdk = env.WASI_SDK_PATH;
   if (!env.CC_wasm32_wasip1) {
-    env.CC_wasm32_wasip1 = env.WASI_CC || "clang";
+    env.CC_wasm32_wasip1 = env.WASI_CC || (sdk ? path.join(sdk, "bin", "clang") : "clang");
+  }
+  if (sdk) {
+    env.AR_wasm32_wasip1 ||= path.join(sdk, "bin", "llvm-ar");
+  } else if (!env.CFLAGS_wasm32_wasip1) {
+    // Older distribution compilers look for WASI headers only under wasm32-wasi.
+    const include = ["/usr/include/wasm32-wasip1", "/usr/include/wasm32-wasi", "/usr/share/wasi-sysroot/include"]
+      .find((dir) => fs.existsSync(path.join(dir, "stdio.h")));
+    if (include) {
+      const resource = execFileSync(env.CC_wasm32_wasip1, ["-print-resource-dir"], { encoding: "utf8" }).trim();
+      env.CFLAGS_wasm32_wasip1 = `-nostdlibinc -isystem ${path.join(resource, "include")} -isystem ${include}`;
+    }
   }
 
   // Use optimized builds without the time and memory cost of link-time optimization.

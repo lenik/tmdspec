@@ -34,3 +34,12 @@ def npm():
     if found:
         return [found]
     raise SystemExit("npm was not found")
+
+
+def install_path(destination):
+    """Join DESTDIR with an install destination the way Meson does."""
+    from pathlib import PurePath
+    destdir = os.environ.get("DESTDIR", "")
+    if not destdir:
+        return Path(destination)
+    return Path(destdir, *PurePath(destination).parts[1:])

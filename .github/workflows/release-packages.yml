@@ -119,9 +119,7 @@ jobs:
           if [ -f _ci_scripts/install_templates.py ]; then
             cp -a _ci_scripts/install_templates.py install_templates.py
           fi
-      # i386 containers run natively on x86_64; QEMU emulation breaks sockets.
-      - if: matrix.platform != 'linux/386'
-        uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-qemu-action@v3
       - uses: docker/setup-buildx-action@v3
       - name: Install tools
         run: sudo apt-get update -qq && sudo apt-get install -y -qq zip unzip

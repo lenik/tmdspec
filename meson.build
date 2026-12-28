@@ -267,7 +267,8 @@ with tempfile.TemporaryDirectory() as tmp:
         '-c',
         '''import os, sys, tarfile
 from pathlib import Path, PurePosixPath
-dest = Path(os.environ.get("DESTDIR", "") + sys.argv[2])
+destdir = os.environ.get("DESTDIR", "")
+dest = Path(destdir, *Path(sys.argv[2]).parts[1:]) if destdir else Path(sys.argv[2])
 with tarfile.open(sys.argv[1]) as archive:
     for member in archive.getmembers():
         name = PurePosixPath(member.name)
@@ -308,7 +309,8 @@ if vibe_probe.returncode() == 0
         '''import os, shutil, sys
 from pathlib import Path
 src = Path(sys.argv[1])
-dest = Path(os.environ.get("DESTDIR", "") + sys.argv[2])
+destdir = os.environ.get("DESTDIR", "")
+dest = Path(destdir, *Path(sys.argv[2]).parts[1:]) if destdir else Path(sys.argv[2])
 (dest / "web").mkdir(parents=True, exist_ok=True)
 files = ["package.json", "LICENSE"] + ["web/" + name for name in [
     "base.css", "switcher.css", "browser.mjs", "chrome-icons.mjs",
@@ -439,7 +441,8 @@ meson.add_install_script(
     '-c',
     '''import os, sys
 from pathlib import Path
-root = Path(os.environ.get("DESTDIR", "") + sys.argv[1])
+destdir = os.environ.get("DESTDIR", "")
+root = Path(destdir, *Path(sys.argv[1]).parts[1:]) if destdir else Path(sys.argv[1])
 for lang in sys.argv[2:]:
     src = root / lang / "man1" / ("tmdspec-" + lang + ".1")
     if src.exists():

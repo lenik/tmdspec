@@ -2,6 +2,10 @@ tmdspec (1.6.1) unstable; urgency=medium
 
   * Typecheck the playground against the tmd-webview build used by the
     website and Meson.
+  * Find WASI headers when building the website's WebAssembly query
+    engines.
+  * Build documentation and install files correctly on Windows.
+  * Drop i386 CI builds, which GitHub runners cannot execute.
 
  -- Lenik (谢继雷) <lenik@bodz.net>  Mon, 28 Dec 2026 12:52:16 +0800
 

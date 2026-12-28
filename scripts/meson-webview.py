@@ -12,7 +12,7 @@ from pathlib import Path, PurePosixPath
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from meson_tools import REGISTRY, node, npm  # noqa: E402
+from meson_tools import REGISTRY, install_path, node, npm  # noqa: E402
 
 PROBE = r"""
 const { createRequire } = require('module');
@@ -138,7 +138,7 @@ def build(src, build_dir, output):
 
 
 def install(archive_path, destination, system):
-    dest = Path(os.environ.get("DESTDIR", "") + destination)
+    dest = install_path(destination)
     dest.mkdir(parents=True, exist_ok=True)
     with tarfile.open(str(archive_path)) as archive:
         for member in archive.getmembers():
