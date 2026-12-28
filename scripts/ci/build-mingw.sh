@@ -78,6 +78,17 @@ export PATH="$ROOT/scripts/ci:$PATH"
 make -C "$MINGW_DIR" clean || true
 make -C "$MINGW_DIR" local RID=win-x64
 
+# Check the staged layout and run the installed command on Windows.
+if command -v cygpath >/dev/null 2>&1 && [ -f "$ROOT/scripts/launcher.cmd.in" ]; then
+  stage="$MINGW_DIR/stage"
+  test -f "$stage/bin/tmdspec.cmd"
+  cmd //c "$(cygpath -w "$stage/bin/tmdspec.cmd")" --version
+  webview="$stage/share/tmdspec/packages/tmd-webview"
+  if [ -f "$webview/dist/index.js" ]; then
+    (cd "$webview" && node --input-type=module -e 'const m = await import("./dist/index.js"); if (!m.renderToHtml("- [ ] ok").includes("ok")) process.exit(1);')
+  fi
+fi
+
 shopt -s nullglob
 copied=0
 for f in "$MINGW_DIR"/out/*; do

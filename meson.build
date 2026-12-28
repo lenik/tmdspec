@@ -96,7 +96,7 @@ foreach name : ['tmdspec', 'tmdlint']
     if host_machine.system() == 'windows'
         relative = run_command(
             python, '-c',
-            'import os, sys; print(os.path.relpath(sys.argv[1], sys.argv[2]).replace("/", "\\\\"))',
+            'import os, sys; print(os.path.relpath(sys.argv[1], sys.argv[2]).replace("\\\\", "/"))',
             pkgdatadir / 'bin' / 'tmdspec.mjs', bindir,
             check: true,
         ).stdout().strip()

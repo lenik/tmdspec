@@ -1,5 +1,6 @@
 @echo off
 setlocal
 set "TMDSPEC_COMMAND=@NAME@"
-node "%~dp0@ENTRYPOINT%" %*
+set "TMDSPEC_ENTRY=@ENTRYPOINT@"
+node "%~dp0%TMDSPEC_ENTRY%" %*
 exit /b %ERRORLEVEL%
