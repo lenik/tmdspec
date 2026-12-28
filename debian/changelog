@@ -6,6 +6,8 @@ tmdspec (1.6.1) unstable; urgency=medium
     engines.
   * Build documentation and install files correctly on Windows.
   * Drop i386 CI builds, which GitHub runners cannot execute.
+  * Deploy the website to the gh-pages branch without the github-pages
+    environment.
 
  -- Lenik (谢继雷) <lenik@bodz.net>  Mon, 28 Dec 2026 12:52:16 +0800
 
